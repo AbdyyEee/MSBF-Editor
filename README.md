@@ -32,6 +32,10 @@ Install the latest version of [Python](https://www.python.org/downloads/) (must 
 pip install msbf-editor
 ```
 
+Ensure **Add python.exe to PATH** is ticked:
+
+![Add to Path Screenshot](https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/screenshots/add_to_path.png)
+
 Then run the editor directly from the terminal:
 
 ```bash 
