@@ -1,4 +1,4 @@
-# <img src="https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/msbf_editor/ui/files/icons/logo.svg" alt="Logo" width="36" align="center" /> MSBF Editor
+# <img src="https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/msbf_editor/ui/files/icons/logo.svg" alt="Logo" width="40" align="top" /> MSBF Editor
 
 [![Python Versions](https://img.shields.io/pypi/pyversions/msbf-editor)](https://pypi.org/project/msbf-editor/)
 ![LICENSE](https://img.shields.io/badge/license-GPL-2.0--or--later-blue)
