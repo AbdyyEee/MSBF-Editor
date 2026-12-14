@@ -1,0 +1,70 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/msbf_editor/ui/files/icons/logo.svg" alt="Logo" width="128" />
+</p>
+
+# MSBF Editor
+[![Python Versions](https://img.shields.io/pypi/pyversions/msbf-editor)](https://pypi.org/project/msbf-editor/)
+![LICENSE](https://img.shields.io/badge/license-GPL-2.0--or--later-blue)
+[![PyPI version](https://badge.fury.io/py/msbf-editor.svg)](https://badge.fury.io/py/msbf-editor)
+
+
+MSBF Editor (based on [BOTW Event Editor](https://github.com/zeldamods/event-editor)) is a visual editor built with
+PySide6 for revision 3 of the Nintendo MSBF file format. This includes but is not limited to the following games:
+
+* **Tomodachi Life 3DS**
+* **Nintendo Badge Arcade**
+* **Pikmin 3**
+* **Rusty's Real Deal Baseball**
+* **The Legend of Zelda: A Link Between Worlds**
+* **The Legend of Zelda: Skyward Sword**
+* **The Legend of Zelda: Triforce Heros**
+
+## What is supported?
+- 1:1 reading and writing of MSBF (FLW3 section).
+- Creating new MSBF files.
+- Adding, link/unlinking, edit and delete Message, Branch, Event, Entry and Jump nodes.
+- Built-in game presets, extensible node configuration system per game.
+- Inline MSBT/UMSBT message previewing with auto-detection or an override.
+
+## Installation Instructions
+MSBF Editor has primarily been tested on Windows, but should work on macOS and Linux.
+
+Install the latest version of [Python](https://www.python.org/downloads/) (must be 3.11 or higher), then run:
+
+```bash 
+pip install msbf-editor
+```
+
+Then run the editor directly from the terminal:
+
+```bash 
+msbf-editor
+```
+
+## Dependencies
+- [PyLibMS](https://github.com/AbdyyEee/PyLibMS)
+- [PySide6](https://pypi.org/project/PySide6/)
+- [PySide6-Qlementine](https://pypi.org/project/PySide6-Qlementine/)
+
+## Build Instructions
+
+Clone the repository, then run `pip install`.
+
+```bash
+git clone https://github.com/AbdyyEee/MSBF-Editor.git
+cd MSBF-Editor
+pip install -e .
+```
+
+## AI Disclaimer
+This entire project was designed and written by hand. 
+
+AI was only utilized for bug fixing, general/PySide6 API reference lookups and explanations on the original codebase.
+
+## Credits 
+- [BOTW Event Editor](https://github.com/zeldamods/event-editor): Heavily inspired. Renderer is reused, among lots of other functionality.
+- [Nintendo-File-Formats](https://nintendo-formats.com/libs/lms/msbf.html): Information for MSBF was obtained
+from the dedicated page for the format, one that I contributed heavily to.
+
+## Screenshots
+![Screenshot One](https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/screenshots/s1.png)

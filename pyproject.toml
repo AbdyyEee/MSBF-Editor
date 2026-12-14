@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["msbf_editor*"]
+exclude = ["msbf_editor.ui_layout*"]
+
+[tool.setuptools.package-data]
+msbf_editor = ["assets/*", "assets/**/*"]
+
+[project]
+name = "msbf-editor"
+version = "1.0.0"
+requires-python = ">=3.11"
+description = "A visual editor for revision 3 of the Nintendo MSBF file format."
+readme = "README.md"
+authors = [{ name = "AbdyyEee" }]
+keywords = ["nintendo", "msbf", "flw3"]
+license = "GPL-2.0-or-later"
+license-files = ["LICENSE*"]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "PyLibMS>=6.1.2",
+    "PySide6>=6.10.2",
+    "PySide6-Qlementine>=1.5.1.0"
+]
+
+[project.scripts]
+msbf-editor = "msbf_editor.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/AbdyyEee/MSBF-Editor"

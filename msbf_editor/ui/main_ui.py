@@ -1,0 +1,258 @@
+# -*- coding: utf-8 -*-
+
+################################################################################
+## Form generated from reading UI file 'main.ui'
+##
+## Created by: Qt User Interface Compiler version 6.10.2
+##
+## WARNING! All changes made in this file will be lost when recompiling UI file!
+################################################################################
+
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
+    QCursor, QFont, QFontDatabase, QGradient,
+    QIcon, QImage, QKeySequence, QLinearGradient,
+    QPainter, QPalette, QPixmap, QRadialGradient,
+    QTransform)
+from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout,
+    QMainWindow, QMenu, QMenuBar, QSizePolicy,
+    QStatusBar, QTabWidget, QVBoxLayout, QWidget)
+
+from PySide6Qlementine import Label
+from msbf_editor.config_widget import ConfigWidget
+from msbf_editor.entry_list import EntryList
+from msbf_editor.flowchart_view import FlowchartView
+from msbf_editor.node_editor import NodeEditor
+from msbf_editor.node_widgets import NodeWidget
+from . import icons_rc
+
+class Ui_MainWindow(object):
+    def setupUi(self, MainWindow):
+        if not MainWindow.objectName():
+            MainWindow.setObjectName(u"MainWindow")
+        MainWindow.resize(920, 745)
+        icon = QIcon()
+        icon.addFile(u":/icons/icons/logo.svg", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        MainWindow.setWindowIcon(icon)
+        self.actionNew = QAction(MainWindow)
+        self.actionNew.setObjectName(u"actionNew")
+        self.actionOpen = QAction(MainWindow)
+        self.actionOpen.setObjectName(u"actionOpen")
+        self.actionSave = QAction(MainWindow)
+        self.actionSave.setObjectName(u"actionSave")
+        self.actionSave_as = QAction(MainWindow)
+        self.actionSave_as.setObjectName(u"actionSave_as")
+        self.actionSet_Source_Path = QAction(MainWindow)
+        self.actionSet_Source_Path.setObjectName(u"actionSet_Source_Path")
+        self.actionSet_UMSBT_Language = QAction(MainWindow)
+        self.actionSet_UMSBT_Language.setObjectName(u"actionSet_UMSBT_Language")
+        self.actionVisibilithy = QAction(MainWindow)
+        self.actionVisibilithy.setObjectName(u"actionVisibilithy")
+        self.actionShow_Node_Names = QAction(MainWindow)
+        self.actionShow_Node_Names.setObjectName(u"actionShow_Node_Names")
+        self.actionShow_Node_Names.setCheckable(True)
+        self.actionShow_Node_Names.setChecked(True)
+        self.actionShow_Node_Properties = QAction(MainWindow)
+        self.actionShow_Node_Properties.setObjectName(u"actionShow_Node_Properties")
+        self.actionShow_Node_Properties.setCheckable(True)
+        self.actionHigh_Refresh_Rate = QAction(MainWindow)
+        self.actionHigh_Refresh_Rate.setObjectName(u"actionHigh_Refresh_Rate")
+        self.actionHigh_Refresh_Rate.setCheckable(True)
+        self.actionSet_MSBT_override = QAction(MainWindow)
+        self.actionSet_MSBT_override.setObjectName(u"actionSet_MSBT_override")
+        self.actionCompress_Branch_Cases = QAction(MainWindow)
+        self.actionCompress_Branch_Cases.setObjectName(u"actionCompress_Branch_Cases")
+        self.actionCompress_Branch_Cases.setCheckable(True)
+        self.actionHigh_Refresh_Rate_Mode = QAction(MainWindow)
+        self.actionHigh_Refresh_Rate_Mode.setObjectName(u"actionHigh_Refresh_Rate_Mode")
+        self.actionHigh_Refresh_Rate_Mode.setCheckable(True)
+        self.actionOpen_directory = QAction(MainWindow)
+        self.actionOpen_directory.setObjectName(u"actionOpen_directory")
+        self.actionOpen_Autosave_Directory = QAction(MainWindow)
+        self.actionOpen_Autosave_Directory.setObjectName(u"actionOpen_Autosave_Directory")
+        self.actionAbout = QAction(MainWindow)
+        self.actionAbout.setObjectName(u"actionAbout")
+        self.centralwidget = QWidget(MainWindow)
+        self.centralwidget.setObjectName(u"centralwidget")
+        self.gridLayout = QGridLayout(self.centralwidget)
+        self.gridLayout.setSpacing(0)
+        self.gridLayout.setObjectName(u"gridLayout")
+        self.gridLayout.setContentsMargins(0, 0, 0, 0)
+        self.tabWidget = QTabWidget(self.centralwidget)
+        self.tabWidget.setObjectName(u"tabWidget")
+        self.tab_7 = QWidget()
+        self.tab_7.setObjectName(u"tab_7")
+        self.gridLayout_2 = QGridLayout(self.tab_7)
+        self.gridLayout_2.setObjectName(u"gridLayout_2")
+        self.flowchartView = FlowchartView(self.tab_7)
+        self.flowchartView.setObjectName(u"flowchartView")
+
+        self.gridLayout_2.addWidget(self.flowchartView, 1, 1, 1, 1)
+
+        self.fileContainer = QWidget(self.tab_7)
+        self.fileContainer.setObjectName(u"fileContainer")
+        sizePolicy = QSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
+        sizePolicy.setHorizontalStretch(0)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.fileContainer.sizePolicy().hasHeightForWidth())
+        self.fileContainer.setSizePolicy(sizePolicy)
+        self.fileContainer.setMaximumSize(QSize(400, 16777215))
+
+        self.gridLayout_2.addWidget(self.fileContainer, 1, 0, 1, 1)
+
+        self.sideBar = QWidget(self.tab_7)
+        self.sideBar.setObjectName(u"sideBar")
+        self.sideBar.setMaximumSize(QSize(400, 16777215))
+        self.verticalLayout = QVBoxLayout(self.sideBar)
+        self.verticalLayout.setSpacing(11)
+        self.verticalLayout.setObjectName(u"verticalLayout")
+        self.verticalLayout.setContentsMargins(0, 0, 0, 0)
+        self.flowchartLabel = Label(self.sideBar)
+        self.flowchartLabel.setObjectName(u"flowchartLabel")
+        font = QFont()
+        font.setPointSize(13)
+        self.flowchartLabel.setFont(font)
+
+        self.verticalLayout.addWidget(self.flowchartLabel)
+
+        self.entryList = EntryList(self.sideBar)
+        self.entryList.setObjectName(u"entryList")
+        self.entryList.setMaximumSize(QSize(16777215, 16777215))
+
+        self.verticalLayout.addWidget(self.entryList)
+
+        self.line = QFrame(self.sideBar)
+        self.line.setObjectName(u"line")
+        self.line.setFrameShape(QFrame.Shape.HLine)
+        self.line.setFrameShadow(QFrame.Shadow.Sunken)
+
+        self.verticalLayout.addWidget(self.line)
+
+        self.nodeEditor = NodeEditor(self.sideBar)
+        self.nodeEditor.setObjectName(u"nodeEditor")
+
+        self.verticalLayout.addWidget(self.nodeEditor)
+
+        self.nodeContainer = QWidget(self.sideBar)
+        self.nodeContainer.setObjectName(u"nodeContainer")
+        self.nodeContainer.setMaximumSize(QSize(16777215, 16777215))
+        self.verticalLayout_4 = QVBoxLayout(self.nodeContainer)
+        self.verticalLayout_4.setObjectName(u"verticalLayout_4")
+        self.verticalLayout_4.setContentsMargins(0, 0, 0, 0)
+
+        self.verticalLayout.addWidget(self.nodeContainer)
+
+
+        self.gridLayout_2.addWidget(self.sideBar, 1, 2, 1, 1)
+
+        self.tabWidget.addTab(self.tab_7, "")
+        self.nodeWidget = NodeWidget()
+        self.nodeWidget.setObjectName(u"nodeWidget")
+        self.verticalLayout_2 = QVBoxLayout(self.nodeWidget)
+        self.verticalLayout_2.setObjectName(u"verticalLayout_2")
+        self.tabWidget.addTab(self.nodeWidget, "")
+        self.configWidget = ConfigWidget()
+        self.configWidget.setObjectName(u"configWidget")
+        self.horizontalLayout = QHBoxLayout(self.configWidget)
+        self.horizontalLayout.setObjectName(u"horizontalLayout")
+        self.tabWidget.addTab(self.configWidget, "")
+
+        self.gridLayout.addWidget(self.tabWidget, 0, 0, 1, 1)
+
+        MainWindow.setCentralWidget(self.centralwidget)
+        self.menubar = QMenuBar(MainWindow)
+        self.menubar.setObjectName(u"menubar")
+        self.menubar.setGeometry(QRect(0, 0, 920, 33))
+        self.menuFile = QMenu(self.menubar)
+        self.menuFile.setObjectName(u"menuFile")
+        self.menuFlowchart = QMenu(self.menubar)
+        self.menuFlowchart.setObjectName(u"menuFlowchart")
+        self.menuSettings = QMenu(self.menubar)
+        self.menuSettings.setObjectName(u"menuSettings")
+        self.menuDisplay = QMenu(self.menuSettings)
+        self.menuDisplay.setObjectName(u"menuDisplay")
+        self.menuHelp = QMenu(self.menubar)
+        self.menuHelp.setObjectName(u"menuHelp")
+        MainWindow.setMenuBar(self.menubar)
+        self.statusbar = QStatusBar(MainWindow)
+        self.statusbar.setObjectName(u"statusbar")
+        self.statusbar.setStyleSheet(u"color: gray;")
+        MainWindow.setStatusBar(self.statusbar)
+
+        self.menubar.addAction(self.menuFile.menuAction())
+        self.menubar.addAction(self.menuFlowchart.menuAction())
+        self.menubar.addAction(self.menuSettings.menuAction())
+        self.menubar.addAction(self.menuHelp.menuAction())
+        self.menuFile.addAction(self.actionNew)
+        self.menuFile.addAction(self.actionOpen)
+        self.menuFile.addAction(self.actionSave)
+        self.menuFile.addAction(self.actionSave_as)
+        self.menuFile.addAction(self.actionOpen_directory)
+        self.menuFile.addAction(self.actionOpen_Autosave_Directory)
+        self.menuFlowchart.addAction(self.actionSet_Source_Path)
+        self.menuFlowchart.addAction(self.actionSet_UMSBT_Language)
+        self.menuFlowchart.addAction(self.actionSet_MSBT_override)
+        self.menuSettings.addAction(self.actionShow_Node_Names)
+        self.menuSettings.addAction(self.actionShow_Node_Properties)
+        self.menuSettings.addAction(self.actionCompress_Branch_Cases)
+        self.menuSettings.addAction(self.menuDisplay.menuAction())
+        self.menuDisplay.addAction(self.actionHigh_Refresh_Rate_Mode)
+        self.menuHelp.addAction(self.actionAbout)
+
+        self.retranslateUi(MainWindow)
+
+        self.tabWidget.setCurrentIndex(2)
+
+
+        QMetaObject.connectSlotsByName(MainWindow)
+    # setupUi
+
+    def retranslateUi(self, MainWindow):
+        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"MainWindow", None))
+        self.actionNew.setText(QCoreApplication.translate("MainWindow", u"New", None))
+#if QT_CONFIG(shortcut)
+        self.actionNew.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+N", None))
+#endif // QT_CONFIG(shortcut)
+        self.actionOpen.setText(QCoreApplication.translate("MainWindow", u"Open", None))
+#if QT_CONFIG(shortcut)
+        self.actionOpen.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+O", None))
+#endif // QT_CONFIG(shortcut)
+        self.actionSave.setText(QCoreApplication.translate("MainWindow", u"Save", None))
+#if QT_CONFIG(shortcut)
+        self.actionSave.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+S", None))
+#endif // QT_CONFIG(shortcut)
+        self.actionSave_as.setText(QCoreApplication.translate("MainWindow", u"Save as", None))
+#if QT_CONFIG(shortcut)
+        self.actionSave_as.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+Shift+S", None))
+#endif // QT_CONFIG(shortcut)
+        self.actionSet_Source_Path.setText(QCoreApplication.translate("MainWindow", u"Set source path", None))
+        self.actionSet_UMSBT_Language.setText(QCoreApplication.translate("MainWindow", u"Set UMSBT language", None))
+        self.actionVisibilithy.setText(QCoreApplication.translate("MainWindow", u"Show Node Properties", None))
+        self.actionShow_Node_Names.setText(QCoreApplication.translate("MainWindow", u"Show Node Names", None))
+        self.actionShow_Node_Properties.setText(QCoreApplication.translate("MainWindow", u"Show Node Properties", None))
+        self.actionHigh_Refresh_Rate.setText(QCoreApplication.translate("MainWindow", u"High Refresh Rate Mode", None))
+        self.actionSet_MSBT_override.setText(QCoreApplication.translate("MainWindow", u"Set MSBT override", None))
+        self.actionCompress_Branch_Cases.setText(QCoreApplication.translate("MainWindow", u"Compress Branch Cases", None))
+        self.actionHigh_Refresh_Rate_Mode.setText(QCoreApplication.translate("MainWindow", u"High Refresh Rate Mode", None))
+        self.actionOpen_directory.setText(QCoreApplication.translate("MainWindow", u"Open directory", None))
+#if QT_CONFIG(shortcut)
+        self.actionOpen_directory.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+Shift+O", None))
+#endif // QT_CONFIG(shortcut)
+        self.actionOpen_Autosave_Directory.setText(QCoreApplication.translate("MainWindow", u"Open autosave directory", None))
+#if QT_CONFIG(shortcut)
+        self.actionOpen_Autosave_Directory.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+Shift+A", None))
+#endif // QT_CONFIG(shortcut)
+        self.actionAbout.setText(QCoreApplication.translate("MainWindow", u"About", None))
+        self.flowchartLabel.setText(QCoreApplication.translate("MainWindow", u"Flowcharts", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_7), QCoreApplication.translate("MainWindow", u"MSBF", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.nodeWidget), QCoreApplication.translate("MainWindow", u"Nodes", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.configWidget), QCoreApplication.translate("MainWindow", u"Config", None))
+        self.menuFile.setTitle(QCoreApplication.translate("MainWindow", u"File", None))
+        self.menuFlowchart.setTitle(QCoreApplication.translate("MainWindow", u"Message", None))
+        self.menuSettings.setTitle(QCoreApplication.translate("MainWindow", u"Settings", None))
+        self.menuDisplay.setTitle(QCoreApplication.translate("MainWindow", u"Display", None))
+        self.menuHelp.setTitle(QCoreApplication.translate("MainWindow", u"Help", None))
+    # retranslateUi
+

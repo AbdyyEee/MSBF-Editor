@@ -1,0 +1,754 @@
+import ctypes
+import json
+import os
+import subprocess
+import sys
+from enum import IntEnum, StrEnum
+from pathlib import Path
+from urllib.request import urlopen
+
+from lms.fileio.encoding import FileEncoding
+from lms.fileio.endian import FileEndian
+
+from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
+from msbf_editor.flowchart_view import FlowchartView
+from msbf_editor.icon_provider import EditorIconProvider
+from PySide6 import QtCore, QtGui, QtWidgets
+from PySide6Qlementine import QlementineStyle, TextRole, Theme
+from msbf_editor.ui.main_ui import Ui_MainWindow
+
+from lms.flowchart.definitions.node import LMS_EntryNode, LMS_JumpNode
+from lms.flowchart.msbf import MSBF
+from lms.flowchart.msbfio import read_msbf_path, write_msbf_path
+from lms.message.msbt import MSBT
+from lms.message.msbtio import read_msbt_path
+from lms.message.umsbtio import read_umsbt_path
+from lms.source_extension import FileExtension
+from lms.titleconfig.config import TitleConfig
+from lms.titleconfig.definitions.nodes import NodeConfig
+from lms.titleconfig.definitions.project import Project
+
+from importlib.metadata import version, PackageNotFoundError
+
+try:
+    __version__ = version("msbf-editor")
+except PackageNotFoundError:
+    __version__ = "0.0.0"
+
+INVALID_NODE_ID = -1
+STATUSBAR_MESSAGE_MS = 2000
+DEFAULT_UPDATE_TIMEOUT = 2.5
+
+MSBF_FILTER = f"Message Studio Flowchart (*{FileExtension.MSBF})"
+MSBT_FILTER = f"Message Studio Message (*{FileExtension.MSBT} *{FileExtension.UMSBT})"
+
+APP_NAME = "MSBF Editor"
+INTERNAL_NAME = "msbf-editor"
+
+GITHUB_URL = "https://github.com/AbdyyEee/MSBF-Editor"
+PYPI_URL =  f"https://pypi.org/pypi/{INTERNAL_NAME}/json"
+PYLIBMS_URL = "https://github.com/AbdyyEee/PyLibMS"
+BOTW_URL = "https://github.com/zeldamods/event-editor"
+
+class Settings(StrEnum):
+    SHOW_NAMES = "showNames"
+    SHOW_PROPERTIES = "showProperties"
+    COMPRESS_BRANCHES = "compressBranches"
+    HIGH_REFRESH_RATE_MODE = "highRefreshRateMode"
+
+
+class TabPage(IntEnum):
+    MSBF = 0
+    NODES = 1
+    CONFIG = 2
+
+
+class MainWindow(QtWidgets.QMainWindow):
+    def __init__(self):
+        super().__init__()
+
+        self.ui = Ui_MainWindow()
+        self.settings = QtCore.QSettings()
+
+        self.flow_data: FlowchartData = FlowchartData()
+        self.icon_provider: EditorIconProvider = None
+
+        self.msbf_path = None
+        self.msbt_override = None
+
+        self.source_path = None
+        self.root_path = None
+        self.unsaved = False
+
+        self.files_hidden = False
+        self.sidebar_hidden = False
+
+        self.file_collapser = None
+        self.sidebar_collapser = None
+
+        self.flowchart_view: FlowchartView = None
+        self.file_model: QtWidgets.QFileSystemModel = None
+        self.file_tree: QtWidgets.QTreeView = None
+
+        self.initWidgets()
+        self.connectWidgets()
+
+    @property
+    def msbf_filename(self) -> str:
+        return "" if self.msbf_path is None else os.path.basename(self.msbf_path)
+
+    def initWidgets(self) -> None:
+        self.ui.setupUi(self)
+        self.updateTitleAndActions()
+        self.ui.flowchartLabel.setRole(TextRole.H4)
+
+        self.flowchart_view = self.ui.flowchartView
+
+        self.flow_data = FlowchartData()
+        self.ui.flowchartView.entry_view = self.ui.entryList
+
+        url = QtCore.QUrl.fromLocalFile(
+            str(self.flow_data.auto_save_system.get_directory())
+        )
+        self.ui.actionOpen_Autosave_Directory.triggered.connect(
+            lambda: QtGui.QDesktopServices.openUrl(url)
+        )
+
+        self.file_tree = QtWidgets.QTreeView(self)
+        self.setFileModel(self.root_path)
+        self.file_model = QtWidgets.QFileSystemModel()
+
+        self.icon_provider = EditorIconProvider()
+        self.file_model.setIconProvider(self.icon_provider)
+        self.file_model.setNameFilters([f"*{FileExtension.MSBF}"])
+
+        self.ui.fileContainer.setLayout(file_layout := QtWidgets.QVBoxLayout())
+        file_layout.setContentsMargins(0, 0, 0, 0)
+        file_layout.addWidget(self.file_tree)
+
+        self.file_tree.doubleClicked.connect(self.onFileClicked)
+
+        self.ui.flowchartView.flow_data = self.flow_data
+        self.ui.flowchartView.entry_list = self.ui.entryList
+        self.ui.flowchartView.initWidgets()
+        self.ui.flowchartView.connectWidgets()
+
+        self.file_collapser = QtWidgets.QToolButton()
+        self.file_collapser.setText("<")
+
+        self.sidebar_collapser = QtWidgets.QToolButton()
+        self.sidebar_collapser.setText(">")
+
+        self.statusBar().addWidget(self.file_collapser)
+        self.statusBar().addPermanentWidget(self.sidebar_collapser)
+        self.statusBar().addPermanentWidget(QtWidgets.QLabel(f"v{__version__}"))
+
+        self.file_collapser.clicked.connect(self.onCollapseFilesClicked)
+        self.sidebar_collapser.clicked.connect(self.onCollapseSidebarClicked)
+        self.ui.tabWidget.currentChanged.connect(self.onTabChanged)
+
+        self.initSettings()
+
+    def connectWidgets(self) -> None:
+        def set_unsaved_flag():
+            self.unsaved = True
+            self.updateTitleAndActions()
+
+        self.ui.actionNew.triggered.connect(self.newFile)
+        self.ui.actionOpen.triggered.connect(lambda: self.setFile())
+        self.ui.actionOpen_directory.triggered.connect(lambda: self.setDirectory())
+        self.ui.actionSave.triggered.connect(lambda: self.saveFile())
+        self.ui.actionSave_as.triggered.connect(lambda: self.saveAs())
+        self.ui.actionSet_Source_Path.triggered.connect(
+            self.onSetSourcePathSetTriggered
+        )
+        self.ui.actionSet_MSBT_override.triggered.connect(
+            self.onMBSTOverrideSetTriggered
+        )
+
+        self.ui.actionShow_Node_Names.triggered.connect(
+            self.onNodeNameVisibilityChanged
+        )
+        self.ui.actionShow_Node_Properties.triggered.connect(
+            self.onNodePropertiesVisibilityChanged
+        )
+        self.ui.actionCompress_Branch_Cases.triggered.connect(
+            self.onCompressBranchCasesChanged
+        )
+        self.ui.actionHigh_Refresh_Rate_Mode.triggered.connect(
+            self.onRefreshRateModeChanged
+        )
+
+        self.ui.actionAbout.triggered.connect(self.onAboutTriggered)
+
+        unsaved_toggle = lambda reason: (
+            set_unsaved_flag() if reason != FlowDataChangeReason.Reset else None
+        )
+        self.flow_data.flowDataChanged.connect(unsaved_toggle)
+        autosave_text = lambda: self.statusBar().showMessage(
+            f"Autosaved '{os.path.basename(self.msbf_path)}!", STATUSBAR_MESSAGE_MS
+        )
+        self.flow_data.auto_save_system.autoSaveSuccessful.connect(autosave_text)
+        self.flow_data.flowDataChanged.connect(
+            lambda _: self.ui.nodeWidget.setNodes(self.flow_data)
+        )
+
+        self.ui.entryList.entry_node_model.flowchartRenamed.connect(
+            lambda: self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
+        )
+        self.flowchart_view.nodeSelected.connect(self.onNodeSelected)
+        self.flowchart_view.readySignal.connect(self.onViewReady)
+        self.flowchart_view.externalJumpLoadRequested.connect(
+            self.onExternalJumpLoadRequested
+        )
+
+        self.ui.nodeWidget.jumpToNodeRequested.connect(self.onJumpToNodeRequested)
+        self.ui.nodeEditor.jumpToNodeRequested.connect(self.onJumpToNodeRequested)
+        self.ui.nodeEditor.nodeDataChanged.connect(
+            self.flowchart_view.onNodeDataChanged
+        )
+
+        self.ui.configWidget.configUpdated.connect(self.onConfigUpdated)
+
+    def initSettings(self) -> None:
+        self.ui.actionShow_Node_Names.setChecked(
+            self.settings.value(Settings.SHOW_NAMES, True, type=bool)
+        )
+        self.ui.actionShow_Node_Properties.setChecked(
+            self.settings.value(Settings.SHOW_PROPERTIES, True, type=bool)
+        )
+        self.ui.actionCompress_Branch_Cases.setChecked(
+            self.settings.value(Settings.COMPRESS_BRANCHES, True, type=bool)
+        )
+        self.ui.actionHigh_Refresh_Rate_Mode.setChecked(
+            self.settings.value(Settings.HIGH_REFRESH_RATE_MODE, False, type=bool)
+        )
+
+    def saveSettings(self) -> None:
+        self.settings.setValue(
+            Settings.SHOW_NAMES, self.ui.actionShow_Node_Names.isChecked()
+        )
+        self.settings.setValue(
+            Settings.SHOW_PROPERTIES, self.ui.actionShow_Node_Properties.isChecked()
+        )
+        self.settings.setValue(
+            Settings.COMPRESS_BRANCHES, self.ui.actionCompress_Branch_Cases.isChecked()
+        )
+        self.settings.setValue(
+            Settings.HIGH_REFRESH_RATE_MODE,
+            self.ui.actionHigh_Refresh_Rate_Mode.isChecked(),
+        )
+
+    @property
+    def has_file(self) -> bool:
+        return self.flow_data is not None and self.flow_data.msbf is not None
+
+    def newFile(self) -> None:
+        if self.unsaved and not self.promptUnsavedChanges():
+            return
+
+        msbf_path, _ = QtWidgets.QFileDialog.getSaveFileName(
+            self, "New MSBF", filter=MSBF_FILTER, dir="untitled.msbf",
+        )
+
+        if not msbf_path:
+            return
+
+        if not msbf_path.endswith(FileExtension.MSBF):
+            msbf_path += FileExtension.MSBF
+
+        endian_string, ok = QtWidgets.QInputDialog.getItem(self, "Endianness", "Select endian:", ["Little", "Big"],
+                                                    editable=False)
+        if not ok:
+            return
+
+        encodings = ["UTF-8", "UTF-16", "UTF-32"]
+        encoding_string, ok = QtWidgets.QInputDialog.getItem(self, "Encoding", "Select encoding:",
+                                                             encodings, editable=False)
+        if not ok:
+            return
+
+        endian = FileEndian.LITTLE if endian_string == "Little" else FileEndian.BIG
+        encoding = FileEncoding(encodings.index(encoding_string))
+
+        msbf = MSBF.new(endian=endian,
+                        encoding=encoding,
+                        config=self.flow_data.config,
+                        project=self.flow_data.project,
+                        node_config=self.flow_data.node_config,
+                        message_root=self.source_path,
+                        language=self.flow_data.umsbt_language,
+                        msbt_override=self.msbt_override)
+
+        self.loadMSBF(msbf, msbf_path)
+        self.saveFile(msbf_path)
+
+    def setFile(self, path: str = None, msbt_override: MSBT | None = None) -> None:
+        if self.unsaved and not self.promptUnsavedChanges():
+            return
+
+        msbf_path = path
+        if msbf_path is None:
+            msbf_path, _ = QtWidgets.QFileDialog.getOpenFileName(
+                self, "Open MSBF File", filter=MSBF_FILTER
+            )
+
+            if not msbf_path:
+                return
+
+        self.msbt_override = msbt_override
+
+        try:
+            if msbt_override:
+                msbf = read_msbf_path(
+                    msbf_path,
+                    config=self.flow_data.config,
+                    project=self.flow_data.project,
+                    node_config=self.flow_data.node_config,
+                    msbt_override=msbt_override,
+                    language=self.flow_data.umsbt_language,
+                )
+            else:
+                msbf = read_msbf_path(
+                    msbf_path,
+                    config=self.flow_data.config,
+                    project=self.flow_data.project,
+                    node_config=self.flow_data.node_config,
+                    message_root=self.source_path,
+                    language=self.flow_data.umsbt_language,
+                )
+        except Exception as e:
+            QtWidgets.QMessageBox.critical(
+                self,
+                "Error Occurred",
+                f"An error occurred reading the MSBF file\n\n{e}",
+            )
+            return
+
+        self.loadMSBF(msbf, msbf_path)
+
+    def loadMSBF(self, msbf: MSBF, path: str) -> None:
+        self.ui.nodeEditor.setDefaultPage()
+        self.unsaved = False
+
+        self.msbf_path = path
+        self.flow_data.msbf_path = path
+        self.flow_data.msbf = msbf
+
+        self.statusBar().clearMessage()
+        self.statusBar().showMessage(
+            f"Loaded {self.msbf_filename}", STATUSBAR_MESSAGE_MS
+        )
+
+        self.ui.entryList.setNodes(msbf)
+        self.flow_data.setMSBF(msbf, self.flow_data.project)
+        self.ui.nodeWidget.setNodes(self.flow_data)
+        self.updateTitleAndActions()
+
+    def saveFile(self, path: str | None = None) -> None:
+        if not self.has_file:
+            return
+
+        try:
+            if path:
+                write_msbf_path(path, self.flow_data.msbf)
+            else:
+                write_msbf_path(self.msbf_path, self.flow_data.msbf)
+        except Exception as e:
+            QtWidgets.QMessageBox.critical(
+                self,
+                "Error Occurred",
+                f"An error occurred writing the MSBF file. \n\n{e}",
+            )
+            return
+
+        self.unsaved = False
+        self.updateTitleAndActions()
+        self.statusBar().showMessage("Saved!", STATUSBAR_MESSAGE_MS)
+
+    def saveAs(self) -> None:
+        if not self.has_file:
+            return
+
+        new_path, _ = QtWidgets.QFileDialog.getSaveFileName(
+            self, "Save as...", filter=MSBF_FILTER, dir=self.msbf_filename
+        )
+
+        if not new_path:
+            return
+
+        self.saveFile(new_path)
+        self.setFileModel(self.root_path)
+
+    def setDirectory(self, directory: str = None) -> None:
+        root_path = directory
+
+        if root_path is None:
+            root_path = QtWidgets.QFileDialog.getExistingDirectory(
+                self, "Open a directory"
+            )
+
+            if not root_path:
+                return
+
+        self.setFileModel(root_path)
+
+    def onFileClicked(self, index: QtCore.QModelIndex) -> None:
+        if self.file_model.isDir(index):
+            return
+
+        self.setFile(self.file_model.filePath(index))
+
+    def setFileModel(self, path: str | None) -> None:
+        self.file_model = QtWidgets.QFileSystemModel()
+        self.file_model.setIconProvider(self.icon_provider)
+        self.file_model.setNameFilters([f"*{FileExtension.MSBF}"])
+
+        if path is not None:
+            self.file_tree.setModel(self.file_model)
+            self.file_tree.setRootIndex(self.file_model.setRootPath(path))
+        else:
+            self.file_tree.setModel(None)
+
+        self.root_path = path
+
+        # Hide all columns except for filenames (column 0)
+        for i in range(1, self.file_model.columnCount()):
+            self.file_tree.hideColumn(i)
+
+    def onViewReady(self) -> None:
+        self.statusBar().clearMessage()
+        self.centralWidget().setHidden(False)
+        self.onNodeNameVisibilityChanged()
+        self.onNodePropertiesVisibilityChanged()
+        self.onCompressBranchCasesChanged()
+
+    def onConfigUpdated(
+        self,
+        config: TitleConfig,
+        project: Project | None,
+        node_config: NodeConfig | None,
+        language: str,
+    ) -> None:
+        self.flow_data.config = config
+        self.flow_data.project = project
+        self.flow_data.node_config = node_config
+        self.flow_data.umsbt_language = language
+
+        if self.has_file:
+            self.setFile(self.msbf_path, self.msbt_override)
+
+    def onSetSourcePathSetTriggered(self) -> None:
+        warning = "Warning: a project must be loaded in order to auto-detect MSBT/MSBF file references\n\nSetting the wrong path may cause problems!"
+        QtWidgets.QMessageBox.warning(self, "Warning", warning)
+
+        source_path = QtWidgets.QFileDialog.getExistingDirectory(
+            self, "Open a directory"
+        )
+
+        if not source_path:
+            return
+
+        self.source_path = source_path
+
+        if self.has_file:
+            self.setFile(self.msbf_path, self.msbt_override)
+
+    def onUMSBTLanguageSetTriggered(self) -> None: ...
+
+    def onMBSTOverrideSetTriggered(self):
+        warning = "Warning: all message nodes will utilize the MSBT selected. Only utilize MSBT override when you are sure every message node utilizes a single MSBT, otherwise issues may arise."
+        QtWidgets.QMessageBox.warning(self, "Warning", warning)
+
+        msbt_path, _ = QtWidgets.QFileDialog.getOpenFileName(
+            self, "Open MSBT File", filter=MSBT_FILTER
+        )
+
+        if not msbt_path:
+            return
+
+        try:
+            if Path(msbt_path).suffix == FileExtension.UMSBT:
+                umsbt_languages = None
+                if self.flow_data.config and self.flow_data.umsbt_language:
+                    for languages in self.flow_data.config.umsbt_languages.values():
+                        if self.flow_data.umsbt_language in languages:
+                            umsbt_languages = languages
+                            break
+
+                umsbt = read_umsbt_path(
+                    msbt_path,
+                    project=self.flow_data.project,
+                    umsbt_languages=umsbt_languages,
+                )
+
+                selected_msbt, ok = QtWidgets.QInputDialog.getItem(
+                    self,
+                    "Select MSBT",
+                    "Choose a MSBT from this file: ",
+                    list(umsbt.file_map.keys()),
+                    editable=False,
+                )
+                if not ok:
+                    return
+
+                msbt = umsbt[selected_msbt]
+                self.flow_data.msbt_override_name = (
+                    f"{Path(msbt_path).stem}_{selected_msbt}"
+                )
+            else:
+                msbt = read_msbt_path(msbt_path, project=self.flow_data.project)
+                self.flow_data.msbt_override_name = os.path.basename(msbt_path)
+        except Exception as e:
+            QtWidgets.QMessageBox.critical(
+                self,
+                "Error Occurred",
+                f"An error occurred reading the MSBT file\n\n{e}",
+            )
+            return
+
+        self.msbt_override = msbt
+        if self.has_file:
+            self.setFile(self.msbf_path, msbt_override=msbt)
+
+    def onCollapseFilesClicked(self) -> None:
+        if not self.files_hidden:
+            self.ui.fileContainer.setVisible(False)
+            self.file_collapser.setText(">")
+        else:
+            self.ui.fileContainer.setVisible(True)
+            self.file_collapser.setText("<")
+
+        self.files_hidden = self.ui.fileContainer.isHidden()
+
+    def onCollapseSidebarClicked(self) -> None:
+        if not self.sidebar_hidden:
+            self.ui.sideBar.setVisible(False)
+            self.sidebar_collapser.setText("<")
+        else:
+            self.ui.sideBar.setVisible(True)
+            self.sidebar_collapser.setText(">")
+
+        self.sidebar_hidden = self.ui.sideBar.isHidden()
+
+    def onNodeNameVisibilityChanged(self) -> None:
+        self.ui.flowchartView.nodeNameVisibilityChanged.emit(
+            self.ui.actionShow_Node_Names.isChecked()
+        )
+
+    def onNodePropertiesVisibilityChanged(self) -> None:
+        self.ui.flowchartView.nodePropertiesVisibilityChanged.emit(
+            self.ui.actionShow_Node_Properties.isChecked()
+        )
+
+    def onCompressBranchCasesChanged(self) -> None:
+        self.ui.flowchartView.compress_branch_cases = (
+            self.ui.actionCompress_Branch_Cases.isChecked()
+        )
+        if self.has_file:
+            self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Reset)
+
+    def onRefreshRateModeChanged(self) -> None:
+        if not self.ui.actionHigh_Refresh_Rate_Mode.isChecked():
+            return
+
+        answer = QtWidgets.QMessageBox.question(
+            self,
+            f"Refresh rate",
+            f"This setting unlocks the refresh rate for the renderer. This will consume more battery.\n\nChanges will be applied the next time the application is booted.",
+        )
+
+        if answer != QtWidgets.QMessageBox.StandardButton.Yes:
+            self.ui.actionHigh_Refresh_Rate_Mode.setChecked(False)
+            return
+
+    def onAboutTriggered(self) -> None:
+        QtWidgets.QMessageBox.about(
+            self,
+            f"About {APP_NAME}",
+            f"<h2>{APP_NAME}</h2>"
+            f"<p>A visual editor for revision 3 of the Nintendo MSBF file format.</p>"
+            f"<p><b>GitHub:</b> <a href='{GITHUB_URL}'>{APP_NAME}</a></p>"
+            f"<p><b>Main library:</b> <a href='{PYLIBMS_URL}'>PyLibMS</a></p>"
+            f"<p><b>Based on:</b> <a href='{BOTW_URL}'>BOTW Event Editor</a></p>"
+            f"<p><small>Version: {__version__}, By abdyyeee</small></p>",
+        )
+
+    def onTabChanged(self) -> None:
+        if self.ui.tabWidget.currentIndex() != TabPage.MSBF:
+            self.file_collapser.setText("")
+            self.sidebar_collapser.setText("")
+        else:
+            self.file_collapser.setText(
+                ">" if self.ui.fileContainer.isHidden() else "<"
+            )
+            self.sidebar_collapser.setText("<" if self.ui.sideBar.isHidden() else ">")
+
+    def onNodeSelected(self, node_id: int) -> None:
+        if node_id == INVALID_NODE_ID:
+            self.ui.nodeEditor.setDefaultPage()
+            return
+
+        node = self.flow_data.msbf[node_id]
+
+        if isinstance(node, LMS_EntryNode):
+            self.ui.nodeEditor.setDefaultPage()
+            return
+
+        self.ui.nodeEditor.setData(node, self.flow_data)
+
+    def onJumpToNodeRequested(self, node_id: int) -> None:
+        self.ui.tabWidget.setCurrentIndex(TabPage.MSBF)
+
+        node = self.flow_data.msbf[node_id]
+        if isinstance(node, LMS_EntryNode):
+            for i, entry in enumerate(self.flow_data.msbf.flowcharts):
+                if entry == node:
+                    index = self.ui.entryList.model().index(i)
+                    self.ui.entryList.setCurrentIndex(index)
+                    self.ui.entryList.scrollTo(index)
+                    break
+
+        self.ui.flowchartView.selectNode(node)
+
+    def onExternalJumpLoadRequested(self, path: str, node_id: int) -> None:
+        node: LMS_JumpNode = self.flow_data.msbf[node_id]
+
+        self.file_tree.clearSelection()
+
+        if self.unsaved and not self.promptUnsavedChanges():
+            return
+
+        self.loadMSBF(node.msbf, path)
+        self.ui.flowchartView.selectNode(node.next_node, queue_selection=True)
+
+    def updateTitleAndActions(self) -> None:
+        if not self.has_file:
+            self.setWindowTitle(APP_NAME)
+        else:
+            indicator = "*" if self.unsaved else ""
+            self.setWindowTitle(f"{indicator}{os.path.basename(self.msbf_path)}")
+
+    def promptUnsavedChanges(self) -> bool:
+        answer = QtWidgets.QMessageBox.question(
+            self,
+            f"Unsaved changes",
+            f"Warning: This file has unsaved changes. Save?",
+            QtWidgets.QMessageBox.StandardButton.Save
+            | QtWidgets.QMessageBox.StandardButton.Discard
+            | QtWidgets.QMessageBox.StandardButton.Cancel,
+        )
+        match answer:
+            case QtWidgets.QMessageBox.StandardButton.Save:
+                try:
+                    write_msbf_path(self.msbf_path, self.flow_data.msbf)
+                except Exception as e:
+                    QtWidgets.QMessageBox.critical(
+                        self, "Writing Error", f"An error occurred when writing!\n{e}"
+                    )
+                    return False
+                return True
+            case QtWidgets.QMessageBox.StandardButton.Discard:
+                return True
+            case QtWidgets.QMessageBox.StandardButton.Cancel:
+                return False
+
+    def closeEvent(self, event: QtGui.QCloseEvent, /) -> None:
+        if self.unsaved and not self.promptUnsavedChanges():
+            event.ignore()
+            return
+
+        self.saveSettings()
+        event.accept()
+
+    def dragEnterEvent(self, e):
+        if e.mimeData().hasUrls():
+            e.accept()
+        else:
+            e.ignore()
+
+    def dropEvent(self, event: QtGui.QDropEvent):
+        if not event.mimeData().hasUrls():
+            event.ignore()
+            return
+        event.accept()
+
+        urls = event.mimeData().urls()
+        if len(urls) != 1 or not urls[0].isLocalFile():
+            event.ignore()
+            return
+
+        file_path = urls[0].toLocalFile()
+        path = Path(file_path)
+
+        if path.is_file():
+            if path.suffix != FileExtension.MSBF:
+                event.ignore()
+                return
+
+            self.setFile(str(path))
+        elif path.is_dir():
+            self.setDirectory(file_path)
+        else:
+            event.ignore()
+            return
+
+        event.acceptProposedAction()
+
+
+def check_for_updates() -> None:
+    if not sys.stdin or not sys.stdin.isatty():
+        return
+
+    try:
+        with urlopen(PYPI_URL, timeout=DEFAULT_UPDATE_TIMEOUT) as response:
+            latest = json.loads(response.read().decode("utf-8"))["info"]["version"]
+    except Exception:
+        return
+
+    version_to_tuple = lambda version: tuple(int(value) for value in version.lstrip("v").split("."))
+
+    if version_to_tuple(latest) <= version_to_tuple(__version__):
+        return
+
+    answer = input(f"A new version of {APP_NAME} is available. ({__version__} -> {latest}). Update? (y/n) ")
+
+    if answer == "y":
+        result = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", INTERNAL_NAME], check=False)
+
+        if result.returncode == 0:
+            print("Update successful! Relaunch the app.")
+            sys.exit(0)
+
+
+def main() -> None:
+    check_for_updates()
+    QtCore.QCoreApplication.setOrganizationName(INTERNAL_NAME)
+    QtCore.QCoreApplication.setApplicationName(INTERNAL_NAME)
+    QtGui.QGuiApplication.setApplicationDisplayName(APP_NAME)
+    QtCore.QSettings.setDefaultFormat(QtCore.QSettings.Format.IniFormat)
+
+    settings = QtCore.QSettings()
+
+    if sys.platform == "win32":
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("msbf.editor")
+
+    # Environment variable for unlocking refresh rate
+    if settings.value(Settings.HIGH_REFRESH_RATE_MODE, False, type=bool):
+        os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-frame-rate-limit"
+
+    app = QtWidgets.QApplication(sys.argv)
+    app.setWindowIcon(QtGui.QIcon(":/icons/icons/logo.svg"))
+    style = QlementineStyle(app)
+    theme_path = os.path.join(
+        os.path.dirname(os.path.realpath(__file__)), "assets", "dark.json"
+    )
+    style.setTheme(Theme.fromJsonPath(theme_path))
+    app.setStyle(style)
+
+    window = MainWindow()
+    window.show()
+    sys.exit(app.exec())
+
+if __name__ == "__main__":
+    main()

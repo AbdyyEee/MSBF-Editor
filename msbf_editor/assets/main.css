@@ -1,0 +1,107 @@
+html, body {
+  background-color: #2a2f34;
+  background-image: radial-gradient(#39404f 1px, transparent 1px);
+  background-size: 30px 30px;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+#graph {
+  width: 100%;
+  height: 100%;
+}
+
+/* Graph text */
+text, .edgeLabel {
+  font-weight: 300;
+  font-family: "Trebuchet MS", Helvetica, Arial, sans-serf;
+  font-size: 14px;
+}
+.edgeLabel {
+  color: white;
+  fill: white;
+}
+
+/* Nodes */
+.node.selected > :first-child {
+  stroke: #008ff7;
+  stroke-width: 3px;
+}
+
+.node > :first-child {
+  stroke: #333;
+  fill: #999;
+  stroke-width: 1.5px;
+}
+.node .label {
+  fill: #fffeed;
+}
+
+.node.end > :first-child {
+  fill: #945653;
+}
+
+.node.end {
+  pointer-events: none;
+}
+
+.node.message > :first-child {
+  fill: #99521d;
+}
+
+.node.branch > :first-child {
+  fill: #0a62d6;
+}
+
+.node.event > :first-child {
+  fill: #5a5a5a;
+}
+
+.node.entry > :first-child {
+  fill: #fff;
+}
+
+.node.entry .label {
+  fill: #303030;
+}
+
+.node.jump > :first-child {
+  fill: #fff;
+}
+
+.node.jump .label {
+  fill: #303030;
+}
+
+.edgePath path.path {
+  stroke: #888;
+  fill: none;
+  stroke-width: 1.5px;
+}
+
+.edgePath marker {
+  fill: #cecbcb;
+}
+
+.edgePath.selected-in-edge path.path {
+  stroke: #008ff7;
+  stroke-width: 2px;
+}
+.edgePath.selected-in-edge marker {
+  fill: #008ff7;
+}
+.edgePath.selected-out-edge path.path {
+  stroke: #ffffff;
+  stroke-width: 2px;
+}
+.edgePath.selected-out-edge marker {
+  fill: #ffffff;
+}
+
+.selected-in-edge-label, .selected-out-edge-label {
+  font-weight: bold;
+  font-size: 110%;
+  text-shadow: 0 0 10px #000;
+}
