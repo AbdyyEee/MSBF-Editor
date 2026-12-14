@@ -31,6 +31,10 @@ Install the latest version of [Python](https://www.python.org/downloads/) 3.14 (
 ```bash 
 pip install msbf-editor
 ```
+or
+```bash 
+python -m pip install msbf-editor
+```
 
 Ensure **Add python.exe to PATH** is ticked:
 
