@@ -14,6 +14,7 @@ from PySide6Qlementine import TextRole
 from msbf_editor.models.config_model import ConfigMode, ConfigModel
 from msbf_editor.models.definition_model import DefinitionModel
 from msbf_editor.paths import get_app_data_directory
+from msbf_editor.settings import Settings, get_settings
 from msbf_editor.ui.config_widget_ui import Ui_ConfigWidget
 
 MSBP_FILTER = "Message Studio Project (*.msbp)"
@@ -28,7 +29,7 @@ MINIMUM_PROGRESS_HEIGHT = 100
 class PresetDownloader(QtCore.QObject):
     downloadFinished = QtCore.Signal(str)
     downloadFailed = QtCore.Signal(str)
-    presetListFetched = QtCore.Signal(tuple)
+    presetListFetched = QtCore.Signal(dict)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -64,8 +65,8 @@ class PresetDownloader(QtCore.QObject):
             entries: list[dict[str, Any]] = json.loads(
                 bytes(reply.readAll()).decode("utf-8")
             )
-            names = tuple(Path(entry["name"]).stem for entry in entries)
-            self.presetListFetched.emit(names)
+            presets = {Path(entry["name"]).stem: entry["sha"] for entry in entries}
+            self.presetListFetched.emit(presets)
         finally:
             reply.deleteLater()
 
@@ -78,6 +79,7 @@ class ConfigWidget(QtWidgets.QWidget):
 
         self.ui = Ui_ConfigWidget()
         self.ui.setupUi(self)
+        self.settings = get_settings()
 
         self.config: TitleConfig = None
         self.preset_downloader: PresetDownloader = None
@@ -126,6 +128,9 @@ class ConfigWidget(QtWidgets.QWidget):
         self.onConfigControlChanged()
 
     def connectWidgets(self) -> None:
+        self.ui.configList.selectionModel().currentChanged.connect(
+            self.onConfigSelectionChanged
+        )
         self.ui.configControl.currentIndexChanged.connect(self.onConfigControlChanged)
         self.ui.nodeConfigCombo.activated.connect(self.onDefinitionControlChanged)
         self.ui.definitionControl.currentIndexChanged.connect(
@@ -150,6 +155,16 @@ class ConfigWidget(QtWidgets.QWidget):
         node_config: NodeConfig | None = self.ui.nodeConfigCombo.currentData()
         umsbt_language: str | None = self.ui.languageCombo.currentData()
         self.configUpdated.emit(self.config, project, node_config, umsbt_language)
+
+    def onConfigSelectionChanged(self, selected: QtCore.QModelIndex, _) -> None:
+        if not selected.isValid():
+            self.ui.downloadButton.setText("Download")
+            return
+
+        config: str = selected.data(QtCore.Qt.ItemDataRole.UserRole)
+        self.ui.downloadButton.setText(
+            "Update" if self.config_model.configHasUpdate(config) else "Download"
+        )
 
     def onConfigControlChanged(self) -> None:
         mode = ConfigMode(self.ui.configControl.currentIndex())
@@ -197,8 +212,13 @@ class ConfigWidget(QtWidgets.QWidget):
             self.progress_dialog.close()
 
         self.ui.downloadButton.setEnabled(True)
-        self.ui.configControl.setCurrentIndex(ConfigMode.LOCAL)
+
+        if (sha := self.config_model.remote_shas.get(game)) is not None:
+            self.settings.setValue(f"{Settings.PRESET_SHAS}/{game}", sha)
+
         self.config_model.setMode(ConfigMode.LOCAL)
+        self.ui.configControl.setCurrentIndex(ConfigMode.LOCAL)
+
         QtWidgets.QMessageBox.information(
             self, "Config Downloaded", f"Config '{game}' downloaded successfully!"
         )

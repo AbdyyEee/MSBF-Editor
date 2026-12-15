@@ -3,7 +3,7 @@ import json
 import os
 import subprocess
 import sys
-from enum import IntEnum, StrEnum
+from enum import IntEnum
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from urllib.request import urlopen
@@ -26,6 +26,7 @@ from PySide6Qlementine import QlementineStyle, TextRole, Theme
 from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
 from msbf_editor.flowchart_view import FlowchartView
 from msbf_editor.icon_provider import EditorIconProvider
+from msbf_editor.settings import Settings, get_settings
 from msbf_editor.ui.main_ui import Ui_MainWindow
 
 try:
@@ -49,13 +50,6 @@ PYLIBMS_URL = "https://github.com/AbdyyEee/PyLibMS"
 BOTW_URL = "https://github.com/zeldamods/event-editor"
 
 
-class Settings(StrEnum):
-    SHOW_NAMES = "showNames"
-    SHOW_PROPERTIES = "showProperties"
-    COMPRESS_BRANCHES = "compressBranches"
-    HIGH_REFRESH_RATE_MODE = "highRefreshRateMode"
-
-
 class TabPage(IntEnum):
     MSBF = 0
     NODES = 1
@@ -67,7 +61,7 @@ class MainWindow(QtWidgets.QMainWindow):
         super().__init__()
 
         self.ui = Ui_MainWindow()
-        self.settings = QtCore.QSettings()
+        self.settings = get_settings()
 
         self.flow_data: FlowchartData = FlowchartData()
         self.icon_provider: EditorIconProvider = None
@@ -461,8 +455,6 @@ class MainWindow(QtWidgets.QMainWindow):
 
         if self.has_file:
             self.setFile(self.msbf_path, self.msbt_override)
-
-    def onUMSBTLanguageSetTriggered(self) -> None: ...
 
     def onMBSTOverrideSetTriggered(self):
         warning = "Warning: all message nodes will utilize the MSBT selected. Only utilize MSBT override when you are sure every message node utilizes a single MSBT, otherwise issues may arise."
