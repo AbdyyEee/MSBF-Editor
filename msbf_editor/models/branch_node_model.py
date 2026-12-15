@@ -60,7 +60,7 @@ class BranchNodeModel(QtCore.QAbstractTableModel):
                 if column == BranchNodeColumn.CASE:
                     return self.node.get_case_options()[index.row()].label
                 elif column == BranchNodeColumn.NAME:
-                    "END" if node is None else format_node_name(node)
+                    return "END" if node is None else format_node_name(node)
             case QtCore.Qt.ItemDataRole.UserRole:
                 return self.node.branches[index.row()]
             case _:
