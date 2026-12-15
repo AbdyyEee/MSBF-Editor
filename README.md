@@ -30,8 +30,13 @@ PySide6 for revision 3 of the Nintendo MSBF file format. This includes but is no
 ## Installation Instructions
 MSBF Editor has primarily been tested on Windows, but should work on macOS and Linux.
 
-Install the latest version of [Python](https://www.python.org/downloads/) 3.14 (3.11-3.13 supported too), then run:
+Install the latest version of [Python](https://www.python.org/downloads/) 3.14 (3.11-3.13 supported too).
 
+Ensure **Add python.exe to PATH** is ticked:
+
+![Add to Path Screenshot](https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/screenshots/add_to_path.png)
+
+Then:
 ```bash 
 pip install msbf-editor
 ```
@@ -40,12 +45,7 @@ or
 python -m pip install msbf-editor
 ```
 
-Ensure **Add python.exe to PATH** is ticked:
-
-![Add to Path Screenshot](https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/screenshots/add_to_path.png)
-
-Then run the editor directly from the terminal:
-
+Afterwards, run the following command to start the app:
 ```bash 
 msbf-editor
 ```
