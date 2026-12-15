@@ -3,7 +3,7 @@ from enum import StrEnum
 from PySide6 import QtCore
 
 
-def get_settings() -> QtCore.Settings:
+def get_settings() -> QtCore.QSettings:
     return QtCore.QSettings()
 
 
