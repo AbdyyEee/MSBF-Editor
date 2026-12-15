@@ -1,6 +1,5 @@
-from PySide6.QtGui import QValidator
-
 from lms.common.field.lms_datatype import LMS_DataType, verify_number_from_datatype
+from PySide6.QtGui import QValidator
 
 
 # Custom int validator, to better support LMS_Datatype, and default QIntValidator does not support UInt32

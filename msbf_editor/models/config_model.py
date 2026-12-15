@@ -2,10 +2,10 @@ from enum import IntEnum
 from pathlib import Path
 from typing import Any, get_args
 
-from msbf_editor.paths import get_app_data_directory
+from lms.titleconfig.config import TitleConfig
 from PySide6 import QtCore, QtGui
 
-from lms.titleconfig.config import TitleConfig
+from msbf_editor.paths import get_app_data_directory
 
 
 class ConfigMode(IntEnum):

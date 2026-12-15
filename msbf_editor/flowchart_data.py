@@ -1,19 +1,21 @@
 import enum
 
-from msbf_editor.autosave import AutoSaveSystem
-from PySide6 import QtCore
-
 from lms.flowchart.definitions.node import LMS_BaseNode, LMS_BranchNode, LMS_EventNode
 from lms.flowchart.msbf import MSBF
 from lms.titleconfig.config import TitleConfig
 from lms.titleconfig.definitions.nodes import NodeConfig
 from lms.titleconfig.definitions.project import Project
+from PySide6 import QtCore
+
+from msbf_editor.autosave import AutoSaveSystem
 
 
 def format_node_name(node: LMS_BaseNode) -> str:
-    if isinstance(node, (LMS_BranchNode, LMS_EventNode)):
-        if node.definition is not None:
-            return f"{node.definition.name} #{node.id}"
+    if (
+        isinstance(node, (LMS_BranchNode, LMS_EventNode))
+        and node.definition is not None
+    ):
+        return f"{node.definition.name} #{node.id}"
 
     return f"{node.type.name} #{node.id}"
 

@@ -1,11 +1,12 @@
-from typing import Any, Iterator
-
-from msbf_editor.flowchart_data import FlowchartData
-from msbf_editor.models.node_model import NodeModel
-from PySide6 import QtCore, QtGui, QtWidgets
+from collections.abc import Iterator
+from typing import Any
 
 from lms.flowchart.definitions.node import LMS_BaseNode
 from lms.flowchart.definitions.node_type import LMS_NodeType
+from PySide6 import QtCore, QtGui, QtWidgets
+
+from msbf_editor.flowchart_data import FlowchartData
+from msbf_editor.models.node_model import NodeModel
 
 
 class SortableNodeTypeProxy(QtCore.QSortFilterProxyModel):

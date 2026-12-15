@@ -3,18 +3,18 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from msbf_editor.models.config_model import ConfigMode, ConfigModel
-from msbf_editor.models.definition_model import DefinitionModel
-from msbf_editor.paths import get_app_data_directory
-from PySide6 import QtCore, QtGui, QtNetwork, QtWidgets
-from PySide6Qlementine import TextRole
-from msbf_editor.ui.config_widget_ui import Ui_ConfigWidget
-
 from lms.flowchart.definitions.node_type import LMS_NodeType
 from lms.project.msbpio import read_msbp_path
 from lms.titleconfig.config import TitleConfig
 from lms.titleconfig.definitions.nodes import NodeConfig
 from lms.titleconfig.definitions.project import Project
+from PySide6 import QtCore, QtGui, QtNetwork, QtWidgets
+from PySide6Qlementine import TextRole
+
+from msbf_editor.models.config_model import ConfigMode, ConfigModel
+from msbf_editor.models.definition_model import DefinitionModel
+from msbf_editor.paths import get_app_data_directory
+from msbf_editor.ui.config_widget_ui import Ui_ConfigWidget
 
 MSBP_FILTER = "Message Studio Project (*.msbp)"
 

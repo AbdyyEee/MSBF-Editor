@@ -44,9 +44,10 @@ APP_NAME = "MSBF Editor"
 INTERNAL_NAME = "msbf-editor"
 
 GITHUB_URL = "https://github.com/AbdyyEee/MSBF-Editor"
-PYPI_URL =  f"https://pypi.org/pypi/{INTERNAL_NAME}/json"
+PYPI_URL = f"https://pypi.org/pypi/{INTERNAL_NAME}/json"
 PYLIBMS_URL = "https://github.com/AbdyyEee/PyLibMS"
 BOTW_URL = "https://github.com/zeldamods/event-editor"
+
 
 class Settings(StrEnum):
     SHOW_NAMES = "showNames"
@@ -246,7 +247,10 @@ class MainWindow(QtWidgets.QMainWindow):
             return
 
         msbf_path, _ = QtWidgets.QFileDialog.getSaveFileName(
-            self, "New MSBF", filter=MSBF_FILTER, dir="untitled.msbf",
+            self,
+            "New MSBF",
+            filter=MSBF_FILTER,
+            dir="untitled.msbf",
         )
 
         if not msbf_path:
@@ -255,33 +259,39 @@ class MainWindow(QtWidgets.QMainWindow):
         if not msbf_path.endswith(FileExtension.MSBF):
             msbf_path += FileExtension.MSBF
 
-        endian_string, ok = QtWidgets.QInputDialog.getItem(self, "Endianness", "Select endian:", ["Little", "Big"],
-                                                    editable=False)
+        endian_string, ok = QtWidgets.QInputDialog.getItem(
+            self, "Endianness", "Select endian:", ["Little", "Big"], editable=False
+        )
         if not ok:
             return
 
         encodings = ["UTF-8", "UTF-16", "UTF-32"]
-        encoding_string, ok = QtWidgets.QInputDialog.getItem(self, "Encoding", "Select encoding:",
-                                                             encodings, editable=False)
+        encoding_string, ok = QtWidgets.QInputDialog.getItem(
+            self, "Encoding", "Select encoding:", encodings, editable=False
+        )
         if not ok:
             return
 
         endian = FileEndian.LITTLE if endian_string == "Little" else FileEndian.BIG
         encoding = FileEncoding(encodings.index(encoding_string))
 
-        msbf = MSBF.new(endian=endian,
-                        encoding=encoding,
-                        config=self.flow_data.config,
-                        project=self.flow_data.project,
-                        node_config=self.flow_data.node_config,
-                        message_root=self.source_path,
-                        language=self.flow_data.umsbt_language,
-                        msbt_override=self.msbt_override)
+        msbf = MSBF.new(
+            endian=endian,
+            encoding=encoding,
+            config=self.flow_data.config,
+            project=self.flow_data.project,
+            node_config=self.flow_data.node_config,
+            message_root=self.source_path,
+            language=self.flow_data.umsbt_language,
+            msbt_override=self.msbt_override,
+        )
 
         self.loadMSBF(msbf, msbf_path)
         self.saveFile(msbf_path)
 
-    def setFile(self, path: str = None, msbt_override: MSBT | None = None) -> None:
+    def setFile(
+        self, path: str | None = None, msbt_override: MSBT | None = None
+    ) -> None:
         if self.unsaved and not self.promptUnsavedChanges():
             return
 
@@ -378,7 +388,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.saveFile(new_path)
         self.setFileModel(self.root_path)
 
-    def setDirectory(self, directory: str = None) -> None:
+    def setDirectory(self, directory: str | None = None) -> None:
         root_path = directory
 
         if root_path is None:
@@ -552,8 +562,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
         answer = QtWidgets.QMessageBox.question(
             self,
-            f"Refresh rate",
-            f"This setting unlocks the refresh rate for the renderer. This will consume more battery.\n\nChanges will be applied the next time the application is booted.",
+            "Refresh rate",
+            "This setting unlocks the refresh rate for the renderer. This will consume more battery.\n\nChanges will be applied the next time the application is booted.",
         )
 
         if answer != QtWidgets.QMessageBox.StandardButton.Yes:
@@ -630,12 +640,13 @@ class MainWindow(QtWidgets.QMainWindow):
     def promptUnsavedChanges(self) -> bool:
         answer = QtWidgets.QMessageBox.question(
             self,
-            f"Unsaved changes",
-            f"Warning: This file has unsaved changes. Save?",
+            "Unsaved changes",
+            "Warning: This file has unsaved changes. Save?",
             QtWidgets.QMessageBox.StandardButton.Save
             | QtWidgets.QMessageBox.StandardButton.Discard
             | QtWidgets.QMessageBox.StandardButton.Cancel,
         )
+
         match answer:
             case QtWidgets.QMessageBox.StandardButton.Save:
                 try:
@@ -650,6 +661,8 @@ class MainWindow(QtWidgets.QMainWindow):
                 return True
             case QtWidgets.QMessageBox.StandardButton.Cancel:
                 return False
+
+        return None
 
     def closeEvent(self, event: QtGui.QCloseEvent, /) -> None:
         if self.unsaved and not self.promptUnsavedChanges():
@@ -704,12 +717,16 @@ def check_for_updates() -> None:
     except Exception:
         return
 
-    version_to_tuple = lambda version: tuple(int(value) for value in version.lstrip("v").split("."))
+    version_to_tuple = lambda version: tuple(
+        int(value) for value in version.lstrip("v").split(".")
+    )
 
     if version_to_tuple(latest) <= version_to_tuple(__version__):
         return
 
-    answer = input(f"A new version of {APP_NAME} is available. ({__version__} -> {latest}). Update? (y/n) ")
+    answer = input(
+        f"A new version of {APP_NAME} is available. ({__version__} -> {latest}). Update? (y/n) "
+    )
 
     if answer.strip().lower() in ("y", "yes"):
         if sys.platform == "win32":
@@ -719,11 +736,15 @@ def check_for_updates() -> None:
             )
             sys.exit(0)
         else:
-            result = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", INTERNAL_NAME], check=False)
+            result = subprocess.run(
+                [sys.executable, "-m", "pip", "install", "--upgrade", INTERNAL_NAME],
+                check=False,
+            )
 
             if result.returncode == 0:
                 print("Update successful! Relaunch the app.")
                 sys.exit(0)
+
 
 def main() -> None:
     check_for_updates()
@@ -753,6 +774,7 @@ def main() -> None:
     window = MainWindow()
     window.show()
     sys.exit(app.exec())
+
 
 if __name__ == "__main__":
     main()

@@ -1,18 +1,11 @@
-from enum import IntEnum
-from typing import Mapping
-
-from PySide6 import QtCore, QtGui
+from collections.abc import Mapping
 
 from lms.titleconfig.definitions.nodes import NodeDefinition
-
-
-class DefinitionColumn(IntEnum):
-    NAME = 0
-    VALUE = 1
+from PySide6 import QtCore, QtGui
 
 
 def makeRow(key: str, value: str) -> tuple[QtGui.QStandardItem, QtGui.QStandardItem]:
-    return tuple([QtGui.QStandardItem(key), QtGui.QStandardItem(value)])
+    return tuple(QtGui.QStandardItem(key), QtGui.QStandardItem(value))
 
 
 class DefinitionModel(QtGui.QStandardItemModel):

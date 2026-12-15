@@ -1,6 +1,5 @@
-from PySide6 import QtCore, QtGui
-
 from lms.source_extension import FileExtension
+from PySide6 import QtCore, QtGui
 
 
 class EditorIconProvider(QtGui.QAbstractFileIconProvider):

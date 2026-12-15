@@ -4,13 +4,11 @@ import queue
 import sys
 import threading
 import traceback
-import typing
 from pathlib import Path
-
-from PySide6 import QtCore
 
 from lms.flowchart.msbf import MSBF
 from lms.flowchart.msbfio import write_msbf_path
+from PySide6 import QtCore
 
 
 class TaskQueue(queue.Queue):
@@ -35,7 +33,7 @@ class AutoSaveSystem(QtCore.QObject):
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
-        self._save_dir: typing.Optional[Path] = None
+        self._save_dir: Path | None = None
         save_dir = QtCore.QStandardPaths.writableLocation(
             QtCore.QStandardPaths.AppLocalDataLocation
         )
@@ -46,7 +44,7 @@ class AutoSaveSystem(QtCore.QObject):
         self._queue = TaskQueue()
         self.reset()
 
-    def get_directory(self) -> typing.Optional[Path]:
+    def get_directory(self) -> Path | None:
         return self._save_dir
 
     def reset(self) -> None:
@@ -71,7 +69,7 @@ class AutoSaveSystem(QtCore.QObject):
                 write_msbf_path(str(path), msbf)
                 self._current_save_idx = (self._current_save_idx + 1) % 10
                 self.autoSaveSuccessful.emit(str(path))
-            except:
+            except Exception:
                 sys.stderr.write(
                     f"!!! Autosave failed !!!\n{traceback.format_exc()}\n\n"
                 )

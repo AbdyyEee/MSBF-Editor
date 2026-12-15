@@ -1,11 +1,10 @@
 from enum import IntEnum
 from typing import Any
 
-from PySide6 import QtCore
-
 from lms.common.field.lms_datatype import LMS_DataType
 from lms.common.field.lms_field import FieldValue, LMS_Field, LMS_FieldMap
 from lms.flowchart.definitions.node_type import LMS_NodeParameterType
+from PySide6 import QtCore
 
 
 class EncodedParameterColumn(IntEnum):
@@ -65,6 +64,8 @@ class DecodedParameterModel(QtCore.QAbstractTableModel):
                 return "Datatype"
             case DecodedParameterColumn.VALUE:
                 return "Value"
+
+        return None
 
     def setData(
         self, index: QtCore.QModelIndex, value: Any, role: QtCore.Qt.ItemDataRole

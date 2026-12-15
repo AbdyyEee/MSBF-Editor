@@ -1,9 +1,3 @@
-from msbf_editor.flowchart_data import FlowchartData
-from msbf_editor.lms_int_validator import LMS_Validator
-from PySide6 import QtCore, QtWidgets
-from PySide6Qlementine import TextRole
-from msbf_editor.ui.node_stack_ui import Ui_NodeStack
-
 from lms.common.field.lms_datatype import LMS_DataType
 from lms.common.field.lms_field import LMS_FieldMap
 from lms.flowchart.definitions.node import (
@@ -16,6 +10,12 @@ from lms.flowchart.definitions.node import (
 from lms.flowchart.definitions.node_type import LMS_NodeParameterType
 from lms.source_extension import FileExtension
 from lms.titleconfig.definitions.nodes import NodeDefinition
+from PySide6 import QtCore, QtWidgets
+from PySide6Qlementine import TextRole
+
+from msbf_editor.flowchart_data import FlowchartData
+from msbf_editor.lms_int_validator import LMS_Validator
+from msbf_editor.ui.node_stack_ui import Ui_NodeStack
 
 MAX_HEIGHT = 16777215
 

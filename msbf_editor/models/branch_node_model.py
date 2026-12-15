@@ -1,10 +1,10 @@
 from enum import IntEnum
 from typing import Any
 
-from msbf_editor.flowchart_data import format_node_name
+from lms.flowchart.definitions.node import LMS_BaseNode, LMS_BranchNode
 from PySide6 import QtCore
 
-from lms.flowchart.definitions.node import LMS_BaseNode, LMS_BranchNode
+from msbf_editor.flowchart_data import format_node_name
 
 
 class BranchNodeColumn(IntEnum):
@@ -42,13 +42,12 @@ class BranchNodeModel(QtCore.QAbstractTableModel):
         if orientation is not QtCore.Qt.Orientation.Horizontal:
             return None
 
-        match section:
-            case BranchNodeColumn.CASE:
-                return "Case"
-            case BranchNodeColumn.NAME:
-                return "Name"
-            case _:
-                return ""
+        if section == BranchNodeColumn.CASE:
+            return "Case"
+        elif section == BranchNodeColumn.NAME:
+            return "Name"
+
+        return None
 
     def data(self, index: QtCore.QModelIndex, role: QtCore.Qt.ItemDataRole) -> Any:
         if not index.isValid():
@@ -57,14 +56,14 @@ class BranchNodeModel(QtCore.QAbstractTableModel):
         match role:
             case QtCore.Qt.ItemDataRole.DisplayRole:
                 node: LMS_BaseNode = self.node.branches[index.row()]
-                match index.column():
-                    case BranchNodeColumn.CASE:
-                        return self.node.get_case_options()[index.row()].label
-                    case BranchNodeColumn.NAME:
-                        return "END" if node is None else format_node_name(node)
-                    case _:
-                        return ""
+                column = index.column()
+                if column == BranchNodeColumn.CASE:
+                    return self.node.get_case_options()[index.row()].label
+                elif column == BranchNodeColumn.NAME:
+                    "END" if node is None else format_node_name(node)
             case QtCore.Qt.ItemDataRole.UserRole:
                 return self.node.branches[index.row()]
             case _:
                 return None
+
+        return None

@@ -1,7 +1,5 @@
+from collections import Counter
 from enum import StrEnum
-from typing import Counter
-
-from msbf_editor.flowchart_data import FlowchartData
 
 from lms.flowchart.definitions.node import (
     LMS_BranchNode,
@@ -12,6 +10,8 @@ from lms.flowchart.definitions.node import (
 )
 from lms.message.tag.lms_tag import LMS_FieldMap
 from lms.titleconfig.definitions.nodes import NodeConfig
+
+from msbf_editor.flowchart_data import FlowchartData
 
 
 class GraphElement(StrEnum):

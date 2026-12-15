@@ -4,14 +4,6 @@ import json
 import os
 from enum import IntEnum, auto
 
-from msbf_editor.converter import msbf_to_dict
-from msbf_editor.entry_list import EntryList
-from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
-from msbf_editor.node_widgets import NodeDialog, ReferenceDialog, get_node
-from PySide6 import QtCore, QtWidgets
-from PySide6.QtWebChannel import QWebChannel
-from PySide6.QtWebEngineWidgets import QWebEngineView
-
 from lms.common.field.lms_datatype import LMS_DataType
 from lms.flowchart.definitions.node import (
     LMS_BaseNode,
@@ -20,6 +12,14 @@ from lms.flowchart.definitions.node import (
     LMS_JumpNode,
 )
 from lms.flowchart.msbf import MSBF
+from PySide6 import QtCore, QtWidgets
+from PySide6.QtWebChannel import QWebChannel
+from PySide6.QtWebEngineWidgets import QWebEngineView
+
+from msbf_editor.converter import msbf_to_dict
+from msbf_editor.entry_list import EntryList
+from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
+from msbf_editor.node_widgets import NodeDialog, ReferenceDialog, get_node
 
 DEFAULT_POPUP_WIDTH = 700
 DEFAULT_POPUP_HEIGHT = 400
@@ -276,7 +276,7 @@ class FlowchartView(QtWidgets.QWidget):
         node = self.flow_data.msbf[node_id]
 
         answer = QtWidgets.QMessageBox.question(
-            self, f"Remove Node", f"Are you sure you want to remove this node?"
+            self, "Remove Node", "Are you sure you want to remove this node?"
         )
 
         if answer != QtWidgets.QMessageBox.StandardButton.Yes:
@@ -290,7 +290,7 @@ class FlowchartView(QtWidgets.QWidget):
         flowchart = self.flow_data.msbf.flowchart_names[node]
         answer = QtWidgets.QMessageBox.question(
             self,
-            f"Remove Node",
+            "Remove Node",
             f"Are you sure you want to remove flowchart '{flowchart}'?",
         )
 
@@ -370,7 +370,7 @@ class FlowchartView(QtWidgets.QWidget):
         node = self.flow_data.msbf[node_id]
 
         answer = QtWidgets.QMessageBox.question(
-            self, f"Unlink", f"Warning: Unlining may cause graph corruption! Continue?"
+            self, "Unlink", "Warning: Unlining may cause graph corruption! Continue?"
         )
 
         if answer != QtWidgets.QMessageBox.StandardButton.Yes:

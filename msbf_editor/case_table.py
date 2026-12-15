@@ -1,8 +1,8 @@
-from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
-from msbf_editor.models.branch_node_model import BranchNodeModel
+from lms.flowchart.definitions.node import LMS_BranchNode
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from lms.flowchart.definitions.node import LMS_BranchNode
+from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
+from msbf_editor.models.branch_node_model import BranchNodeModel
 
 
 class CaseTable(QtWidgets.QTableView):

@@ -1,8 +1,6 @@
+from collections.abc import Iterator
 from enum import IntEnum, auto
-from typing import Any, Iterator
-
-from msbf_editor.flowchart_data import format_node_name
-from PySide6 import QtCore
+from typing import Any
 
 from lms.common.field.lms_field import LMS_FieldMap
 from lms.flowchart.definitions.node import (
@@ -14,6 +12,9 @@ from lms.flowchart.definitions.node import (
     LMS_MessageNode,
 )
 from lms.flowchart.msbf import MSBF
+from PySide6 import QtCore
+
+from msbf_editor.flowchart_data import format_node_name
 
 
 class NodeModelColumn(IntEnum):

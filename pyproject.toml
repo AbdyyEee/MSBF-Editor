@@ -31,6 +31,13 @@ dependencies = [
     "PySide6-Qlementine>=1.5.1.0"
 ]
 
+[tool.ruff]
+exclude = ["msbf_editor/ui", "msbf_editor/ui_layout"]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+ignore = ["BLE001"]
+
 [project.scripts]
 msbf-editor = "msbf_editor.__main__:main"
 

@@ -1,9 +1,9 @@
 import re
-
-from PySide6 import QtCore, QtGui, QtWidgets
+from typing import Any
 
 from lms.flowchart.definitions.node import LMS_EntryNode
 from lms.flowchart.msbf import MSBF
+from PySide6 import QtCore, QtGui, QtWidgets
 
 FADED_BRUSH = QtGui.QBrush(QtGui.QColor("#4d4d4d"))
 
@@ -102,25 +102,27 @@ class EntryNodeModel(QtCore.QAbstractListModel):
         self.dataChanged.emit(index, index)
         return True
 
-    def data(self, index: QtCore.QModelIndex, role):
-        if role == self.HiddenRole:
-            return self.entries[index.row()] in self.hidden_entries
-        if role == QtCore.Qt.ItemDataRole.ForegroundRole:
-            if self.entries[index.row()] in self.hidden_entries:
-                return FADED_BRUSH
-        if role == QtCore.Qt.ItemDataRole.DecorationRole:
-            return (
-                self.hidden_icon
-                if self.entries[index.row()] in self.hidden_entries
-                else self.visible_icon
-            )
-        if role == QtCore.Qt.ItemDataRole.UserRole:
-            return self.entries[index.row()]
-        if (
-            role == QtCore.Qt.ItemDataRole.DisplayRole
-            or role == QtCore.Qt.ItemDataRole.EditRole
-            or role == QtCore.Qt.ItemDataRole.ToolTipRole
-        ):
-            return self.msbf.flowchart_names[self.entries[index.row()]]
+    def data(self, index: QtCore.QModelIndex, role: int) -> Any:
+
+        match role:
+            case self.HiddenRole:
+                return self.entries[index.row()] in self.hidden_entries
+            case QtCore.Qt.ItemDataRole.ForegroundRole:
+                if self.entries[index.row()] in self.hidden_entries:
+                    return FADED_BRUSH
+            case QtCore.Qt.ItemDataRole.DecorationRole:
+                return (
+                    self.hidden_icon
+                    if self.entries[index.row()] in self.hidden_entries
+                    else self.visible_icon
+                )
+            case QtCore.Qt.ItemDataRole.UserRole:
+                return self.entries[index.row()]
+            case (
+                QtCore.Qt.ItemDataRole.DisplayRole
+                | QtCore.Qt.ItemDataRole.EditRole
+                | QtCore.Qt.ItemDataRole.ToolTipRole
+            ):
+                return self.msbf.flowchart_names[self.entries[index.row()]]
 
         return None

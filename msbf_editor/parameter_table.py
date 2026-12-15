@@ -1,3 +1,11 @@
+from lms.common.field.lms_datatype import LMS_DataType
+from lms.common.field.lms_field import FieldValue, LMS_Field, LMS_FieldMap
+from lms.flowchart.definitions.node import LMS_BranchNode, LMS_EventNode
+from lms.flowchart.definitions.node_type import LMS_NodeParameterType
+from PySide6 import QtCore, QtGui, QtWidgets
+from PySide6.QtWidgets import QComboBox, QLineEdit
+from PySide6Qlementine.PySide6Qlementine import Switch
+
 from msbf_editor.lms_int_validator import LMS_Validator
 from msbf_editor.models.parameter_models import (
     DecodedParameterColumn,
@@ -5,14 +13,6 @@ from msbf_editor.models.parameter_models import (
     EncodedParameterColumn,
     EncodedParameterModel,
 )
-from PySide6 import QtCore, QtGui, QtWidgets
-from PySide6.QtWidgets import QComboBox, QLineEdit
-from PySide6Qlementine.PySide6Qlementine import Switch
-
-from lms.common.field.lms_datatype import LMS_DataType
-from lms.common.field.lms_field import FieldValue, LMS_Field, LMS_FieldMap
-from lms.flowchart.definitions.node import LMS_BranchNode, LMS_EventNode
-from lms.flowchart.definitions.node_type import LMS_NodeParameterType
 
 # -1 means unlimited
 MAX_DECIMALS_DISPLAY = -1
@@ -23,7 +23,7 @@ class EncodedValueDelegate(QtWidgets.QStyledItemDelegate):
         if index.column() != EncodedParameterColumn.VALUE:
             return None
 
-        parameter, parameter_type = index.data(QtCore.Qt.ItemDataRole.UserRole)
+        _, parameter_type = index.data(QtCore.Qt.ItemDataRole.UserRole)
 
         if parameter_type is LMS_NodeParameterType.STRING:
             return QtWidgets.QLineEdit(parent)

@@ -1,10 +1,5 @@
 from enum import IntEnum
 
-from msbf_editor.flowchart_data import FlowchartData, format_node_name
-from PySide6 import QtCore, QtWidgets
-from PySide6Qlementine import TextRole
-from msbf_editor.ui.node_editor_ui import Ui_NodeEditor
-
 from lms.flowchart.definitions.node import (
     LMS_BaseNode,
     LMS_BranchNode,
@@ -13,6 +8,11 @@ from lms.flowchart.definitions.node import (
     LMS_MessageNode,
 )
 from lms.flowchart.definitions.node_type import LMS_NodeType
+from PySide6 import QtCore, QtWidgets
+from PySide6Qlementine import TextRole
+
+from msbf_editor.flowchart_data import FlowchartData, format_node_name
+from msbf_editor.ui.node_editor_ui import Ui_NodeEditor
 
 
 class StackPage(IntEnum):

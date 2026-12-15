@@ -1,15 +1,15 @@
-from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
-from msbf_editor.lms_int_validator import LMS_Validator
-from msbf_editor.node_table import NodeTable
-from PySide6 import QtCore, QtWidgets
-from PySide6Qlementine import TextRole
-from msbf_editor.ui.node_widget_ui import Ui_NodeWidget
-
 from lms.common.field.lms_datatype import LMS_DataType
 from lms.flowchart.definitions.node import LMS_BaseNode
 from lms.flowchart.definitions.node_type import LMS_NodeParameterType, LMS_NodeType
 from lms.flowchart.msbf import MSBF
 from lms.source_extension import FileExtension
+from PySide6 import QtCore, QtWidgets
+from PySide6Qlementine import TextRole
+
+from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
+from msbf_editor.lms_int_validator import LMS_Validator
+from msbf_editor.node_table import NodeTable
+from msbf_editor.ui.node_widget_ui import Ui_NodeWidget
 
 DEFAULT_DIALOG_WIDTH = 800
 DEFAULT_DIALOG_HEIGHT = 500
@@ -256,10 +256,9 @@ class NodeWidget(QtWidgets.QWidget):
             return
 
         if (
-            node := get_node(
-                self, self.flow_data.msbf, allow_entries=self.allow_entries
-            )
-        ) is None:
+            get_node(self, self.flow_data.msbf, allow_entries=self.allow_entries)
+            is None
+        ):
             return
 
         self.ui.nodeTable.setNodes(self.flow_data)

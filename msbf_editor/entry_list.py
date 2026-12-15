@@ -1,7 +1,7 @@
-from msbf_editor.models.entry_node_model import EntryNodeModel
+from lms.flowchart.msbf import MSBF
 from PySide6 import QtCore, QtWidgets
 
-from lms.flowchart.msbf import MSBF
+from msbf_editor.models.entry_node_model import EntryNodeModel
 
 
 class EntryVisibilityDelegate(QtWidgets.QStyledItemDelegate):
