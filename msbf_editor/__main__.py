@@ -4,19 +4,12 @@ import os
 import subprocess
 import sys
 from enum import IntEnum, StrEnum
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from urllib.request import urlopen
 
 from lms.fileio.encoding import FileEncoding
 from lms.fileio.endian import FileEndian
-
-from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
-from msbf_editor.flowchart_view import FlowchartView
-from msbf_editor.icon_provider import EditorIconProvider
-from PySide6 import QtCore, QtGui, QtWidgets
-from PySide6Qlementine import QlementineStyle, TextRole, Theme
-from msbf_editor.ui.main_ui import Ui_MainWindow
-
 from lms.flowchart.definitions.node import LMS_EntryNode, LMS_JumpNode
 from lms.flowchart.msbf import MSBF
 from lms.flowchart.msbfio import read_msbf_path, write_msbf_path
@@ -27,8 +20,13 @@ from lms.source_extension import FileExtension
 from lms.titleconfig.config import TitleConfig
 from lms.titleconfig.definitions.nodes import NodeConfig
 from lms.titleconfig.definitions.project import Project
+from PySide6 import QtCore, QtGui, QtWidgets
+from PySide6Qlementine import QlementineStyle, TextRole, Theme
 
-from importlib.metadata import version, PackageNotFoundError
+from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
+from msbf_editor.flowchart_view import FlowchartView
+from msbf_editor.icon_provider import EditorIconProvider
+from msbf_editor.ui.main_ui import Ui_MainWindow
 
 try:
     __version__ = version("msbf-editor")
@@ -715,8 +713,10 @@ def check_for_updates() -> None:
 
     if answer.strip().lower() in ("y", "yes"):
         if sys.platform == "win32":
-            subprocess.Popen(f'cmd /c ""{sys.executable}"" -m pip install --upgrade {INTERNAL_NAME} && echo Update successful! & pause"',
-                             creationflags=subprocess.CREATE_NEW_CONSOLE)
+            subprocess.Popen(
+                f'cmd /c ""{sys.executable}" -m pip install --upgrade {INTERNAL_NAME} && echo Update successful! & pause"',
+                creationflags=subprocess.CREATE_NEW_CONSOLE,
+            )
             sys.exit(0)
         else:
             result = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", INTERNAL_NAME], check=False)
