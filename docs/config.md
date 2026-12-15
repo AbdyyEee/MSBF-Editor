@@ -6,6 +6,7 @@ a readable manner.
 ## Table of Contents
 
 - [Loading a Configuration](#loading-a-configuration)
+- [Contributing](#contributing)
 - [Getting Started](#getting-started)
 - [Node Definition](#node-definition)
     - [Parameters & Overrides](#parameters--overrides)
@@ -25,6 +26,9 @@ a readable manner.
 ![Loading](../screenshots/docs/loading.png)
 
 You may generate a configuration utilizing a MSBP file to fill in the projects tab.
+
+## Contributing 
+All configurations are stored in the [PyLibMS](https://github.com/AbdyyEee/PyLibMS/tree/main/lms/presets) repository. If there are edits to a configuration that you wish to be the default preset, make a pull request with the configuration changes.
 
 ## Getting Started
 
