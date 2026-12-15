@@ -5,7 +5,7 @@ from PySide6 import QtCore, QtGui
 
 
 def makeRow(key: str, value: str) -> tuple[QtGui.QStandardItem, QtGui.QStandardItem]:
-    return tuple(QtGui.QStandardItem(key), QtGui.QStandardItem(value))
+    return QtGui.QStandardItem(key), QtGui.QStandardItem(value)
 
 
 class DefinitionModel(QtGui.QStandardItemModel):
