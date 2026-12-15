@@ -86,7 +86,7 @@ def msbf_to_dict(
                         "id": node_id,
                         "data": {
                             "references": references,
-                            "text": "" if msbt is None else node.message.text,
+                            "text": "" if not valid_entry else node.message.text,
                             "properties": properties,
                         },
                     }

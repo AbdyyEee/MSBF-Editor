@@ -125,7 +125,7 @@ def get_node_display(node: LMS_BaseNode, msbf: MSBF) -> str:
 def _format_encoded_paramters(node: LMS_BaseNode) -> str:
     match node:
         case LMS_MessageNode():
-            if node.msbt is not None:
+            if node.msbt is not None and 0 <= node.label_index <= len(node.msbt):
                 return repr({"msbt": node.msbt_name, "label": node.msbt_entry.name})
             else:
                 return repr(
