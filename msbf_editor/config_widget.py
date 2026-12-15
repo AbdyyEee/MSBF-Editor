@@ -116,6 +116,7 @@ class ConfigWidget(QtWidgets.QWidget):
             1, QtWidgets.QHeaderView.ResizeMode.ResizeToContents
         )
 
+        self.ui.applyButton.setEnabled(False)
         self.ui.openDirectoryButton.setEnabled(False)
 
         self.ui.setButton.clicked.connect(self.onSetButtonClicked)
@@ -297,6 +298,8 @@ class ConfigWidget(QtWidgets.QWidget):
                     self.ui.languageCombo.addItem(
                         f"{region} - {usmbt_language}", usmbt_language
                     )
+
+        self.ui.applyButton.setEnabled(True)
 
         self.onDefinitionControlChanged()
         self.configUpdated.emit(
