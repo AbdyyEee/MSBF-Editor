@@ -8,11 +8,6 @@
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from config_widget import ConfigWidget
-from entry_list import EntryList
-from flowchart_view import FlowchartView
-from node_editor import NodeEditor
-from node_widgets import NodeWidget
 from PySide6.QtCore import QCoreApplication, QMetaObject, QRect, QSize
 from PySide6.QtGui import QAction, QFont, QIcon
 from PySide6.QtWidgets import (
@@ -29,12 +24,18 @@ from PySide6.QtWidgets import (
 )
 from PySide6Qlementine import Label
 
+from msbf_editor.config_widget import ConfigWidget
+from msbf_editor.entry_list import EntryList
+from msbf_editor.flowchart_view import FlowchartView
+from msbf_editor.node_editor import NodeEditor
+from msbf_editor.node_widgets import NodeWidget
+
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(920, 745)
+        MainWindow.resize(920, 726)
         icon = QIcon()
         icon.addFile(u":/icons/icons/logo.svg", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         MainWindow.setWindowIcon(icon)
@@ -204,7 +205,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.tabWidget.setCurrentIndex(1)
+        self.tabWidget.setCurrentIndex(0)
 
 
         QMetaObject.connectSlotsByName(MainWindow)
