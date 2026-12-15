@@ -45,10 +45,15 @@ or
 python -m pip install msbf-editor
 ```
 
-Afterwards, run the following command to start the app:
+Afterward, run the following command to start the app:
 ```bash 
 msbf-editor
 ```
+
+## Documentation
+
+- [Creating Game Configs](https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/config.md)
+-
 
 ## Dependencies
 - [PyLibMS](https://github.com/AbdyyEee/PyLibMS)
