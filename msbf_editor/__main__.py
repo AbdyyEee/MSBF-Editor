@@ -713,13 +713,17 @@ def check_for_updates() -> None:
 
     answer = input(f"A new version of {APP_NAME} is available. ({__version__} -> {latest}). Update? (y/n) ")
 
-    if answer == "y":
-        result = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", INTERNAL_NAME], check=False)
-
-        if result.returncode == 0:
-            print("Update successful! Relaunch the app.")
+    if answer.strip().lower() in ("y", "yes"):
+        if sys.platform == "win32":
+            subprocess.Popen(f'cmd /c ""{sys.executable}"" -m pip install --upgrade {INTERNAL_NAME} && echo Update successful! & pause"',
+                             creationflags=subprocess.CREATE_NEW_CONSOLE)
             sys.exit(0)
+        else:
+            result = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", INTERNAL_NAME], check=False)
 
+            if result.returncode == 0:
+                print("Update successful! Relaunch the app.")
+                sys.exit(0)
 
 def main() -> None:
     check_for_updates()
