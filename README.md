@@ -52,8 +52,7 @@ msbf-editor
 
 ## Documentation
 
-- [Creating Game Configs](https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/config.md)
--
+- [Loading, Creating & Editing Game Configurations](https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/config.md)
 
 ## Dependencies
 - [PyLibMS](https://github.com/AbdyyEee/PyLibMS)
