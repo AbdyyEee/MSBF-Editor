@@ -1,0 +1,15 @@
+from enum import StrEnum
+
+from PySide6 import QtCore
+
+
+def get_settings() -> QtCore.Settings:
+    return QtCore.QSettings()
+
+
+class Settings(StrEnum):
+    SHOW_NAMES = "showNames"
+    SHOW_PROPERTIES = "showProperties"
+    COMPRESS_BRANCHES = "compressBranches"
+    HIGH_REFRESH_RATE_MODE = "highRefreshRateMode"
+    PRESET_SHAS = "presetShas"
