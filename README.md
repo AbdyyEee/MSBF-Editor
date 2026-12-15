@@ -22,6 +22,11 @@ PySide6 for revision 3 of the Nintendo MSBF file format. This includes but is no
 - Built-in game presets, extensible node configuration system per game.
 - Inline MSBT/UMSBT message previewing with auto-detection or an override.
 
+## What is planned?
+* Second renderer option to prevent lag on larger flowcharts.
+* Extra search functionality (by MSBT label, text, condition/event ID, node name)
+* Undo/redo support.
+  
 ## Installation Instructions
 MSBF Editor has primarily been tested on Windows, but should work on macOS and Linux.
 
