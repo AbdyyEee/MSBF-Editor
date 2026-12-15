@@ -184,7 +184,7 @@ class FlowchartView(QtWidgets.QWidget):
             self.onNodePropertiesVisibilityChanged
         )
 
-        self.entry_list.selectionModel().selectionChanged.connect(
+        self.entry_list.selectionModel().currentChanged.connect(
             self.onEntryPointSelected
         )
         self.entry_list.entry_node_model.visibilityChanged.connect(
@@ -235,11 +235,11 @@ class FlowchartView(QtWidgets.QWidget):
         if reason != FlowDataChangeReason.NodeProperties or self.properties_visible:
             self.web_object.flowDataChanged.emit()
 
-    def onEntryPointSelected(self, selected, deselected) -> None:
-        if len(selected.indexes()) != 1:
+    def onEntryPointSelected(self, selected: QtCore.QModelIndex, _) -> None:
+        if not selected.isValid():
             return
 
-        node = selected.indexes()[0].data(QtCore.Qt.ItemDataRole.UserRole)
+        node: LMS_EntryNode = selected.data(QtCore.Qt.ItemDataRole.UserRole)
         self.selectNode(node)
 
     def onNodeDataChanged(self, node_id: int) -> None:
