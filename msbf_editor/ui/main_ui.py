@@ -21,11 +21,11 @@ from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout,
     QStatusBar, QTabWidget, QVBoxLayout, QWidget)
 
 from PySide6Qlementine import Label
-from msbf_editor.config_widget import ConfigWidget
-from msbf_editor.entry_list import EntryList
-from msbf_editor.flowchart_view import FlowchartView
-from msbf_editor.node_editor import NodeEditor
-from msbf_editor.node_widgets import NodeWidget
+from config_widget import ConfigWidget
+from entry_list import EntryList
+from flowchart_view import FlowchartView
+from node_editor import NodeEditor
+from node_widgets import NodeWidget
 from . import icons_rc
 
 class Ui_MainWindow(object):
@@ -192,7 +192,6 @@ class Ui_MainWindow(object):
         self.menuFile.addAction(self.actionOpen_directory)
         self.menuFile.addAction(self.actionOpen_Autosave_Directory)
         self.menuFlowchart.addAction(self.actionSet_Source_Path)
-        self.menuFlowchart.addAction(self.actionSet_UMSBT_Language)
         self.menuFlowchart.addAction(self.actionSet_MSBT_override)
         self.menuSettings.addAction(self.actionShow_Node_Names)
         self.menuSettings.addAction(self.actionShow_Node_Properties)
@@ -203,7 +202,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.tabWidget.setCurrentIndex(2)
+        self.tabWidget.setCurrentIndex(1)
 
 
         QMetaObject.connectSlotsByName(MainWindow)

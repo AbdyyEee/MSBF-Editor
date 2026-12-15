@@ -21,8 +21,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QForm
     QTextEdit, QVBoxLayout, QWidget)
 
 from PySide6Qlementine import (Label, Switch)
-from msbf_editor.case_table import CaseTable
-from msbf_editor.parameter_table import ParameterTable
+from case_table import CaseTable
+from parameter_table import ParameterTable
 
 class Ui_NodeStack(object):
     def setupUi(self, NodeStack):
@@ -471,7 +471,7 @@ class Ui_NodeStack(object):
 
         self.retranslateUi(NodeStack)
 
-        NodeStack.setCurrentIndex(1)
+        NodeStack.setCurrentIndex(0)
 
 
         QMetaObject.connectSlotsByName(NodeStack)
@@ -495,7 +495,7 @@ class Ui_NodeStack(object):
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:"
                         "0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Segoe UI Variable'; font-size:10pt; color:#666666;\">  - Set a valid source path with a configuration loaded </span></p>\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Segoe UI Variable'; font-size:10pt; color:#666666;\">  - Define a MSBT override (Message -&gt; Set MSBT override)</span></p>\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Segoe UI Variable'; font-size:10pt; color:#666666;\">  - A UMSBT language was not set. (Load a configuration with valid languages and set the language in Message -&gt; Set UMSBT language)</span><span style=\" font-family:'Segoe UI Variable'; font-size:12pt; color:#666666;\"> </span></p></body></html>", None))
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Segoe UI Variable'; font-size:10pt; color:#666666;\">  - A UMSBT language was not set. (Load a configuration with valid languages and set the language in the Config tab)</span><span style=\" font-family:'Segoe UI Variable'; font-size:12pt; color:#666666;\"> </span></p></body></html>", None))
         self.label_2.setText(QCoreApplication.translate("NodeStack", u"Condition ID", None))
         self.label.setText(QCoreApplication.translate("NodeStack", u"Definition", None))
         self.label_3.setText(QCoreApplication.translate("NodeStack", u"Cases", None))
