@@ -6,6 +6,7 @@ from lms.flowchart.definitions.node import (
     LMS_EventNode,
     LMS_JumpNode,
     LMS_MessageNode,
+    get_default_parameter,
 )
 from lms.flowchart.definitions.node_type import LMS_NodeParameterType
 from lms.source_extension import FileExtension
@@ -18,21 +19,6 @@ from msbf_editor.lms_int_validator import LMS_Validator
 from msbf_editor.ui.node_stack_ui import Ui_NodeStack
 
 MAX_HEIGHT = 16777215
-
-
-def get_default_parameter(parameter_type: LMS_NodeParameterType) -> str | int | tuple:
-    match parameter_type:
-        case LMS_NodeParameterType.PARAM_32_0 | LMS_NodeParameterType.PARAM_32_1:
-            default = 0
-        case LMS_NodeParameterType.STRING:
-            default = ""
-        case LMS_NodeParameterType.PARAM_16_16:
-            default = (0, 0)
-        case LMS_NodeParameterType.PARAM_16_8_8 | LMS_NodeParameterType.PARAM_8_8_16:
-            default = (0, 0, 0)
-        case _:
-            default = (0, 0, 0, 0)
-    return default
 
 
 class NodeStack(QtWidgets.QStackedWidget):
