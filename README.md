@@ -1,9 +1,8 @@
 # <img src="https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/msbf_editor/ui/files/icons/logo.svg" alt="Logo" width="40" align="top" /> MSBF Editor
 
-[![Python Versions](https://img.shields.io/pypi/pyversions/msbf-editor)](https://pypi.org/project/msbf-editor/)
-![LICENSE](https://img.shields.io/badge/license-GPL-2.0--or--later-blue)
-[![PyPI version](https://badge.fury.io/py/msbf-editor.svg)](https://badge.fury.io/py/msbf-editor)
-
+[![Python Versions](https://img.shields.io/pypi/pyversions/msbf-editor.svg)](https://pypi.org/project/msbf-editor/)
+[![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
+[![PyPI version](https://badge.fury.io/py/msbf-editor.svg?)](https://badge.fury.io/py/msbf-editor)
 
 MSBF Editor (based on [BOTW Event Editor](https://github.com/zeldamods/event-editor)) is a visual editor built with
 PySide6 for revision 3 of the Nintendo MSBF file format. This includes but is not limited to the following games:
