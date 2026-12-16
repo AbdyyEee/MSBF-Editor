@@ -247,21 +247,3 @@ def _format_node_properties(node: LMS_BranchNode | LMS_EventNode):
                 properties[f"param {i}"] = str(value)
 
     return properties
-
-
-def _get_name_from_node(
-    node: LMS_BranchNode | LMS_EventNode, config: NodeConfig | None
-):
-    if config is None:
-        return None
-
-    id_attr = "condition_id" if isinstance(node, LMS_BranchNode) else "event_id"
-    definition = config.get_definition_by_id(
-        getattr(node, id_attr), node.type, node.parameter_type
-    )
-
-    print(definition)
-    if definition is None:
-        return None
-
-    return definition.name
