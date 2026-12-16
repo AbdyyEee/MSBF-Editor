@@ -7,7 +7,7 @@ let actionsProhibited = false;
 let isDeleting = false;
 
 const TEXT_WRAP = 80;
-const BORDER_WIDTH  = 40
+const BORDER_WIDTH = 40
 const BORDER_CHAR = "-";
 
 const WHITELISTED_PROPERTIES = new Set(['condition_id', 'event_id', 'next']);
@@ -38,7 +38,7 @@ function getNodeLabel(node) {
         case "jump":
             label = `${node_type}#${node.id} ${reference_message}`;
             if (node.data.external_jump) {
-              label = `EXTERNAL ${label}`;
+                label = `EXTERNAL ${label}`;
             }
             break;
         case "end":
@@ -46,498 +46,518 @@ function getNodeLabel(node) {
             break;
     }
 
-  if (node.data.properties) {
-    let i = 0;
-    let hasMore = false;
-    for (const [key, value] of Object.entries(node.data.properties)) {
-      if (hasDefinition && (key === "condition_id" || key == "event_id")) {
-        continue;
-      }
-      const isWhitelisted = WHITELISTED_PROPERTIES.has(key);
-      if (!isWhitelisted && (!nodePropertiesVisible || i >= 5)) {
-        continue
-      } else {
-        const valueStr = typeof value === 'number' ? value.toFixed(6).replace(/\.?0*$/, '') : value;
-        label += `\n${key}: ${valueStr}`;
-      }
-      i++;
+    if (node.data.properties) {
+        let i = 0;
+        let hasMore = false;
+        for (const [key, value] of Object.entries(node.data.properties)) {
+            if (hasDefinition && (key === "condition_id" || key == "event_id")) {
+                continue;
+            }
+            const isWhitelisted = WHITELISTED_PROPERTIES.has(key);
+            if (!isWhitelisted && (!nodePropertiesVisible || i >= 5)) {
+                continue
+            } else {
+                const valueStr = typeof value === 'number' ? value.toFixed(6).replace(/\.?0*$/, '') : value;
+                label += `\n${key}: ${valueStr}`;
+            }
+            i++;
+        }
     }
-  }
-  // Inline MSBT text displayed on the node label
-  if (node.data.text) {
-      label += `\n\n${BORDER_CHAR.repeat(BORDER_WIDTH)}\n`
-      label += `${wrapMessageText(node.data.text, TEXT_WRAP)}\n`;
-      label += BORDER_CHAR.repeat(BORDER_WIDTH);
+    // Inline MSBT text displayed on the node label
+    if (node.data.text) {
+        label += `\n\n${BORDER_CHAR.repeat(BORDER_WIDTH)}\n`
+        label += `${wrapMessageText(node.data.text, TEXT_WRAP)}\n`;
+        label += BORDER_CHAR.repeat(BORDER_WIDTH);
     }
 
-  return label;
+    return label;
 }
 
 const wrapMessageText = (text, maxLineLength) => {
-  const words = text.replace(/[\r\n]+/g, ' ').split(' ');
-  let lineLength = 0;
+    const words = text.replace(/[\r\n]+/g, ' ').split(' ');
+    let lineLength = 0;
 
-  return words.reduce((result, word) => {
-    if (lineLength + word.length >= maxLineLength) {
-      lineLength = word.length;
-      return result + `\n${word}`;
-    } else {
-      lineLength += word.length + (result ? 1 : 0);
-      return result ? result + ` ${word}` : `${word}`;
-    }
-  }, '');
+    return words.reduce((result, word) => {
+        if (lineLength + word.length >= maxLineLength) {
+            lineLength = word.length;
+            return result + `\n${word}`;
+        } else {
+            lineLength += word.length + (result ? 1 : 0);
+            return result ? result + ` ${word}` : `${word}`;
+        }
+    }, '');
 }
 
 function handleNodeContextMenu(id) {
-  const actions = [];
+    const actions = [];
 
-  const idx = parseInt(id, 10);
-  const node = graph.g.node(id);
-  const prevNodes = [...(new Set(graph.g.inEdges(id).filter(e => !graph.g.edge(e).virtual).map(e => parseInt(e.v, 10))))];
-  const nextNodes = [...(new Set(graph.g.outEdges(id).filter(e => !graph.g.edge(e).virtual).map(e => parseInt(e.w, 10))))];
-  const classes = node.class.split(' ');
+    const idx = parseInt(id, 10);
+    const node = graph.g.node(id);
+    const prevNodes = [...(new Set(graph.g.inEdges(id).filter(e => !graph.g.edge(e).virtual).map(e => parseInt(e.v, 10))))];
+    const nextNodes = [...(new Set(graph.g.outEdges(id).filter(e => !graph.g.edge(e).virtual).map(e => parseInt(e.w, 10))))];
+    const classes = node.class.split(' ');
 
-  const addAction = (name, fn) => actions.push({ title: name, action: () => { setTimeout(fn, 60) } });
-
-  if (!actionsProhibited) {
-    if (idx >= 0) {
-      if (classes.includes('jump')) {
-        addAction('Jump to target...', () => widget.nodeJumpToTarget(idx));
-      }
-
-      if (classes.includes('branch')) {
-          addAction('Add case..', () => widget.addCaseToBranch(idx));
-          addAction('Add END..', () => widget.addEndToBranch(idx));
-          addAction('Set case count..', () => widget.setCaseCount(idx));
-      }
-
-      if (classes.includes('message') || classes.includes('event') || classes.includes('entry')) {
-        addAction('Add new child...', () => widget.addNodeBelow(idx));
-        if (nextNodes.length) {
-          addAction('Unlink children', () => widget.unlink(idx));
-        } else {
-          addAction('Link to node...', () => widget.link(idx));
+    const addAction = (name, fn) => actions.push({
+        title: name, action: () => {
+            setTimeout(fn, 60)
         }
-      }
+    });
+
+    if (!actionsProhibited) {
+        if (idx >= 0) {
+            if (classes.includes('jump')) {
+                addAction('Jump to target...', () => widget.nodeJumpToTarget(idx));
+            }
+
+            if (classes.includes('branch')) {
+                addAction('Add case..', () => widget.addCaseToBranch(idx));
+                addAction('Add END..', () => widget.addEndToBranch(idx));
+                addAction('Set case count..', () => widget.setCaseCount(idx));
+            }
+
+            if (!classes.includes('entry')) {
+                addAction('Add new parent...', () => widget.addParent(idx));
+            }
+
+            if (classes.includes('message') || classes.includes('event') || classes.includes('entry')) {
+                addAction('Add new child...', () => widget.addChild(idx));
+                if (nextNodes.length) {
+                    addAction('Unlink children', () => widget.unlink(idx));
+                } else {
+                    addAction('Link to node...', () => widget.link(idx));
+                }
+            }
+        }
+
+        actions.push({divider: true});
+        if (classes.includes('entry')) {
+            addAction('Remove entry...', () => widget.removeEntry(idx));
+        } else {
+            addAction('Remove node...', () => widget.removeNode(idx));
+        }
+        actions.push({divider: true});
     }
 
-    actions.push({ divider: true });
-    if (classes.includes('entry')) {
-      addAction('Remove entry...', () => widget.removeEntry(idx));
+
+    if (node.references > 1) {
+        addAction('Show shared references...', () => widget.displaySharedReferences(idx));
+        actions.push({divider: true});
     }
-    else {
-      addAction('Remove node...', () => widget.removeNode(idx));
+
+    if (graph.persistentWhitelist) {
+        addAction('Show all events', () => graph.renderOnlyConnected());
+    } else {
+        addAction('Show only connected events', () => graph.renderOnlyConnected(id));
     }
-    actions.push({ divider: true });
-  }
 
-
-  if (node.references > 1) {
-    addAction('Show shared references...', () => widget.displaySharedReferences(idx));
-    actions.push({ divider: true });
-  }
-
-  if (graph.persistentWhitelist) {
-    addAction('Show all events', () => graph.renderOnlyConnected());
-  } else {
-    addAction('Show only connected events', () => graph.renderOnlyConnected(id));
-  }
-
-  return actions;
+    return actions;
 }
 
 function handleBackgroundContextMenu() {
-  const actions = [];
+    const actions = [];
 
-  const addAction = (name, fn) => actions.push({ title: name, action: () => { setTimeout(fn, 60) } });
+    const addAction = (name, fn) => actions.push({
+        title: name, action: () => {
+            setTimeout(fn, 60)
+        }
+    });
 
-  if (!actionsProhibited) {
-    addAction('Add node...', () => widget.addNode());
-  }
+    if (!actionsProhibited) {
+        addAction('Add node...', () => widget.addNode());
+    }
 
-  return actions;
+    return actions;
 }
 
 class Renderer {
-  constructor() {
-    this.svg = d3.select('svg');
-    this.svgGroup = d3.select('svg g');
+    constructor() {
+        this.svg = d3.select('svg');
+        this.svgGroup = d3.select('svg g');
 
-    this.nodeWhitelist = null;
+        this.nodeWhitelist = null;
 
-    this.zoom = d3.behavior.zoom();
+        this.zoom = d3.behavior.zoom();
 
-    // Uncap the framerate by default (QWebEngine by default is fixed at 60hz unless overwritten with a flag)
-    // Which display refresh rate to utilized is determined by the user
-    this.transformFrameInterval = 0;
+        // Uncap the framerate by default (QWebEngine by default is fixed at 60hz unless overwritten with a flag)
+        // Which display refresh rate to utilized is determined by the user
+        this.transformFrameInterval = 0;
 
-    this.lastTransformFrame = 0;
-    this.transformFramePending = false;
+        this.lastTransformFrame = 0;
+        this.transformFramePending = false;
 
-    this.lastZoomEventStart = null;
-    this.svg.call(this.zoom.on('zoom', () => this.scheduleTransformUpdate()));
-    this.svg.call(this.zoom.on('zoomstart', () => this.lastZoomEventStart = new Date()));
+        this.lastZoomEventStart = null;
+        this.svg.call(this.zoom.on('zoom', () => this.scheduleTransformUpdate()));
+        this.svg.call(this.zoom.on('zoomstart', () => this.lastZoomEventStart = new Date()));
 
-    // Reset selection on click.
-    // Unfortunately we need to do some extra work to determine whether the click event is caused
-    // by zooming or is a simple click.
-    this.svg.on('click', () => {
-      // The zoom lasted more than 100 ms, so it's likely a zoom.
-      if ((new Date() - this.lastZoomEventStart) >= 100) {
-        return;
-      }
-      this.clearSelection();
-    });
+        // Reset selection on click.
+        // Unfortunately we need to do some extra work to determine whether the click event is caused
+        // by zooming or is a simple click.
+        this.svg.on('click', () => {
+            // The zoom lasted more than 100 ms, so it's likely a zoom.
+            if ((new Date() - this.lastZoomEventStart) >= 100) {
+                return;
+            }
+            this.clearSelection();
+        });
 
-    this.svg.on('contextmenu', () => {
-      if (!graph.g) {
-        return;
-      }
-      d3.contextMenu(handleBackgroundContextMenu).call(this.svg.node());;
-    });
-  }
-
-  getSelection() {
-    const selected = d3.select('.selected');
-    return selected.empty() ? -1 : parseInt(selected.attr('id').slice(1), 10);
-  }
-
-  clearSelection() {
-    widget.emitEventSelectedSignal(-1);
-    this.clearSelectionWithoutEmittingSignal();
-  }
-
-  clearSelectionWithoutEmittingSignal() {
-    const selected = this.getSelection();
-    if (selected !== -1) {
-      const node = graph.g.node(selected);
-      node.class = node.class.replace(/\bselected\b/, '');
-    }
-    for (const cl of ['selected', 'selected-in-edge', 'selected-out-edge', 'selected-in-edge-label', 'selected-out-edge-label']) {
-      d3.selectAll('.' + cl).classed(cl, false);
-    }
-  }
-
-  select(id, g) {
-    if (String(id).startsWith('end')) {
-      return;
-    }
-    this.clearSelectionWithoutEmittingSignal();
-    d3.select(`#n${id}`).classed('selected', true);
-    g.node(id).class += ' selected';
-    g.inEdges(id).forEach((e) => {
-      d3.selectAll(`.edge-${e.v}-${e.w}`).classed('selected-in-edge', true);
-      d3.select(`#label-${e.name}`).classed('selected-in-edge-label', true);
-    });
-    g.outEdges(id).forEach((e) => {
-      d3.selectAll(`.edge-${e.v}-${e.w}`).classed('selected-out-edge', true);
-      d3.select(`#label-${e.name}`).classed('selected-out-edge-label', true);
-    });
-    widget.emitEventSelectedSignal(parseInt(id, 10));
-  }
-
-  getElement(id) {
-    const element = d3.select(`#n${id}`);
-    return element.empty() ? null : element;
-  }
-
-  scrollTo(id, center=false, duration=500) {
-    const element = this.getElement(id);
-    if (!element) {
-      return false;
-    }
-    const t = d3.transform(element.attr('transform'));
-    const [x, y] = t.translate;
-    const scale = this.zoom.scale();
-    const newY = y*-scale + (center ? (window.innerHeight/2) : 60);
-    this.svg.transition().duration(duration)
-      .call(this.zoom.translate([x*-scale + window.innerWidth/2, newY]).event);
-    return true;
-  }
-
-  render(g) {
-    const visibleGraph = new graphlib.Graph({ multigraph: true });
-    visibleGraph.setGraph({});
-    visibleGraph.graph().transition = (selection) => {
-      return selection.transition().duration(500);
-    };
-
-    for (const v of g.nodes()) {
-      if (!this.nodeWhitelist || this.nodeWhitelist.has(v)) {
-        visibleGraph.setNode(v, g.node(v));
-      }
-    }
-    for (const e of g.edges()) {
-      if (!this.nodeWhitelist || this.nodeWhitelist.has(e.v)) {
-        visibleGraph.setEdge(e, g.edge(e));
-      }
+        this.svg.on('contextmenu', () => {
+            if (!graph.g) {
+                return;
+            }
+            d3.contextMenu(handleBackgroundContextMenu).call(this.svg.node());
+            ;
+        });
     }
 
-    const render = dagreD3.render();
-    this.svgGroup.call(render, visibleGraph);
-    this.svgGroup.selectAll('.node')
-      .on('click', (id) => {
-        this.select(id, g);
-        d3.event.stopPropagation();
-      })
-      .on('dblclick', (id) => {
-        if (actionsProhibited) {
-          d3.event.stopPropagation();
-          return;
+    getSelection() {
+        const selected = d3.select('.selected');
+        return selected.empty() ? -1 : parseInt(selected.attr('id').slice(1), 10);
+    }
+
+    clearSelection() {
+        widget.emitEventSelectedSignal(-1);
+        this.clearSelectionWithoutEmittingSignal();
+    }
+
+    clearSelectionWithoutEmittingSignal() {
+        const selected = this.getSelection();
+        if (selected !== -1) {
+            const node = graph.g.node(selected);
+            node.class = node.class.replace(/\bselected\b/, '');
         }
-        const node = g.node(id);
-        const classes = node.class.split(' ');
-        d3.event.stopPropagation();
-      })
-      .on('contextmenu', d3.contextMenu(handleNodeContextMenu));
-  }
-
-  setScale(scale) { this.zoom.scale(scale); this.updateTransform(); }
-  setTranslate(translate) { this.zoom.translate(translate); this.updateTransform(); }
-
-  setFrameRateLimit(frameRate) {
-    const rate = Number(frameRate);
-    if (Number.isFinite(rate) && rate > 0) {
-      this.transformFrameInterval = 1000 / rate;
-    }
-  }
-
-  scheduleTransformUpdate() {
-    if (this.transformFramePending) {
-      return;
+        for (const cl of ['selected', 'selected-in-edge', 'selected-out-edge', 'selected-in-edge-label', 'selected-out-edge-label']) {
+            d3.selectAll('.' + cl).classed(cl, false);
+        }
     }
 
-    this.transformFramePending = true;
-    const update = () => {
-      const now = performance.now();
-      const remaining = this.transformFrameInterval - (now - this.lastTransformFrame);
+    select(id, g) {
+        if (String(id).startsWith('end')) {
+            return;
+        }
+        this.clearSelectionWithoutEmittingSignal();
+        d3.select(`#n${id}`).classed('selected', true);
+        g.node(id).class += ' selected';
+        g.inEdges(id).forEach((e) => {
+            d3.selectAll(`.edge-${e.v}-${e.w}`).classed('selected-in-edge', true);
+            d3.select(`#label-${e.name}`).classed('selected-in-edge-label', true);
+        });
+        g.outEdges(id).forEach((e) => {
+            d3.selectAll(`.edge-${e.v}-${e.w}`).classed('selected-out-edge', true);
+            d3.select(`#label-${e.name}`).classed('selected-out-edge-label', true);
+        });
+        widget.emitEventSelectedSignal(parseInt(id, 10));
+    }
 
-      if (remaining > 0) {
-        setTimeout(() => requestAnimationFrame(update), remaining);
-        return;
-      }
+    getElement(id) {
+        const element = d3.select(`#n${id}`);
+        return element.empty() ? null : element;
+    }
 
-      this.lastTransformFrame = now;
-      this.transformFramePending = false;
-      this.updateTransform();
-    };
+    scrollTo(id, center = false, duration = 500) {
+        const element = this.getElement(id);
+        if (!element) {
+            return false;
+        }
+        const t = d3.transform(element.attr('transform'));
+        const [x, y] = t.translate;
+        const scale = this.zoom.scale();
+        const newY = y * -scale + (center ? (window.innerHeight / 2) : 60);
+        this.svg.transition().duration(duration)
+            .call(this.zoom.translate([x * -scale + window.innerWidth / 2, newY]).event);
+        return true;
+    }
 
-    requestAnimationFrame(update);
-  }
+    render(g) {
+        const visibleGraph = new graphlib.Graph({multigraph: true});
+        visibleGraph.setGraph({});
+        visibleGraph.graph().transition = (selection) => {
+            return selection.transition().duration(500);
+        };
 
-  updateTransform() {
-    this.svgGroup.attr('transform', `translate(${this.zoom.translate()})scale(${this.zoom.scale()})`);
-  }
+        for (const v of g.nodes()) {
+            if (!this.nodeWhitelist || this.nodeWhitelist.has(v)) {
+                visibleGraph.setNode(v, g.node(v));
+            }
+        }
+        for (const e of g.edges()) {
+            if (!this.nodeWhitelist || this.nodeWhitelist.has(e.v)) {
+                visibleGraph.setEdge(e, g.edge(e));
+            }
+        }
+
+        const render = dagreD3.render();
+        this.svgGroup.call(render, visibleGraph);
+        this.svgGroup.selectAll('.node')
+            .on('click', (id) => {
+                this.select(id, g);
+                d3.event.stopPropagation();
+            })
+            .on('dblclick', (id) => {
+                if (actionsProhibited) {
+                    d3.event.stopPropagation();
+                    return;
+                }
+                const node = g.node(id);
+                const classes = node.class.split(' ');
+                d3.event.stopPropagation();
+            })
+            .on('contextmenu', d3.contextMenu(handleNodeContextMenu));
+    }
+
+    setScale(scale) {
+        this.zoom.scale(scale);
+        this.updateTransform();
+    }
+
+    setTranslate(translate) {
+        this.zoom.translate(translate);
+        this.updateTransform();
+    }
+
+    setFrameRateLimit(frameRate) {
+        const rate = Number(frameRate);
+        if (Number.isFinite(rate) && rate > 0) {
+            this.transformFrameInterval = 1000 / rate;
+        }
+    }
+
+    scheduleTransformUpdate() {
+        if (this.transformFramePending) {
+            return;
+        }
+
+        this.transformFramePending = true;
+        const update = () => {
+            const now = performance.now();
+            const remaining = this.transformFrameInterval - (now - this.lastTransformFrame);
+
+            if (remaining > 0) {
+                setTimeout(() => requestAnimationFrame(update), remaining);
+                return;
+            }
+
+            this.lastTransformFrame = now;
+            this.transformFramePending = false;
+            this.updateTransform();
+        };
+
+        requestAnimationFrame(update);
+    }
+
+    updateTransform() {
+        this.svgGroup.attr('transform', `translate(${this.zoom.translate()})scale(${this.zoom.scale()})`);
+    }
 }
 
 class Graph {
-  constructor() {
-    this.g = null;
-    this.data = null;
-    this.renderer = new Renderer();
-    this.persistentWhitelist = null;
-  }
-
-  update(data) {
-    this.data = data;
-    this.g = new graphlib.Graph({ multigraph: true });
-    this.g.setGraph({});
-
-    for (const entry of data) {
-      if (entry.type === 'node') {
-        this.g.setNode(entry.id, {
-          label: getNodeLabel(entry),
-          'class': entry.node_type,
-          id: `n${entry.id}`,
-          idx: entry.id,
-          name: entry.data.name,
-          references: entry.data.references,
-        });
-      } else if (entry.type === 'edge') {
-
-        this.g.setEdge(entry.source, entry.target, {
-          label: entry.data.value ?? "",
-          'class': `edge-${entry.source}-${entry.target}`,
-          virtual: !!entry.data.virtual,
-        }, `edge-${entry.source}-${entry.target}-${entry.data.case_id}`);
-      }
-    }
-  }
-
-  refresh() {
-    if (this.data && Object.keys(this.data).length > 0) {
-      this.update(this.data);
-    }
-  }
-
-  render() {
-    if (this.persistentWhitelist) {
-      this.renderer.nodeWhitelist = new Set(this.g.nodes()
-        .map(idx => this.g.node(idx))
-        .filter(node => this.persistentWhitelist.has(node.id))
-        .map(node => node.idx.toString())
-      );
-    } else {
-      this.renderer.nodeWhitelist = null;
+    constructor() {
+        this.g = null;
+        this.data = null;
+        this.renderer = new Renderer();
+        this.persistentWhitelist = null;
     }
 
-    this.renderer.render(this.g);
-  }
+    update(data) {
+        this.data = data;
+        this.g = new graphlib.Graph({multigraph: true});
+        this.g.setGraph({});
 
-  renderOnlyConnected(v) {
-    const selected = this.renderer.getSelection();
-    this.persistentWhitelist = this.findNodeComponent(v);
-    this.render();
-    if (v != null) {
-      setTimeout(() => this.renderer.scrollTo(v), 500);
-    } else if (selected !== -1) {
-      setTimeout(() => this.renderer.scrollTo(selected), 500);
-    }
-  }
+        for (const entry of data) {
+            if (entry.type === 'node') {
+                this.g.setNode(entry.id, {
+                    label: getNodeLabel(entry),
+                    'class': entry.node_type,
+                    id: `n${entry.id}`,
+                    idx: entry.id,
+                    name: entry.data.name,
+                    references: entry.data.references,
+                });
+            } else if (entry.type === 'edge') {
 
-  /// Returns a set of connected events: {"Event123", "Event125", "EntryPoint", ...}
-  findNodeComponent(v) {
-    const components = graphlib.alg.components(this.g);
-    const c = components.find((component) => component.includes(v));
-    if (!c) {
-      return null;
+                this.g.setEdge(entry.source, entry.target, {
+                    label: entry.data.value ?? "",
+                    'class': `edge-${entry.source}-${entry.target}`,
+                    virtual: !!entry.data.virtual,
+                }, `edge-${entry.source}-${entry.target}-${entry.data.case_id}`);
+            }
+        }
     }
-    return new Set(c.map(idx => this.g.node(idx).id));
-  }
+
+    refresh() {
+        if (this.data && Object.keys(this.data).length > 0) {
+            this.update(this.data);
+        }
+    }
+
+    render() {
+        if (this.persistentWhitelist) {
+            this.renderer.nodeWhitelist = new Set(this.g.nodes()
+                .map(idx => this.g.node(idx))
+                .filter(node => this.persistentWhitelist.has(node.id))
+                .map(node => node.idx.toString())
+            );
+        } else {
+            this.renderer.nodeWhitelist = null;
+        }
+
+        this.renderer.render(this.g);
+    }
+
+    renderOnlyConnected(v) {
+        const selected = this.renderer.getSelection();
+        this.persistentWhitelist = this.findNodeComponent(v);
+        this.render();
+        if (v != null) {
+            setTimeout(() => this.renderer.scrollTo(v), 500);
+        } else if (selected !== -1) {
+            setTimeout(() => this.renderer.scrollTo(selected), 500);
+        }
+    }
+
+    /// Returns a set of connected events: {"Event123", "Event125", "EntryPoint", ...}
+    findNodeComponent(v) {
+        const components = graphlib.alg.components(this.g);
+        const c = components.find((component) => component.includes(v));
+        if (!c) {
+            return null;
+        }
+        return new Set(c.map(idx => this.g.node(idx).id));
+    }
 }
 
 graph = new Graph();
 
 document.body.addEventListener('keydown', (event) => {
-  const key = event.key; // "ArrowRight", "ArrowLeft", "ArrowUp", or "ArrowDown"
+    const key = event.key; // "ArrowRight", "ArrowLeft", "ArrowUp", or "ArrowDown"
 
-  if (key === 'Escape') {
-    graph.renderer.clearSelection();
-    return;
-  }
-
-  // Handle zoom
-  if (event.ctrlKey) {
-    let scaleMultiplier = 1;
-    if (key === 'ArrowUp')
-      scaleMultiplier = 1.1;
-    else if (key === 'ArrowDown')
-      scaleMultiplier = 0.9;
-    graph.renderer.setScale(graph.renderer.zoom.scale() * scaleMultiplier);
-    if (scaleMultiplier !== 1)
-      return;
-  }
-
-  // Handle translate / navigation
-  const selected = graph.renderer.getSelection();
-  if (selected === -1) {
-    let vDirection = 0;
-    let hDirection = 0;
-    switch (key) {
-      case 'ArrowUp':
-        vDirection = 1;
-        break;
-      case 'ArrowDown':
-        vDirection = -1;
-        break;
-      case 'ArrowLeft':
-        hDirection = 1;
-        break;
-      case 'ArrowRight':
-        hDirection = -1;
-        break;
+    if (key === 'Escape') {
+        graph.renderer.clearSelection();
+        return;
     }
-    const [x, y] = graph.renderer.zoom.translate();
-    graph.renderer.setTranslate([x + 100 * hDirection, y + 100 * vDirection]);
-    return;
-  }
-  if (key === 'ArrowUp' || key === 'ArrowDown') {
-    const nodes = key === 'ArrowUp' ? graph.g.predecessors(selected) : graph.g.successors(selected);
-    if (nodes.length > 0) {
-      graph.renderer.scrollTo(nodes[0], true, 500);
-      graph.renderer.select(nodes[0], graph.g);
+
+    // Handle zoom
+    if (event.ctrlKey) {
+        let scaleMultiplier = 1;
+        if (key === 'ArrowUp')
+            scaleMultiplier = 1.1;
+        else if (key === 'ArrowDown')
+            scaleMultiplier = 0.9;
+        graph.renderer.setScale(graph.renderer.zoom.scale() * scaleMultiplier);
+        if (scaleMultiplier !== 1)
+            return;
     }
-  }
+
+    // Handle translate / navigation
+    const selected = graph.renderer.getSelection();
+    if (selected === -1) {
+        let vDirection = 0;
+        let hDirection = 0;
+        switch (key) {
+            case 'ArrowUp':
+                vDirection = 1;
+                break;
+            case 'ArrowDown':
+                vDirection = -1;
+                break;
+            case 'ArrowLeft':
+                hDirection = 1;
+                break;
+            case 'ArrowRight':
+                hDirection = -1;
+                break;
+        }
+        const [x, y] = graph.renderer.zoom.translate();
+        graph.renderer.setTranslate([x + 100 * hDirection, y + 100 * vDirection]);
+        return;
+    }
+    if (key === 'ArrowUp' || key === 'ArrowDown') {
+        const nodes = key === 'ArrowUp' ? graph.g.predecessors(selected) : graph.g.successors(selected);
+        if (nodes.length > 0) {
+            graph.renderer.scrollTo(nodes[0], true, 500);
+            graph.renderer.select(nodes[0], graph.g);
+        }
+    }
 });
 
 new QWebChannel(qt.webChannelTransport, (channel) => {
-  widget = channel.objects.widget;
-  widget.screenRefreshRateChanged.connect((refreshRate) => {
-    graph.renderer.setFrameRateLimit(refreshRate);
-  });
-
-  function select(id) {
-    if (graph.persistentWhitelist) {
-      graph.renderOnlyConnected(id.toString());
-      graph.renderer.select(id, graph.g);
-    } else {
-      graph.renderer.setScale(1);
-      graph.renderer.select(id, graph.g);
-      graph.renderer.scrollTo(id);
-      setTimeout(() => graph.renderer.scrollTo(id), 500);
-    }
-  }
-
-  function load(cb) {
-    widget.getJson((data) => {
-      if (!data) {
-        return;
-      }
-      graph.update(data);
-      graph.render();
-      const selected = graph.renderer.getSelection();
-      if (selected !== -1 && !isDeleting) {
-        graph.renderer.scrollTo(selected);
-      }
-      widget.emitReloadedSignal();
-      if (cb) {
-        cb(data);
-      }
-      isDeleting = false;
+    widget = channel.objects.widget;
+    widget.screenRefreshRateChanged.connect((refreshRate) => {
+        graph.renderer.setFrameRateLimit(refreshRate);
     });
-  }
 
-  widget.flowDataChanged.connect(() => {
-    load(() => {});
-  });
-
-  widget.fileLoaded.connect(() => {
-    graph.persistentWhitelist = null;
-    graph.renderer.clearSelection();
-  });
-
-  widget.selectRequested.connect((id) => {
-    select(id);
-  });
-
-  widget.nodeNameVisibilityChanged.connect((visible) => {
-    const previousValue = nodeNamesVisible;
-    nodeNamesVisible = visible;
-    if (!graph.g) {
-      return;
+    function select(id) {
+        if (graph.persistentWhitelist) {
+            graph.renderOnlyConnected(id.toString());
+            graph.renderer.select(id, graph.g);
+        } else {
+            graph.renderer.setScale(1);
+            graph.renderer.select(id, graph.g);
+            graph.renderer.scrollTo(id);
+            setTimeout(() => graph.renderer.scrollTo(id), 500);
+        }
     }
-    if (visible !== previousValue) {
-      graph.refresh();
-      graph.render();
-    }
-  });
 
-  widget.nodePropertiesVisibilityChanged.connect((visible) => {
-    const previousValue = nodePropertiesVisible;
-    nodePropertiesVisible = visible;
-    if (!graph.g) {
-      return;
+    function load(cb) {
+        widget.getJson((data) => {
+            if (!data) {
+                return;
+            }
+            graph.update(data);
+            graph.render();
+            const selected = graph.renderer.getSelection();
+            if (selected !== -1 && !isDeleting) {
+                graph.renderer.scrollTo(selected);
+            }
+            widget.emitReloadedSignal();
+            if (cb) {
+                cb(data);
+            }
+            isDeleting = false;
+        });
     }
-    if (visible !== previousValue) {
-      graph.refresh();
-      graph.render();
-    }
-  });
 
-  widget.actionProhibitionChanged.connect((value) => {
-    actionsProhibited = value;
-  });
+    widget.flowDataChanged.connect(() => {
+        load(() => {
+        });
+    });
 
-  widget.emitReadySignal();
-  load();
+    widget.fileLoaded.connect(() => {
+        graph.persistentWhitelist = null;
+        graph.renderer.clearSelection();
+    });
+
+    widget.selectRequested.connect((id) => {
+        select(id);
+    });
+
+    widget.nodeNameVisibilityChanged.connect((visible) => {
+        const previousValue = nodeNamesVisible;
+        nodeNamesVisible = visible;
+        if (!graph.g) {
+            return;
+        }
+        if (visible !== previousValue) {
+            graph.refresh();
+            graph.render();
+        }
+    });
+
+    widget.nodePropertiesVisibilityChanged.connect((visible) => {
+        const previousValue = nodePropertiesVisible;
+        nodePropertiesVisible = visible;
+        if (!graph.g) {
+            return;
+        }
+        if (visible !== previousValue) {
+            graph.refresh();
+            graph.render();
+        }
+    });
+
+    widget.actionProhibitionChanged.connect((value) => {
+        actionsProhibited = value;
+    });
+
+    widget.emitReadySignal();
+    load();
 });

@@ -16,9 +16,12 @@ DEFAULT_DIALOG_HEIGHT = 500
 
 
 def get_node(
-    parent: QtWidgets.QWidget, msbf: MSBF, allow_entries: bool = True
+    parent: QtWidgets.QWidget,
+    msbf: MSBF,
+    allow_jumps: bool = True,
+    allow_entries: bool = True,
 ) -> LMS_BaseNode | None:
-    dialog = NodeTypeChooserDialog(parent, allow_entries)
+    dialog = NodeTypeChooserDialog(parent, allow_jumps, allow_entries)
 
     if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
         return None
@@ -96,7 +99,9 @@ def get_node(
 
 
 class NodeTypeChooserDialog(QtWidgets.QDialog):
-    def __init__(self, parent, allow_entries: bool = True) -> None:
+    def __init__(
+        self, parent, allow_jumps: bool = True, allow_entries: bool = True
+    ) -> None:
         super().__init__(parent)
         self.setWindowTitle("Choose a node type")
 
@@ -125,8 +130,9 @@ class NodeTypeChooserDialog(QtWidgets.QDialog):
             self.rbutton_group.addButton(entry_rbutton, LMS_NodeType.ENTRY)
             layout.addWidget(entry_rbutton)
 
-        self.rbutton_group.addButton(jump_rbutton, LMS_NodeType.JUMP)
-        layout.addWidget(jump_rbutton)
+        if allow_jumps:
+            self.rbutton_group.addButton(jump_rbutton, LMS_NodeType.JUMP)
+            layout.addWidget(jump_rbutton)
 
         layout.addWidget(button_box)
 

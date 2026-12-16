@@ -71,7 +71,7 @@ class FlowchartWebObject(QtCore.QObject):
         self.view.nodeSelected.emit(int(node_id))
 
     @QtCore.Slot()
-    def emitReloadedSignal(self):
+    def emitReloadedSignal(self) -> None:
         self.view.reloadedSignal.emit()
 
     @QtCore.Slot()
@@ -91,23 +91,27 @@ class FlowchartWebObject(QtCore.QObject):
         self.view.webSetCaseCount(int(node_id))
 
     @QtCore.Slot(int)
-    def removeEntry(self, node_id: int):
+    def removeEntry(self, node_id: int) -> None:
         self.view.webRemoveEntry(node_id)
 
     @QtCore.Slot(int)
-    def removeNode(self, node_id: int):
+    def removeNode(self, node_id: int) -> None:
         self.view.webRemoveNode(node_id)
 
     @QtCore.Slot(int)
-    def addNodeBelow(self, node_id: int):
-        self.view.webAddNodeBelow(int(node_id))
+    def addParent(self, node_id: int) -> None:
+        self.view.webAddParent(int(node_id))
 
     @QtCore.Slot(int)
-    def unlink(self, node_id: int):
+    def addChild(self, node_id: int) -> None:
+        self.view.webAddChild(int(node_id))
+
+    @QtCore.Slot(int)
+    def unlink(self, node_id: int) -> None:
         self.view.webUnlink(int(node_id))
 
     @QtCore.Slot(int)
-    def link(self, node_id: int):
+    def link(self, node_id: int) -> None:
         self.view.webLink(int(node_id))
 
     @QtCore.Slot(int)
@@ -258,7 +262,37 @@ class FlowchartView(QtWidgets.QWidget):
             self.entry_list.setCurrentIndex(index)
             self.entry_list.scrollTo(index)
 
-    def webAddNodeBelow(self, node_id: int) -> None:
+    def webAddParent(self, node_id: int) -> None:
+        node = self.flow_data.msbf[node_id]
+
+        if (
+            new := get_node(
+                self, self.flow_data.msbf, allow_jumps=False, allow_entries=False
+            )
+        ) is None:
+            return
+
+        # Redirect all existing parents to the new node
+        for parent in self.flow_data.msbf:
+            if parent is new:
+                continue
+
+            if isinstance(parent, LMS_BranchNode):
+                for case, branch in parent.branches.items():
+                    if branch is node:
+                        parent.set_branch_case(case, new)
+            elif parent.next_node is node:
+                parent.set_next_node(new)
+
+        if isinstance(new, LMS_BranchNode):
+            new.add_branch(node)
+        else:
+            new.set_next_node(node)
+
+        self.selectNode(new, queue_selection=True)
+        self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
+
+    def webAddChild(self, node_id: int) -> None:
         node = self.flow_data.msbf[node_id]
         next_node = node.next_node
 

@@ -9,7 +9,6 @@ from lms.flowchart.definitions.node import (
     LMS_MessageNode,
 )
 from lms.message.tag.lms_tag import LMS_FieldMap
-from lms.titleconfig.definitions.nodes import NodeConfig
 
 from msbf_editor.flowchart_data import FlowchartData
 

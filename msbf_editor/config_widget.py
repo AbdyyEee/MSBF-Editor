@@ -180,9 +180,7 @@ class ConfigWidget(QtWidgets.QWidget):
             self.ui.definitionControl.currentData()
         )
 
-        node_config: NodeConfig = self.ui.nodeConfigCombo.currentData()
-
-        if not node_config:
+        if not (node_config := self.ui.nodeConfigCombo.currentData()):
             return
 
         if node_type == LMS_NodeType.BRANCH:
