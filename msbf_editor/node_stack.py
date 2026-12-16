@@ -383,7 +383,9 @@ class NodeStack(QtWidgets.QStackedWidget):
                     self.node.set_parameter(model.parameter, parameter_type)
                 else:
                     self.node.set_definition(
-                        definition, **self.ui.branchParameterTable.decoded_model.values
+                        definition,
+                        default_cases=True,
+                        **self.ui.branchParameterTable.decoded_model.values,
                     )
 
                 self.ui.caseTable.setNode(self.node, self.flow_data)
