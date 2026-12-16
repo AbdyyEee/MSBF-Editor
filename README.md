@@ -11,12 +11,13 @@ PySide6 for revision 3 (`FLW3`) of the Nintendo MSBF file format.
 
 The format includes but is not limited to the following games:
 #### Switch/3DS
-- **Pikmin 3 Deluxe (Switch)**
 - **Tomodachi Life 3DS**
+- **Animal Crossing: New Leaf**
 - **Nintendo Badge Arcade**
 - **Rusty's Real Deal Baseball**
 - **The Legend of Zelda: A Link Between Worlds**
 - **The Legend of Zelda: Triforce Heroes**
+- **Pikmin 3 Deluxe**
 #### Wii/Wii U
 - **Pikmin 3 (Wii U)**
 - **Animal Crossing: Amiibo Festival**
