@@ -322,6 +322,7 @@ class FlowchartView(QtWidgets.QWidget):
     def webAddEndToBranch(self, node_id: int) -> None:
         node: LMS_BranchNode = self.flow_data.msbf[node_id]
         node.add_branch(None)
+        self.selectNode(node, queue_selection=True)
         self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
 
     def webSetCaseCount(self, node_id: int) -> None:
@@ -348,6 +349,7 @@ class FlowchartView(QtWidgets.QWidget):
             )
             return
 
+        self.selectNode(node, queue_selection=True)
         self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
 
     def webLink(self, node_id: int) -> None:
