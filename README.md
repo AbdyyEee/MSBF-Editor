@@ -5,7 +5,7 @@
 [![PyPI version](https://badge.fury.io/py/msbf-editor.svg?)](https://badge.fury.io/py/msbf-editor)
 
 MSBF Editor (based on [BOTW Event Editor](https://github.com/zeldamods/event-editor)) is a visual editor built with
-PySide6 for revision 3 (`FLW3) of the Nintendo MSBF file format. This includes but is not limited to the following games:
+PySide6 for revision 3 (`FLW3`) of the Nintendo MSBF file format. This includes but is not limited to the following games:
 
 #### Switch/3DS
 - **Pikmin 3 Deluxe (Switch)**
@@ -13,14 +13,13 @@ PySide6 for revision 3 (`FLW3) of the Nintendo MSBF file format. This includes b
 - **Nintendo Badge Arcade**
 - **Rusty's Real Deal Baseball**
 - **The Legend of Zelda: A Link Between Worlds**
-- **The Legend of Zelda: Triforce Heros**
+- **The Legend of Zelda: Triforce Heroes**
 #### Wii/Wii U
 - **Pikmin 3 (Wii U)**
 - **Animal Crossing: Amiibo Festival**
 - **The Legend of Zelda: Skyward Sword**
 
 ## What is supported?
-
 - 1:1 reading, writing and creating of new MSBF files (`FLW3`).
 - Full editing of Message, Branch, Event, Entry and Jump nodes (add, modify, link, unlink, deletion, etc).
 - Built-in game presets, custom extensible node configuration system per game.
