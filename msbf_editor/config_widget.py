@@ -82,6 +82,7 @@ class ConfigWidget(QtWidgets.QWidget):
         self.settings = get_settings()
 
         self.config: TitleConfig = None
+        self.config_name: str = None
         self.preset_downloader: PresetDownloader = None
         self.config_model: ConfigModel = None
         self.definition_model: DefinitionModel = None
@@ -154,7 +155,104 @@ class ConfigWidget(QtWidgets.QWidget):
         project: Project | None = self.ui.projectCombo.currentData()
         node_config: NodeConfig | None = self.ui.nodeConfigCombo.currentData()
         umsbt_language: str | None = self.ui.languageCombo.currentData()
+
+        self.settings.setValue(f"{Settings.SAVED_CONFIGS}/name", self.config_name)
+        self.settings.setValue(
+            f"{Settings.SAVED_CONFIGS}/project", self.ui.projectCombo.currentText()
+        )
+        self.settings.setValue(
+            f"{Settings.SAVED_CONFIGS}/nodeConfig",
+            self.ui.nodeConfigCombo.currentText(),
+        )
+        self.settings.setValue(
+            f"{Settings.SAVED_CONFIGS}/umsbtLanguage",
+            self.ui.languageCombo.currentText(),
+        )
+
         self.configUpdated.emit(self.config, project, node_config, umsbt_language)
+
+    def loadConfig(
+        self,
+        config_name: str,
+        project_name: str | None = None,
+        node_config_name: str | None = None,
+        umsbt_language: str | None = None,
+    ) -> None:
+        path = self.config_model.custom_directory / f"{config_name}.yaml"
+
+        try:
+            config = TitleConfig.load_file(path)
+        except Exception as e:
+            QtWidgets.QMessageBox.critical(
+                self, "Load Error", f"An error occurred loading the config.\n\n{e}"
+            )
+            return
+
+        self.ui.projectCombo.clear()
+        self.ui.nodeConfigCombo.clear()
+        self.definition_model.setDefinitions({})
+        self.ui.languageCombo.clear()
+
+        self.config = config
+        self.config_name = config_name
+
+        if self.config.projects:
+            for name, project in self.config.projects.items():
+                if name == "global" and len(self.config.projects) > 1:
+                    continue
+                self.ui.projectCombo.addItem(name, project)
+
+        if self.config.node_configs:
+            for name, node_config in self.config.node_configs.items():
+                if name == "global" and len(self.config.node_configs) > 1:
+                    continue
+                self.ui.nodeConfigCombo.addItem(name, node_config)
+
+        if self.config.umsbt_languages:
+            for i, (region, language) in enumerate(self.config.umsbt_languages.items()):
+                if i > 0:
+                    self.ui.languageCombo.insertSeparator(self.ui.languageCombo.count())
+                for usmbt_language in language:
+                    self.ui.languageCombo.addItem(
+                        f"{region} - {usmbt_language}", usmbt_language
+                    )
+
+        if project_name is not None:
+            self.ui.projectCombo.setCurrentText(project_name)
+
+        if node_config_name is not None:
+            self.ui.nodeConfigCombo.setCurrentText(node_config_name)
+
+        if umsbt_language is not None:
+            self.ui.languageCombo.setCurrentText(umsbt_language)
+
+        self.ui.loadedLabel.setText(f"Loaded: {config_name}")
+        self.ui.applyButton.setEnabled(True)
+        self.onDefinitionControlChanged()
+        self.emitConfigUpdated()
+
+    def hasSavedConfig(self) -> bool:
+        if (
+            config_name := self.settings.value(f"{Settings.SAVED_CONFIGS}/name")
+        ) is None:
+            return False
+
+        return (self.config_model.custom_directory / f"{config_name}.yaml").exists()
+
+    def loadSavedConfig(self) -> None:
+        config_name = self.settings.value(f"{Settings.SAVED_CONFIGS}/name") or None
+
+        if config_name is None:
+            return
+
+        project_name = self.settings.value(f"{Settings.SAVED_CONFIGS}/project") or None
+        node_config_name = (
+            self.settings.value(f"{Settings.SAVED_CONFIGS}/nodeConfig") or None
+        )
+        umsbt_language = (
+            self.settings.value(f"{Settings.SAVED_CONFIGS}/umsbtLanguage") or None
+        )
+        self.loadConfig(config_name, project_name, node_config_name, umsbt_language)
 
     def onConfigSelectionChanged(self, selected: QtCore.QModelIndex, _) -> None:
         if not selected.isValid():
@@ -269,60 +367,8 @@ class ConfigWidget(QtWidgets.QWidget):
         self.config_model.setMode(ConfigMode.LOCAL)
 
     def onSetButtonClicked(self) -> None:
-        self.ui.projectCombo.clear()
-        self.ui.nodeConfigCombo.clear()
-        self.definition_model.setDefinitions({})
-        self.ui.languageCombo.clear()
-
-        mode = ConfigMode(self.ui.configControl.currentIndex())
-
         if not (index := self.ui.configList.currentIndex()).isValid():
             return
 
         config_name: str = index.data(QtCore.Qt.ItemDataRole.UserRole)
-        self.ui.loadedLabel.setText(f"Loaded: {config_name}")
-
-        try:
-            if mode is ConfigMode.PRESET:
-                config = TitleConfig.load_preset(config_name)
-            elif mode is ConfigMode.LOCAL:
-                path = self.config_model.custom_directory / f"{config_name}.yaml"
-                config = TitleConfig.load_file(path)
-        except Exception as e:
-            QtWidgets.QMessageBox.critical(
-                self, "Load Error", f"An error occured loading the config.\n\n{e}"
-            )
-            return
-
-        self.config = config
-
-        if self.config.projects:
-            for name, project in self.config.projects.items():
-                if name == "global" and len(self.config.projects) > 1:
-                    continue
-                self.ui.projectCombo.addItem(name, project)
-
-        if self.config.node_configs:
-            for name, node_config in self.config.node_configs.items():
-                if name == "global" and len(self.config.node_configs) > 1:
-                    continue
-                self.ui.nodeConfigCombo.addItem(name, node_config)
-
-        if self.config.umsbt_languages:
-            for i, (region, language) in enumerate(self.config.umsbt_languages.items()):
-                if i > 0:
-                    self.ui.languageCombo.insertSeparator(self.ui.languageCombo.count())
-                for usmbt_language in language:
-                    self.ui.languageCombo.addItem(
-                        f"{region} - {usmbt_language}", usmbt_language
-                    )
-
-        self.ui.applyButton.setEnabled(True)
-
-        self.onDefinitionControlChanged()
-        self.configUpdated.emit(
-            self.config,
-            self.ui.projectCombo.currentData(),
-            self.ui.nodeConfigCombo.currentData(),
-            self.ui.languageCombo.currentData(),
-        )
+        self.loadConfig(config_name)

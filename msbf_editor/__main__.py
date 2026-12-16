@@ -203,6 +203,16 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.ui.configWidget.configUpdated.connect(self.onConfigUpdated)
 
+        self.ui.actionLoad_last_configuration.setEnabled(
+            self.ui.configWidget.hasSavedConfig()
+        )
+        self.ui.actionLoad_last_configuration.triggered.connect(
+            self.ui.configWidget.loadSavedConfig
+        )
+        self.ui.actionLoad_last_configuration.triggered.connect(
+            lambda: self.ui.actionLoad_last_configuration.setEnabled(False)
+        )
+
     def initSettings(self) -> None:
         self.ui.actionShow_Node_Names.setChecked(
             self.settings.value(Settings.SHOW_NAMES, True, type=bool)

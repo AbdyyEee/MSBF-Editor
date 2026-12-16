@@ -12,4 +12,5 @@ class Settings(StrEnum):
     SHOW_PROPERTIES = "showProperties"
     COMPRESS_BRANCHES = "compressBranches"
     HIGH_REFRESH_RATE_MODE = "highRefreshRateMode"
+    SAVED_CONFIGS = "savedConfigData"
     PRESET_SHAS = "presetShas"
