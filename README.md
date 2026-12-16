@@ -5,8 +5,11 @@
 [![PyPI version](https://badge.fury.io/py/msbf-editor.svg?)](https://badge.fury.io/py/msbf-editor)
 
 MSBF Editor (based on [BOTW Event Editor](https://github.com/zeldamods/event-editor)) is a visual editor built with
-PySide6 for revision 3 (`FLW3`) of the Nintendo MSBF file format. This includes but is not limited to the following games:
+PySide6 for revision 3 (`FLW3`) of the Nintendo MSBF file format.
 
+![Screenshot One](https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/screenshots/s1.png)
+
+The format includes but is not limited to the following games:
 #### Switch/3DS
 - **Pikmin 3 Deluxe (Switch)**
 - **Tomodachi Life 3DS**
@@ -81,6 +84,3 @@ AI was only utilized for bug fixing, general/PySide6 API references/prototype lo
 - [BOTW Event Editor](https://github.com/zeldamods/event-editor): Heavily inspired. Renderer is reused, among lots of other functionality.
 - [Nintendo-File-Formats](https://nintendo-formats.com/libs/lms/msbf.html): Information for MSBF was obtained
 from the dedicated page for the format, one that I contributed heavily to.
-
-## Screenshots
-![Screenshot One](https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/screenshots/s1.png)
