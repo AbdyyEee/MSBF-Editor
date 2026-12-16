@@ -78,7 +78,7 @@ pip install -e .
 ## AI Disclaimer
 This entire project was designed and written by hand. 
 
-AI was only utilized for bug fixing, general/PySide6 API references/prototype lookups and explanations on the original codebase.
+AI was only utilized for bug fixing, PySide6 API references/prototypes, and explanations on the original codebase.
 
 ## Credits 
 - [BOTW Event Editor](https://github.com/zeldamods/event-editor): Heavily inspired. Renderer is reused, among lots of other functionality.
