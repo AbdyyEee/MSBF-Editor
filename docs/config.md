@@ -98,6 +98,8 @@ Below is an example of using `enum` to override a `uint32` parameter type and di
         4: Worried_Phrase
 ```
 
+If the node has no parameters, you can omit the `parameters` key entirely. Ensure the parameter type is still defined.
+
 ![Enum Example](../screenshots/docs/enum_node.png)
 
 The parameter type is listed under each node, but below is a description of what they do:
