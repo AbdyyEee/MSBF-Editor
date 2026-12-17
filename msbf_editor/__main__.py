@@ -171,6 +171,9 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.actionHigh_Refresh_Rate_Mode.triggered.connect(
             self.onRefreshRateModeChanged
         )
+        self.ui.actionDisable_Hardware_Acceleration.triggered.connect(
+            self.onHardwareAccelerationChanged
+        )
 
         self.ui.actionAbout.triggered.connect(self.onAboutTriggered)
 
@@ -226,6 +229,11 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.actionHigh_Refresh_Rate_Mode.setChecked(
             self.settings.value(Settings.HIGH_REFRESH_RATE_MODE, False, type=bool)
         )
+        self.ui.actionDisable_Hardware_Acceleration.setChecked(
+            self.settings.value(
+                Settings.DISABLE_HARDWARE_ACCELERATION, False, type=bool
+            )
+        )
 
     def saveSettings(self) -> None:
         self.settings.setValue(
@@ -240,6 +248,10 @@ class MainWindow(QtWidgets.QMainWindow):
         self.settings.setValue(
             Settings.HIGH_REFRESH_RATE_MODE,
             self.ui.actionHigh_Refresh_Rate_Mode.isChecked(),
+        )
+        self.settings.setValue(
+            Settings.DISABLE_HARDWARE_ACCELERATION,
+            self.ui.actionDisable_Hardware_Acceleration.isChecked(),
         )
 
     @property
@@ -565,11 +577,27 @@ class MainWindow(QtWidgets.QMainWindow):
         answer = QtWidgets.QMessageBox.question(
             self,
             "Refresh rate",
-            "This setting unlocks the refresh rate for the renderer. This will consume more battery.\n\nChanges will be applied the next time the application is booted.",
+            "This setting unlocks the refresh rate for the renderer. This may cause instability and consume more battery."
+            "\n\nChanges will be applied the next time the application is booted.",
         )
 
         if answer != QtWidgets.QMessageBox.StandardButton.Yes:
             self.ui.actionHigh_Refresh_Rate_Mode.setChecked(False)
+            return
+
+    def onHardwareAccelerationChanged(self) -> None:
+        if not self.ui.actionDisable_Hardware_Acceleration.isChecked():
+            return
+
+        answer = QtWidgets.QMessageBox.question(
+            self,
+            "Hardware acceleration",
+            "This setting pushes rendering on the CPU, it may cause lag."
+            "\n\nChanges will be applied the next time the application is booted.",
+        )
+
+        if answer != QtWidgets.QMessageBox.StandardButton.Yes:
+            self.ui.actionDisable_Hardware_Acceleration.setChecked(False)
             return
 
     def onAboutTriggered(self) -> None:
@@ -756,13 +784,19 @@ def main() -> None:
     QtCore.QSettings.setDefaultFormat(QtCore.QSettings.Format.IniFormat)
 
     settings = QtCore.QSettings()
-
     if sys.platform == "win32":
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("msbf.editor")
 
-    # Environment variable for unlocking refresh rate
+    # Environment variables for disabling hardware acceleration and unlocking refresh rate
+    flags = []
+    if settings.value(Settings.DISABLE_HARDWARE_ACCELERATION, False, type=bool):
+        flags.extend(["--disable-gpu", "--disable-gpu-compositing"])
+
     if settings.value(Settings.HIGH_REFRESH_RATE_MODE, False, type=bool):
-        os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = "--disable-frame-rate-limit"
+        flags.append("--disable-frame-rate-limit")
+
+    if flags:
+        os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = " ".join(flags)
 
     app = QtWidgets.QApplication(sys.argv)
     app.setWindowIcon(QtGui.QIcon(":/icons/icons/logo.svg"))
