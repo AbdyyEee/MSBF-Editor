@@ -45,11 +45,10 @@ Ensure **Add python.exe to PATH** is ticked:
 
 Then:
 ```bash 
-pip install msbf-editor
-```
-or
-```bash 
+# Windows
 python -m pip install msbf-editor
+# macOS / Linux (replace 3.14 with the version on your PC)
+python3.14 -m pip install msbf-editor
 ```
 
 Afterward, run the following command to start the app:
