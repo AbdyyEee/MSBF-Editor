@@ -110,30 +110,33 @@ function handleNodeContextMenu(id) {
             }
 
             if (classes.includes('branch')) {
-                addAction('Add case..', () => widget.addCaseToBranch(idx));
-                addAction('Add END..', () => widget.addEndToBranch(idx));
-                addAction('Set case count..', () => widget.setCaseCount(idx));
+                addAction('Add case... (Ctrl+Shift+N)', () => widget.addCaseToBranch(idx));
+                addAction('Add END...', () => widget.addEndToBranch(idx));
+                addAction('Set case count...', () => widget.setCaseCount(idx));
             }
 
-            if (!classes.includes('entry')) {
-                addAction('Add new parent...', () => widget.addParent(idx));
-            }
-
-            if (classes.includes('message') || classes.includes('event') || classes.includes('entry')) {
-                addAction('Add new child...', () => widget.addChild(idx));
+            if (!classes.includes('branch') || classes.includes('jump')) {
+                addAction('Add new child... (Ctrl+Shift+N)', () => widget.addChild(idx));
                 if (nextNodes.length) {
                     addAction('Unlink children', () => widget.unlink(idx));
                 } else {
                     addAction('Link to node...', () => widget.link(idx));
+                }
+
+                if (!classes.includes('entry')) {
+                    addAction('Add new parent...', () => widget.addParent(idx));
+                    actions.push({divider: true});
+                    addAction('Duplicate node... (Ctrl+D)', () => widget.duplicate(idx, false));
+                    addAction('Duplicate as child... (Ctrl+Shift+D)', () => widget.duplicate(idx, true))
                 }
             }
         }
 
         actions.push({divider: true});
         if (classes.includes('entry')) {
-            addAction('Remove entry...', () => widget.removeEntry(idx));
+            addAction('Remove entry... (Backspace/Del)', () => widget.removeEntry(idx));
         } else {
-            addAction('Remove node...', () => widget.removeNode(idx));
+            addAction('Remove node... (Backspace/Del)', () => widget.removeNode(idx));
         }
         actions.push({divider: true});
     }
@@ -163,7 +166,7 @@ function handleBackgroundContextMenu() {
     });
 
     if (!actionsProhibited) {
-        addAction('Add node...', () => widget.addNode());
+        addAction('Add node... (Ctrl+Shift+N)', () => widget.addNode());
     }
 
     return actions;
@@ -428,6 +431,9 @@ class Graph {
 graph = new Graph();
 
 document.body.addEventListener('keydown', (event) => {
+    if (!graph.g) {
+        return;
+    }
     const key = event.key; // "ArrowRight", "ArrowLeft", "ArrowUp", or "ArrowDown"
 
     if (key === 'Escape') {
@@ -447,8 +453,23 @@ document.body.addEventListener('keydown', (event) => {
             return;
     }
 
-    // Handle translate / navigation
     const selected = graph.renderer.getSelection();
+    const classes = selected !== -1 ? graph.g.node(selected).class.split(" ") : [];
+
+    if (event.ctrlKey && event.shiftKey && key.toLowerCase() == "n") {
+        if (selected === -1) {
+            widget.addNode();
+        } else {
+            if (classes.includes("branch")) {
+                widget.addCaseToBranch(selected)
+            } else if (!classes.includes("jump")) {
+                widget.addChild(selected)
+            }
+        }
+        return;
+    }
+
+    // Handle translate / navigation
     if (selected === -1) {
         let vDirection = 0;
         let hDirection = 0;
@@ -470,12 +491,33 @@ document.body.addEventListener('keydown', (event) => {
         graph.renderer.setTranslate([x + 100 * hDirection, y + 100 * vDirection]);
         return;
     }
+
     if (key === 'ArrowUp' || key === 'ArrowDown') {
         const nodes = key === 'ArrowUp' ? graph.g.predecessors(selected) : graph.g.successors(selected);
         if (nodes.length > 0) {
             graph.renderer.scrollTo(nodes[0], true, 500);
             graph.renderer.select(nodes[0], graph.g);
         }
+    }
+
+    if (key.toLowerCase() === "backspace" || key.toLowerCase() === "delete") {
+        if (classes.includes("entry")) {
+            widget.removeEntry(selected)
+        } else {
+            widget.removeNode(selected)
+        }
+        return;
+    }
+
+    if (event.ctrlKey && key.toLowerCase() === "d") {
+        if (event.shiftKey) {
+            if (classes.includes("message") || classes.includes("event")) {
+                widget.duplicate(selected, true);
+            }
+        } else if (!classes.includes("entry")) {
+            widget.duplicate(selected, false);
+        }
+        return;
     }
 });
 

@@ -9,7 +9,9 @@ from lms.flowchart.definitions.node import (
     LMS_BaseNode,
     LMS_BranchNode,
     LMS_EntryNode,
+    LMS_EventNode,
     LMS_JumpNode,
+    LMS_MessageNode,
 )
 from lms.flowchart.msbf import MSBF
 from PySide6 import QtCore, QtWidgets
@@ -105,6 +107,10 @@ class FlowchartWebObject(QtCore.QObject):
     @QtCore.Slot(int)
     def addChild(self, node_id: int) -> None:
         self.view.webAddChild(int(node_id))
+
+    @QtCore.Slot(int, bool)
+    def duplicate(self, node_id: int, duplicate_as_child) -> None:
+        self.view.webDuplicate(int(node_id), duplicate_as_child)
 
     @QtCore.Slot(int)
     def unlink(self, node_id: int) -> None:
@@ -251,6 +257,9 @@ class FlowchartView(QtWidgets.QWidget):
         self.flow_data.flowDataChanged.emit(FlowDataChangeReason.NodeProperties)
 
     def webAddNode(self) -> None:
+        if self.flow_data.msbf is None:
+            return
+
         if (node := get_node(self, self.flow_data.msbf)) is None:
             return
 
@@ -302,6 +311,48 @@ class FlowchartView(QtWidgets.QWidget):
         node.set_next_node(new)
         if not isinstance(new, (LMS_BranchNode, LMS_JumpNode)):
             new.set_next_node(next_node)
+
+        self.selectNode(new, queue_selection=True)
+        self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
+
+    def webDuplicate(self, node_id: int, duplicate_as_child: bool = False) -> None:
+        node = self.flow_data.msbf[node_id]
+
+        match node:
+            case LMS_MessageNode():
+                new = self.flow_data.msbf.add_message_node(
+                    node.label_index, node.msbt_index
+                )
+            case LMS_BranchNode():
+                if node.definition is not None:
+                    new = self.flow_data.msbf.add_branch_node_definition(
+                        node.definition.name, **node.parameter_value.to_dict()
+                    )
+                else:
+                    new = self.flow_data.msbf.add_branch_node(
+                        node.parameter_type, node.parameter_value, node.condition_id
+                    )
+                    new.set_case_count(node.case_count)
+            case LMS_EventNode():
+                if node.definition is not None:
+                    new = self.flow_data.msbf.add_event_node_definition(
+                        node.definition.name, **node.parameter_value.to_dict()
+                    )
+                else:
+                    new = self.flow_data.msbf.add_event_node(
+                        node.parameter_type, node.parameter_value, node.event_id
+                    )
+            case LMS_JumpNode():
+                new = self.flow_data.msbf.add_jump_node(node.msbf_index)
+                if node.next_node is not None:
+                    new.set_next_node(node.next_node)
+                else:
+                    new.next_node_id = node.next_node_id
+
+        if duplicate_as_child:
+            old_next = node.next_node
+            node.set_next_node(new)
+            new.set_next_node(old_next)
 
         self.selectNode(new, queue_selection=True)
         self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
