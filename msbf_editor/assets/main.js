@@ -118,7 +118,7 @@ function handleNodeContextMenu(id) {
             if (!classes.includes('branch') || classes.includes('jump')) {
                 addAction('Add new child... (Ctrl+Shift+N)', () => widget.addChild(idx));
                 if (nextNodes.length) {
-                    addAction('Unlink children', () => widget.unlink(idx));
+                    addAction('Unlink children...', () => widget.unlink(idx));
                 } else {
                     addAction('Link to node...', () => widget.link(idx));
                 }

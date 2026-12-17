@@ -252,6 +252,7 @@ class ConfigWidget(QtWidgets.QWidget):
         umsbt_language = (
             self.settings.value(f"{Settings.SAVED_CONFIGS}/umsbtLanguage") or None
         )
+
         self.loadConfig(config_name, project_name, node_config_name, umsbt_language)
 
     def onConfigSelectionChanged(self, selected: QtCore.QModelIndex, _) -> None:

@@ -63,7 +63,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui = Ui_MainWindow()
         self.settings = get_settings()
 
-        self.flow_data: FlowchartData = FlowchartData()
+        self.flow_data: FlowchartData | None = None
         self.icon_provider: EditorIconProvider = None
 
         self.msbf_path = None
