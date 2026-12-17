@@ -95,12 +95,24 @@ class NodeStack(QtWidgets.QStackedWidget):
         self.ui.caseTable.jumpToCaseRequested.connect(self.jumpToCaseRequested)
 
     def setValidators(self) -> None:
-        self.ui.labelIndexEdit.setValidator(LMS_Validator(LMS_DataType.UINT16))
-        self.ui.msbtIndexEdit.setValidator(LMS_Validator(LMS_DataType.UINT16))
-        self.ui.conditionIDEdit.setValidator(LMS_Validator(LMS_DataType.UINT16))
-        self.ui.eventIDEdit.setValidator(LMS_Validator(LMS_DataType.UINT16))
-        self.ui.msbfIndexEdit.setValidator(LMS_Validator(LMS_DataType.UINT16))
-        self.ui.nextNodeIDEdit.setValidator(LMS_Validator(LMS_DataType.UINT16))
+        self.ui.labelIndexEdit.setValidator(
+            LMS_Validator(LMS_DataType.UINT16, self.ui.labelIndexEdit)
+        )
+        self.ui.msbtIndexEdit.setValidator(
+            LMS_Validator(LMS_DataType.UINT16, self.ui.msbtIndexEdit)
+        )
+        self.ui.conditionIDEdit.setValidator(
+            LMS_Validator(LMS_DataType.UINT16, self.ui.conditionIDEdit)
+        )
+        self.ui.eventIDEdit.setValidator(
+            LMS_Validator(LMS_DataType.UINT16, self.ui.eventIDEdit)
+        )
+        self.ui.msbfIndexEdit.setValidator(
+            LMS_Validator(LMS_DataType.UINT16, self.ui.msbfIndexEdit)
+        )
+        self.ui.nextNodeIDEdit.setValidator(
+            LMS_Validator(LMS_DataType.UINT16, self.ui.nextNodeIDEdit)
+        )
 
     def setData(self, node: LMS_BaseNode, flow_data: FlowchartData) -> None:
         self.node = node
