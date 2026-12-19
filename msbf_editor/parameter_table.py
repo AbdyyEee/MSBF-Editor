@@ -28,7 +28,7 @@ class EncodedValueDelegate(QtWidgets.QStyledItemDelegate):
         if parameter_type is LMS_NodeParameterType.STRING:
             return QtWidgets.QLineEdit(parent)
 
-        validator = LMS_Validator(parameter_type.sliced_datatype[index.row()])
+        validator = LMS_Validator(parameter_type.sliced_datatype[index.row()], parent)
 
         line_edit = QtWidgets.QLineEdit(parent)
         line_edit.setValidator(validator)
@@ -66,14 +66,18 @@ class DecodedValueDelegate(QtWidgets.QStyledItemDelegate):
         field: LMS_Field = index.data(QtCore.Qt.ItemDataRole.UserRole)
 
         if field.datatype.builtin_type in (int, float):
+            line_edit = QtWidgets.QLineEdit(parent)
+
             if field.datatype.builtin_type is float:
                 validator = QtGui.QDoubleValidator(
-                    field.datatype.min, field.datatype.max, MAX_DECIMALS_DISPLAY
+                    field.datatype.min,
+                    field.datatype.max,
+                    MAX_DECIMALS_DISPLAY,
+                    line_edit,
                 )
             else:
-                validator = LMS_Validator(field.datatype)
+                validator = LMS_Validator(field.datatype, line_edit)
 
-            line_edit = QtWidgets.QLineEdit(parent)
             line_edit.setValidator(validator)
             return line_edit
 
