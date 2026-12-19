@@ -302,6 +302,11 @@ class Renderer {
                 }
                 const node = g.node(id);
                 const classes = node.class.split(' ');
+
+                if (classes.includes("jump")) {
+                    widget.nodeJumpToTarget(parseInt(id, 10));
+                }
+
                 d3.event.stopPropagation();
             })
             .on('contextmenu', d3.contextMenu(handleNodeContextMenu));
