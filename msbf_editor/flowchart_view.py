@@ -369,6 +369,7 @@ class FlowchartView(QtWidgets.QWidget):
 
         self.flow_data.msbf.destroy_node(node)
         self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
+        self.nodeSelected.emit(-1)
 
     def webRemoveEntry(self, node_id: int) -> None:
         node: LMS_EntryNode = self.flow_data.msbf[node_id]
@@ -387,6 +388,7 @@ class FlowchartView(QtWidgets.QWidget):
 
         self.flow_data.msbf.delete_flowchart(flowchart)
         self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
+        self.nodeSelected.emit(-1)
 
     def webAddCaseToBranch(self, node_id: int) -> None:
         node: LMS_BranchNode = self.flow_data.msbf[node_id]
