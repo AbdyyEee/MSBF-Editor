@@ -67,11 +67,12 @@ def msbf_to_dict(
                 valid_entry = msbt is not None and 0 <= node.label_index < len(msbt)
 
                 if valid_entry:
-                    properties = {"label": msbt[node.label_index].name}
                     if node.uses_msbt_override:
-                        properties |= {"msbt": flow_data.msbt_override_name}
+                        properties = {"msbt": flow_data.msbt_override_name}
                     else:
-                        properties |= {"msbt": node.msbt_name}
+                        properties = {"msbt": node.msbt_name}
+
+                    properties |= {"label": msbt[node.label_index].name}
                 else:
                     properties = {
                         "msbt_index": node.msbt_index,
