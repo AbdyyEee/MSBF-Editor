@@ -238,9 +238,11 @@ def _format_node_properties(node: LMS_BranchNode | LMS_EventNode):
     match node.parameter_value:
         case LMS_FieldMap():
             for field in node.parameter_value:
-                properties[field.name] = str(field.value)
+                if field.value != "":
+                    properties[field.name] = str(field.value)
         case int() | str():
-            properties["param"] = node.parameter_value
+            if node.parameter_value != "":
+                properties["param"] = node.parameter_value
         case _:
             for i, value in enumerate(node.parameter_value):
                 properties[f"param {i}"] = str(value)
