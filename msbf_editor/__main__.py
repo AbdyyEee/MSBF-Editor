@@ -3,7 +3,6 @@ import json
 import os
 import subprocess
 import sys
-from enum import IntEnum
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from urllib.request import urlopen
@@ -37,6 +36,7 @@ except PackageNotFoundError:
 INVALID_NODE_ID = -1
 STATUSBAR_MESSAGE_MS = 2000
 DEFAULT_UPDATE_TIMEOUT = 2.5
+MSBF_TAB_PAGE = 0
 
 MSBF_FILTER = f"Message Studio Flowchart (*{FileExtension.MSBF})"
 MSBT_FILTER = f"Message Studio Message (*{FileExtension.MSBT} *{FileExtension.UMSBT})"
@@ -50,16 +50,9 @@ PYLIBMS_URL = "https://github.com/AbdyyEee/PyLibMS"
 BOTW_URL = "https://github.com/zeldamods/event-editor"
 
 
-class TabPage(IntEnum):
-    MSBF = 0
-    NODES = 1
-    CONFIG = 2
-
-
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self):
         super().__init__()
-
         self.ui = Ui_MainWindow()
         self.settings = get_settings()
 
@@ -78,6 +71,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.file_collapser = None
         self.sidebar_collapser = None
+
+        self.config_label: QtWidgets.QLabel = None
 
         self.flowchart_view: FlowchartView = None
         self.file_model: QtWidgets.QFileSystemModel = None
@@ -126,6 +121,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.flowchartView.initWidgets()
         self.ui.flowchartView.connectWidgets()
 
+        self.config_label = QtWidgets.QLabel()
+
         self.file_collapser = QtWidgets.QToolButton()
         self.file_collapser.setText("<")
 
@@ -133,8 +130,9 @@ class MainWindow(QtWidgets.QMainWindow):
         self.sidebar_collapser.setText(">")
 
         self.statusBar().addWidget(self.file_collapser)
-        self.statusBar().addPermanentWidget(self.sidebar_collapser)
+        self.statusBar().addWidget(self.config_label)
         self.statusBar().addPermanentWidget(QtWidgets.QLabel(f"v{__version__}"))
+        self.statusBar().addPermanentWidget(self.sidebar_collapser)
 
         self.file_collapser.clicked.connect(self.onCollapseFilesClicked)
         self.sidebar_collapser.clicked.connect(self.onCollapseSidebarClicked)
@@ -465,6 +463,8 @@ class MainWindow(QtWidgets.QMainWindow):
             self.source_path,
         )
 
+        self.config_label.setText(self.ui.configWidget.getLoadedConfigLabel())
+
     def onLoadLastConfigClicked(self) -> None:
         self.ui.actionLoad_last_configuration.setEnabled(False)
         self.source_path = (
@@ -628,14 +628,11 @@ class MainWindow(QtWidgets.QMainWindow):
         )
 
     def onTabChanged(self) -> None:
-        if self.ui.tabWidget.currentIndex() != TabPage.MSBF:
-            self.file_collapser.setText("")
-            self.sidebar_collapser.setText("")
-        else:
-            self.file_collapser.setText(
-                ">" if self.ui.fileContainer.isHidden() else "<"
-            )
-            self.sidebar_collapser.setText("<" if self.ui.sideBar.isHidden() else ">")
+        is_msbf = self.ui.tabWidget.currentIndex() == MSBF_TAB_PAGE
+        self.file_collapser.setVisible(is_msbf)
+        self.sidebar_collapser.setVisible(is_msbf)
+        margin = (0, 0, 0, 0) if is_msbf else (9, 0, 0, 0)
+        self.config_label.setContentsMargins(*margin)
 
     def onNodeSelected(self, node_id: int) -> None:
         if node_id == INVALID_NODE_ID:
@@ -651,7 +648,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.nodeEditor.setData(node, self.flow_data)
 
     def onJumpToNodeRequested(self, node_id: int) -> None:
-        self.ui.tabWidget.setCurrentIndex(TabPage.MSBF)
+        self.ui.tabWidget.setCurrentIndex(MSBF_TAB_PAGE)
 
         node = self.flow_data.msbf[node_id]
         if isinstance(node, LMS_EntryNode):

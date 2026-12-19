@@ -151,6 +151,14 @@ class ConfigWidget(QtWidgets.QWidget):
             lambda: QtGui.QDesktopServices.openUrl(url)
         )
 
+    def getLoadedConfigLabel(self) -> str:
+        project_text = self.ui.projectCombo.currentText()
+        node_config_text = self.ui.nodeConfigCombo.currentText()
+        if project_text == node_config_text:
+            return f"Loaded: {self.config_name} ({project_text})"
+        else:
+            return f"Loaded: {self.config_name} ({project_text} / {node_config_text})"
+
     def emitConfigUpdated(self) -> None:
         project: Project | None = self.ui.projectCombo.currentData()
         node_config: NodeConfig | None = self.ui.nodeConfigCombo.currentData()
