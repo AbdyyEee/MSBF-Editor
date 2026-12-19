@@ -545,10 +545,12 @@ new QWebChannel(qt.webChannelTransport, (channel) => {
     }
 
     function load(cb) {
-        widget.getJson((data) => {
-            if (!data) {
+        widget.getJson((stringData) => {
+            if (!stringData) {
                 return;
             }
+
+            const data = JSON.parse(stringData);
             graph.update(data);
             graph.render();
             const selected = graph.renderer.getSelection();

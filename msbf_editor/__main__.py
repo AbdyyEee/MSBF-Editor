@@ -90,9 +90,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.updateTitleAndActions()
         self.ui.flowchartLabel.setRole(TextRole.H4)
 
-        self.flowchart_view = self.ui.flowchartView
-
         self.flow_data = FlowchartData()
+        self.flowchart_view = self.ui.flowchartView
         self.ui.flowchartView.entry_view = self.ui.entryList
 
         url = QtCore.QUrl.fromLocalFile(
@@ -113,7 +112,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.fileContainer.setLayout(file_layout := QtWidgets.QVBoxLayout())
         file_layout.setContentsMargins(0, 0, 0, 0)
         file_layout.addWidget(self.file_tree)
-
         self.file_tree.doubleClicked.connect(self.onFileClicked)
 
         self.ui.flowchartView.flow_data = self.flow_data

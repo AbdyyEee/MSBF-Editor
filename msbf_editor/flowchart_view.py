@@ -48,12 +48,12 @@ class FlowchartWebObject(QtCore.QObject):
         super().__init__(view)
         self.view = view
 
-    @QtCore.Slot(result=list)
-    def getJson(self) -> list:
+    @QtCore.Slot(result=str)
+    def getJson(self) -> str:
         if not (data := self.getData()):
-            return None
+            return ""
 
-        return json.loads(json.dumps(data, default=lambda x: str(x)))
+        return json.dumps(data, default=lambda x: str(x))
 
     def getData(self) -> list:
         if not self.view.flow_data or not self.view.flow_data.msbf:
