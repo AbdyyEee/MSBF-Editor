@@ -99,7 +99,7 @@ class Ui_MainWindow(object):
         self.flowchartView = FlowchartView(self.tab_7)
         self.flowchartView.setObjectName(u"flowchartView")
 
-        self.gridLayout_2.addWidget(self.flowchartView, 1, 1, 1, 1)
+        self.gridLayout_2.addWidget(self.flowchartView, 0, 1, 1, 1)
 
         self.fileContainer = QWidget(self.tab_7)
         self.fileContainer.setObjectName(u"fileContainer")
@@ -110,7 +110,7 @@ class Ui_MainWindow(object):
         self.fileContainer.setSizePolicy(sizePolicy)
         self.fileContainer.setMaximumSize(QSize(400, 16777215))
 
-        self.gridLayout_2.addWidget(self.fileContainer, 1, 0, 1, 1)
+        self.gridLayout_2.addWidget(self.fileContainer, 0, 0, 1, 1)
 
         self.sideBar = QWidget(self.tab_7)
         self.sideBar.setObjectName(u"sideBar")
@@ -155,7 +155,7 @@ class Ui_MainWindow(object):
         self.verticalLayout.addWidget(self.nodeContainer)
 
 
-        self.gridLayout_2.addWidget(self.sideBar, 1, 2, 1, 1)
+        self.gridLayout_2.addWidget(self.sideBar, 0, 2, 1, 1)
 
         self.tabWidget.addTab(self.tab_7, "")
         self.nodeWidget = NodeWidget()

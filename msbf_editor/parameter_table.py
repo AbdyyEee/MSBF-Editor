@@ -34,6 +34,14 @@ class EncodedValueDelegate(QtWidgets.QStyledItemDelegate):
         line_edit.setValidator(validator)
         return line_edit
 
+    def updateEditorGeometry(
+        self,
+        editor: QtWidgets.QWidget,
+        option: QtWidgets.QStyleOptionViewItem,
+        index: QtCore.QModelIndex,
+    ) -> None:
+        editor.setGeometry(option.rect)
+
     def setEditorData(
         self,
         widget: QtWidgets.QLineEdit | QtWidgets.QComboBox,
@@ -48,7 +56,6 @@ class EncodedValueDelegate(QtWidgets.QStyledItemDelegate):
 
 
 class DecodedValueDelegate(QtWidgets.QStyledItemDelegate):
-    # To fix Switch/QCombobox not displaying properly in embedded table view
     def updateEditorGeometry(
         self,
         editor: QtWidgets.QWidget,
