@@ -360,7 +360,7 @@ class ConfigWidget(QtWidgets.QWidget):
             )
         except Exception as e:
             QtWidgets.QMessageBox.critical(
-                self, "Config Error", f"An error occured generating the config.\n\n{e}"
+                self, "Config Error", f"An error occurred generating the config.\n\n{e}"
             )
             return
 

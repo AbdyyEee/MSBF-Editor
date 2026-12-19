@@ -214,7 +214,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.tabWidget.setCurrentIndex(0)
+        self.tabWidget.setCurrentIndex(1)
 
 
         QMetaObject.connectSlotsByName(MainWindow)
@@ -256,7 +256,7 @@ class Ui_MainWindow(object):
         self.actionOpen_Autosave_Directory.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+Shift+A", None))
 #endif // QT_CONFIG(shortcut)
         self.actionAbout.setText(QCoreApplication.translate("MainWindow", u"About", None))
-        self.actionLoad_last_configuration.setText(QCoreApplication.translate("MainWindow", u"Load last configuration", None))
+        self.actionLoad_last_configuration.setText(QCoreApplication.translate("MainWindow", u"Load  Last Config and Source Path", None))
 #if QT_CONFIG(shortcut)
         self.actionLoad_last_configuration.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+Shift+L", None))
 #endif // QT_CONFIG(shortcut)

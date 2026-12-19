@@ -32,7 +32,7 @@ class Ui_NodeWidget(object):
         self.countLabel = Label(NodeWidget)
         self.countLabel.setObjectName(u"countLabel")
         font = QFont()
-        font.setPointSize(10)
+        font.setPointSize(11)
         self.countLabel.setFont(font)
         self.countLabel.setStyleSheet(u"")
         self.countLabel.setAlignment(Qt.AlignmentFlag.AlignRight|Qt.AlignmentFlag.AlignTrailing|Qt.AlignmentFlag.AlignVCenter)

@@ -210,10 +210,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.ui.configWidget.hasSavedConfig()
         )
         self.ui.actionLoad_last_configuration.triggered.connect(
-            self.ui.configWidget.loadSavedConfig
-        )
-        self.ui.actionLoad_last_configuration.triggered.connect(
-            lambda: self.ui.actionLoad_last_configuration.setEnabled(False)
+            self.onLoadLastConfigClicked
         )
 
     def initSettings(self) -> None:
@@ -367,6 +364,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.entryList.setNodes(msbf)
         self.flow_data.setMSBF(msbf, self.flow_data.project)
         self.ui.nodeWidget.setNodes(self.flow_data)
+
         self.updateTitleAndActions()
 
     def saveFile(self, path: str | None = None) -> None:
@@ -462,6 +460,18 @@ class MainWindow(QtWidgets.QMainWindow):
         if self.has_file:
             self.setFile(self.msbf_path, self.msbt_override)
 
+        self.settings.setValue(
+            f"{Settings.SAVED_CONFIGS}/sourcePath",
+            self.source_path,
+        )
+
+    def onLoadLastConfigClicked(self) -> None:
+        self.ui.actionLoad_last_configuration.setEnabled(False)
+        self.source_path = (
+            self.settings.value(f"{Settings.SAVED_CONFIGS}/sourcePath") or None
+        )
+        self.ui.configWidget.loadSavedConfig()
+
     def onSetSourcePathSetTriggered(self) -> None:
         warning = "Warning: a project must be loaded in order to auto-detect MSBT/MSBF file references\n\nSetting the wrong path may cause problems!"
         QtWidgets.QMessageBox.warning(self, "Warning", warning)
@@ -477,6 +487,11 @@ class MainWindow(QtWidgets.QMainWindow):
 
         if self.has_file:
             self.setFile(self.msbf_path, self.msbt_override)
+
+        self.settings.setValue(
+            f"{Settings.SAVED_CONFIGS}/sourcePath",
+            self.source_path,
+        )
 
     def onMBSTOverrideSetTriggered(self):
         warning = "Warning: all message nodes will utilize the MSBT selected. Only utilize MSBT override when you are sure every message node utilizes a single MSBT, otherwise issues may arise."
