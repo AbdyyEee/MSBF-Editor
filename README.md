@@ -10,7 +10,9 @@ PySide6 for revision 3 (`FLW3`) of the Nintendo MSBF file format.
 ![Screenshot One](https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/screenshots/s1.png)
 
 The format includes but is not limited to the following games:
+
 #### Switch/3DS
+
 - **Tomodachi Life 3DS**
 - **Animal Crossing: New Leaf**
 - **Nintendo Badge Arcade**
@@ -18,23 +20,28 @@ The format includes but is not limited to the following games:
 - **The Legend of Zelda: A Link Between Worlds**
 - **The Legend of Zelda: Triforce Heroes**
 - **Pikmin 3 Deluxe**
+
 #### Wii/Wii U
+
 - **Pikmin 3 (Wii U)**
 - **Animal Crossing: Amiibo Festival**
 - **The Legend of Zelda: Skyward Sword**
 
 ## What is supported?
+
 - 1:1 reading, writing and creating of new MSBF files (`FLW3`).
 - Full editing of Message, Branch, Event, Entry and Jump nodes (add, modify, link, unlink, deletion, etc).
 - Built-in game presets, custom extensible node configuration system per game.
 - Inline MSBT/UMSBT message previews (auto-detection or an override).
 
 ## What is planned?
+
 * Second renderer option to prevent lag on larger flowcharts.
 * Extra search functionality (by MSBT label, text, condition/event ID, node name)
 * Copy paste, Undo/redo support.
-  
+
 ## Installation Instructions
+
 MSBF Editor has primarily been tested on Windows, but should work on macOS and Linux.
 
 Install the latest version of [Python](https://www.python.org/downloads/) 3.14 (3.11-3.13 supported too).
@@ -44,14 +51,17 @@ Ensure **Add python.exe to PATH** is ticked:
 ![Add to Path Screenshot](https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/screenshots/add_to_path.png)
 
 Then:
+
 ```bash 
 # Windows
 python -m pip install msbf-editor
+
 # macOS / Linux (replace 3.14 with the version on your PC)
 python3.14 -m pip install msbf-editor
 ```
 
 Afterward, run the following command to start the app:
+
 ```bash 
 msbf-editor
 ```
@@ -59,8 +69,10 @@ msbf-editor
 ## Documentation
 
 - [Loading, Creating & Editing Game Configurations](https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/config.md)
+- [Previewing MSBT text and External MSBF jumps](https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/preview.md)
 
 ## Dependencies
+
 - [PyLibMS](https://github.com/AbdyyEee/PyLibMS)
 - [PySide6](https://pypi.org/project/PySide6/)
 - [PySide6-Qlementine](https://pypi.org/project/PySide6-Qlementine/)
@@ -76,11 +88,14 @@ pip install -e .
 ```
 
 ## AI Disclaimer
-This entire project was designed and written by hand. 
+
+This entire project was designed and written by hand.
 
 AI was only utilized for bug fixing, PySide6 API references/prototypes, and explanations on the original codebase.
 
-## Credits 
-- [BOTW Event Editor](https://github.com/zeldamods/event-editor): Heavily inspired. Renderer is reused, among lots of other functionality.
-- [Nintendo-File-Formats](https://nintendo-formats.com/libs/lms/msbf.html): Information for MSBF was obtained
-from the dedicated page for the format, one that I contributed heavily to.
+## Credits
+
+- [BOTW Event Editor](https://github.com/zeldamods/event-editor): Heavily inspired. Renderer is reused, among lots of
+  other functionality.
+- [Nintendo-File-Formats](https://nintendo-formats.com/libs/lms/msbf.html): Information for MSBF was obtained from the
+  dedicated page for the format, one that I contributed heavily to.
