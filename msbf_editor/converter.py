@@ -145,7 +145,11 @@ def msbf_to_dict(
                             "type": GraphElement.EDGE,
                             "source": node_id,
                             "target": target,
-                            "data": {"value": case_label, "virtual": branch is None},
+                            "data": {
+                                "case_id": case_ids[0],
+                                "value": case_label,
+                                "virtual": branch is None,
+                            },
                         }
                     )
                 continue
