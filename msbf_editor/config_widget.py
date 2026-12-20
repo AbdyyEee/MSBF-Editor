@@ -154,10 +154,19 @@ class ConfigWidget(QtWidgets.QWidget):
     def getLoadedConfigLabel(self) -> str:
         project_text = self.ui.projectCombo.currentText()
         node_config_text = self.ui.nodeConfigCombo.currentText()
-        if project_text == node_config_text:
-            return f"Loaded: {self.config_name} ({project_text})"
+
+        if project_text and node_config_text:
+            suffix = (
+                project_text
+                if project_text == node_config_text
+                else f"{project_text} / {node_config_text}"
+            )
+        elif project_text or node_config_text:
+            suffix = project_text or node_config_text
         else:
-            return f"Loaded: {self.config_name} ({project_text} / {node_config_text})"
+            return f"Loaded: {self.config_name}"
+
+        return f"Loaded: {self.config_name} ({suffix})"
 
     def emitConfigUpdated(self) -> None:
         project: Project | None = self.ui.projectCombo.currentData()
