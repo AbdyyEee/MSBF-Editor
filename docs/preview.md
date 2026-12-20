@@ -1,4 +1,4 @@
-# Previewing MSBT/UMSBT Messages & External MSBFs
+# Previewing MSBT Messages & External MSBFs
 
 MSBF Editor supports displaying text from MSBT files on message nodes and resolving jump node targets with their MSBF
 files. Below is a guide that covers methods to preview these features:
