@@ -1,12 +1,16 @@
 # Previewing MSBT Messages & External MSBFs
 
+<!-- TOC -->
+
+* [Previewing MSBT Messages & External MSBFs](#previewing-msbt-messages--external-msbfs)
+    * [Autodetection](#autodetection)
+        * [UMSBT Languages](#umsbt-languages)
+    * [MSBT Override](#msbt-override)
+
+<!-- TOC -->
+
 MSBF Editor supports displaying text from MSBT files on message nodes and resolving jump node targets with their MSBF
 files. Below is a guide that covers methods to preview these features:
-
-## Table of Contents
-
-- [Source Path](#autodetection)
-- [MSBT Override](#msbt-override)
 
 ## Autodetection
 

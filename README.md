@@ -69,8 +69,9 @@ msbf-editor
 
 ## Documentation
 
+- [Overview & Usage Guide](https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/overview.md)
 - [Loading, Creating & Editing Game Configurations](https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/config.md)
-- [Previewing MSBT text and External MSBF jumps](https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/preview.md)
+- [Previewing MSBT text & External MSBF jumps](https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/preview.md)
 
 ## Dependencies
 
