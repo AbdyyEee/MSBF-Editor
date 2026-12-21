@@ -7,10 +7,9 @@
     * [Opening Files](#opening-files)
     * [Creating Files](#creating-files)
     * [Navigating Flowcharts](#navigating-flowcharts)
-    * [Nodes](#nodes)
-        * [Adding Nodes](#adding-nodes)
+    * [Adding & Editing Nodes](#adding--editing-nodes)
         * [Node Context Menu](#node-context-menu)
-    * [Settings](#settings)
+            * [Settings](#settings)
 
 <!-- TOC -->
 
@@ -59,7 +58,7 @@ will automatically make the flowchart visible.
 </sub>
 </p>
 
-## Nodes
+## Adding & Editing Nodes
 
 MSBF files represent actions in the form of nodes. Below is a description of what each node does:
 
@@ -90,13 +89,11 @@ Below is a description of what these raw values mean:
 
 ![overview_4.png](../screenshots/docs/overview_4.png)
 
-### Adding Nodes
-
 You may add new nodes to a flowchart the following ways:
 
 - Dragging the pill shaped nodes under `Drag & Drop` directly into the editor.
 - Right-clicking empty space to open the context menu, then clicking `Add Node...`.
-- With the Ctrl + Shift + N hotkey.
+- With the `Ctrl + Shift + N` hotkey.
 
 This will create a node with no parent (commonly referred to as an "Orphaned" node).
 
