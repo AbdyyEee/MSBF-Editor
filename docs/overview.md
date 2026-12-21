@@ -8,7 +8,7 @@
     * [Creating Files](#creating-files)
     * [Navigating Flowcharts](#navigating-flowcharts)
     * [Nodes](#nodes)
-        * [Adding Nodes](#adding--nodes)
+        * [Adding Nodes](#adding-nodes)
         * [Node Context Menu](#node-context-menu)
     * [Settings](#settings)
 
