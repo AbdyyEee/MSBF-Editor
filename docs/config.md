@@ -103,30 +103,30 @@ If the node has no parameters, you can omit the `parameters` key entirely. Ensur
 
 The parameter type is listed under each node, but below is a description of what they do:
 
-| `parameter_type` | Parameter Count | Alias      | Raw Layout                         |
-|------------------|-----------------|------------|------------------------------------|
-| `PARAM_32_0`     | 1               | `p32_0`    | `uint32`                           |
-| `PARAM_16_16`    | 2               | `p16_16`   | `uint16`, `uint16`                 |
-| `PARAM_16_8_8`   | 3               | `p16_8_8`  | `uint16`, `uint8`, `uint8`         |
-| `PARAM_8_8_16`   | 3               | `p8_8_16`  | `uint8`, `uint8`, `uint16`         |
-| `PARAM_8_8_8_8`  | 4               | `p8_8_8_8` | `uint8`, `uint8`, `uint8`, `uint8` |
-| `STRING`         | 1               | `str`      | `string`                           |
-| `PARAM_32_1`     | 1               | `p32_1`    | `uint32`                           |
+| `parameter_type` | Parameter Count | Alias      | Raw Layout                          |
+|------------------|-----------------|------------|------------------------------------ |
+| `PARAM_32_0`     | 1               | `p32_0`    | `uint32`                            |
+| `PARAM_16_16`    | 2               | `p16_16`   | `uint16`, `uint16`                  |
+| `PARAM_16_8_8`   | 3               | `p16_8_8`  | `uint16`, `uint8`, `uint8`          |
+| `PARAM_8_8_16`   | 3               | `p8_8_16`  | `uint8`, `uint8`, `uint16`          |
+| `PARAM_8_8_8_8`  | 4               | `p8_8_8_8` | `uint8`, `uint8`, `uint8`, `uint8`  |
+| `STRING`         | 1               | `str`      | `string`                            |
+| `ENUM`           | 1                | `p32_1`    | `uint32`                           |
 
 Parameter datatype options (case-insensitive):
 
-| `datatype` | Alias  | Description                                          |
-|------------|--------|------------------------------------------------------|
-| `UINT8`    | `u8`   | Unsigned 8-bit integer.                              |
-| `UINT16`   | `u16`  | Unsigned 16-bit integer.                             |
-| `UINT32`   | `u32`  | Unsigned 32-bit integer.                             |
-| `INT8`     | `i8`   | Signed 8-bit integer.                                |
-| `INT16`    | `i16`  | Signed 16-bit integer.                               |
-| `INT32`    | `i32`  | Signed 32-bit integer.                               |
-| `FLOAT32`  | `f32`  | 32-bit float.                                        |
-| `STRING`   | `str`  | Text string (for `STRING` parameter types only).     |
-| `BOOL`     | —      | Boolean.                                             |
-| `ENUM`     | `list` | Fixed list of options (defined with `enum_members`). |
+| `datatype` | Alias  | Description                                           |
+|------------|--------|------------------------------------------------------ |
+| `UINT8`    | `u8`   | Unsigned 8-bit integer.                               |
+| `UINT16`   | `u16`  | Unsigned 16-bit integer.                              |
+| `UINT32`   | `u32`  | Unsigned 32-bit integer.                              |
+| `INT8`     | `i8`   | Signed 8-bit integer.                                 |
+| `INT16`    | `i16`  | Signed 16-bit integer.                                |
+| `INT32`    | `i32`  | Signed 32-bit integer.                                |
+| `FLOAT32`  | `f32`  | 32-bit float.                                         |
+| `STRING`   | `str`  | Text string (for `STRING` parameter types only).      |
+| `BOOL`     | —      | Boolean.                                              |
+| `ENUM`     | `enum` | Fixed list of options (defined with `enum_members`).  |
 
 > [!WARNING]
 > Mismatching parameter types and overriding the wrong datatype will cause errors!
