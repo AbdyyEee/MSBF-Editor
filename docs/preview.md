@@ -26,11 +26,16 @@ files that could not be found will be grayed out, preventing selection.
 
 MSBT text and editing preview
 
-![img.png](../screenshots/docs/message_1.png)
+<p align="center">
+  <img src="../screenshots/docs/message_1.png" alt="Overview" /><br>
+  <sub>MSBT text and editing preview</sub>
+</p>
 
-External jump and MSBF editing
 
-![img.png](../screenshots/docs/message_2.png)
+<p align="center">
+  <img src="../screenshots/docs/message_2.png" alt="Overview" /><br>
+  <sub>External jump and MSBF editing</sub>
+</p>
 
 Double-clicking a jump node will load the target. If the target is an external jump, the editor will prompt you to load
 that file before selecting it.
