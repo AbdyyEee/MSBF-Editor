@@ -26,7 +26,7 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    "PyLibMS>=6.1.6, <7.0",
+    "PyLibMS>=6.1.7, <7.0",
     "PySide6",
     "PySide6-Qlementine>=1.5.1.0"
 ]
