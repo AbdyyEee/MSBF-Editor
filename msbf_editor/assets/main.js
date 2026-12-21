@@ -107,26 +107,30 @@ function handleNodeContextMenu(id) {
         if (idx >= 0) {
             if (classes.includes('jump')) {
                 addAction('Jump to target...', () => widget.nodeJumpToTarget(idx));
+                actions.push({divider: true});
+            }
+
+            if (!classes.includes('entry')) {
+                addAction('Add new parent...', () => widget.addParent(idx));
             }
 
             if (classes.includes('branch')) {
                 addAction('Add case... (Ctrl+Shift+N)', () => widget.addCaseToBranch(idx));
                 addAction('Add END...', () => widget.addEndToBranch(idx));
                 addAction('Set case count...', () => widget.setCaseCount(idx));
-            }
-
-            if (!classes.includes('branch') || classes.includes('jump')) {
+            } else if (!classes.includes('jump')) {
                 addAction('Add new child... (Ctrl+Shift+N)', () => widget.addChild(idx));
                 if (nextNodes.length) {
                     addAction('Unlink children...', () => widget.unlink(idx));
                 } else {
                     addAction('Link to node...', () => widget.link(idx));
                 }
+            }
 
-                if (!classes.includes('entry')) {
-                    addAction('Add new parent...', () => widget.addParent(idx));
-                    actions.push({divider: true});
-                    addAction('Duplicate node... (Ctrl+D)', () => widget.duplicate(idx, false));
+            if (!classes.includes('entry')) {
+                actions.push({divider: true});
+                addAction('Duplicate node... (Ctrl+D)', () => widget.duplicate(idx, false));
+                if (!classes.includes('branch') && !classes.includes('jump')) {
                     addAction('Duplicate as child... (Ctrl+Shift+D)', () => widget.duplicate(idx, true))
                 }
             }
