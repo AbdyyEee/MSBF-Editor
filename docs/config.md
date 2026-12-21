@@ -86,10 +86,9 @@ Below is an example of using `enum` to override a `uint32` parameter type and di
 ```yaml
 - id: 16
   name: MiiHasPhrase
-  parameter_type: p32_1
+  parameter_type: enum
   parameters:
     - name: phrase
-      datatype: enum
       enum_members:
         0: Catchphrase
         1: Good_Phrase
