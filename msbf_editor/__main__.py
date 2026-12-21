@@ -43,6 +43,7 @@ MSBT_FILTER = f"Message Studio Message (*{FileExtension.MSBT} *{FileExtension.UM
 
 APP_NAME = "MSBF Editor"
 INTERNAL_NAME = "msbf-editor"
+LIBRARY_NAME = "PyLibMS"
 
 GITHUB_URL = "https://github.com/AbdyyEee/MSBF-Editor"
 PYPI_URL = f"https://pypi.org/pypi/{INTERNAL_NAME}/json"
@@ -620,7 +621,7 @@ class MainWindow(QtWidgets.QMainWindow):
             f"<h2>{APP_NAME}</h2>"
             f"<p>A visual editor for revision 3 of the Nintendo MSBF file format.</p>"
             f"<p><b>GitHub:</b> <a href='{GITHUB_URL}'>{APP_NAME}</a></p>"
-            f"<p><b>Main library:</b> <a href='{PYLIBMS_URL}'>PyLibMS</a></p>"
+            f"<p><b>Main library:</b> <a href='{PYLIBMS_URL}'>{LIBRARY_NAME}</a></p>"
             f"<p><b>Based on:</b> <a href='{BOTW_URL}'>BOTW Event Editor</a></p>"
             f"<p><small>Version: {__version__}, By abdyyeee</small></p>",
         )
@@ -771,13 +772,22 @@ def check_for_updates() -> None:
     if answer.strip().lower() in ("y", "yes"):
         if sys.platform == "win32":
             subprocess.Popen(
-                f'cmd /c ""{sys.executable}" -m pip install --upgrade {INTERNAL_NAME} && echo Update successful! & pause"',
+                f'cmd /c ""{sys.executable}" -m pip install --upgrade {INTERNAL_NAME} '
+                f'{LIBRARY_NAME} && echo Update successful! & pause"',
                 creationflags=subprocess.CREATE_NEW_CONSOLE,
             )
             sys.exit(0)
         else:
             result = subprocess.run(
-                [sys.executable, "-m", "pip", "install", "--upgrade", INTERNAL_NAME],
+                [
+                    sys.executable,
+                    "-m",
+                    "pip",
+                    "install",
+                    "--upgrade",
+                    INTERNAL_NAME,
+                    LIBRARY_NAME,
+                ],
                 check=False,
             )
 
