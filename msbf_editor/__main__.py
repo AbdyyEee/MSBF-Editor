@@ -10,6 +10,7 @@ from urllib.request import urlopen
 from lms.fileio.encoding import FileEncoding
 from lms.fileio.endian import FileEndian
 from lms.flowchart.definitions.node import LMS_EntryNode, LMS_JumpNode
+from lms.flowchart.definitions.node_type import LMS_NodeType
 from lms.flowchart.msbf import MSBF
 from lms.flowchart.msbfio import read_msbf_path, write_msbf_path
 from lms.message.msbt import MSBT
@@ -23,7 +24,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from PySide6Qlementine import QlementineStyle, TextRole, Theme
 
 from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
-from msbf_editor.flowchart_view import FlowchartView
+from msbf_editor.flowchart_view import NODE_MIME, FlowchartView
 from msbf_editor.icon_provider import EditorIconProvider
 from msbf_editor.settings import Settings, get_settings
 from msbf_editor.ui.main_ui import Ui_MainWindow
@@ -70,6 +71,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.files_hidden = False
         self.sidebar_hidden = False
 
+        self.node_buttons = None
+
         self.file_collapser = None
         self.sidebar_collapser = None
 
@@ -82,6 +85,24 @@ class MainWindow(QtWidgets.QMainWindow):
         self.initWidgets()
         self.connectWidgets()
 
+    def eventFilter(self, object: QtCore.QObject, event: QtCore.QEvent) -> bool:
+        if (
+            object in self.node_buttons
+            and event.type() == QtCore.QEvent.Type.MouseButtonPress
+            and event.button() == QtCore.Qt.MouseButton.LeftButton
+        ):
+            mime = QtCore.QMimeData()
+            mime.setData(NODE_MIME, self.node_buttons[object].to_bytes())
+
+            drag = QtGui.QDrag(object)
+            drag.setMimeData(mime)
+            drag.setPixmap(object.grab())
+            drag.setHotSpot(event.position().toPoint())
+            drag.exec(QtCore.Qt.DropAction.CopyAction)
+            return True
+
+        return super().eventFilter(object, event)
+
     @property
     def msbf_filename(self) -> str:
         return "" if self.msbf_path is None else os.path.basename(self.msbf_path)
@@ -90,6 +111,21 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.setupUi(self)
         self.updateTitleAndActions()
         self.ui.flowchartLabel.setRole(TextRole.H4)
+        self.ui.nodeLabel.setRole(TextRole.H4)
+
+        self.node_buttons = {
+            self.ui.messageButton: LMS_NodeType.MESSAGE,
+            self.ui.branchButton: LMS_NodeType.BRANCH,
+            self.ui.eventButton: LMS_NodeType.EVENT,
+            self.ui.entryButton: LMS_NodeType.ENTRY,
+            self.ui.jumpButton: LMS_NodeType.JUMP,
+        }
+
+        self.ui.messageButton.installEventFilter(self)
+        self.ui.branchButton.installEventFilter(self)
+        self.ui.eventButton.installEventFilter(self)
+        self.ui.entryButton.installEventFilter(self)
+        self.ui.jumpButton.installEventFilter(self)
 
         self.flow_data = FlowchartData()
         self.flowchart_view = self.ui.flowchartView
@@ -144,7 +180,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.unsaved = True
             self.updateTitleAndActions()
 
-        self.ui.actionNew.triggered.connect(self.newFile)
+        self.ui.actionNew.triggered.connect(self.createNewFile)
         self.ui.actionOpen.triggered.connect(lambda: self.setFile())
         self.ui.actionOpen_directory.triggered.connect(lambda: self.setDirectory())
         self.ui.actionSave.triggered.connect(lambda: self.saveFile())
@@ -201,6 +237,8 @@ class MainWindow(QtWidgets.QMainWindow):
             self.flowchart_view.onNodeDataChanged
         )
 
+        self.ui.flowchartView.view.nodeDropped.connect(self.onNodeDropped)
+
         self.ui.configWidget.configUpdated.connect(self.onConfigUpdated)
 
         self.ui.actionLoad_last_configuration.setEnabled(
@@ -252,7 +290,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def has_file(self) -> bool:
         return self.flow_data is not None and self.flow_data.msbf is not None
 
-    def newFile(self) -> None:
+    def createNewFile(self) -> None:
         if self.unsaved and not self.promptUnsavedChanges():
             return
 
@@ -632,6 +670,20 @@ class MainWindow(QtWidgets.QMainWindow):
         self.sidebar_collapser.setVisible(is_msbf)
         margin = (0, 0, 0, 0) if is_msbf else (9, 0, 0, 0)
         self.config_label.setContentsMargins(*margin)
+
+    def onNodeDropped(self, node_type: LMS_NodeType) -> None:
+        if not self.has_file:
+            answer = QtWidgets.QMessageBox.question(
+                self, "New File", "Create a new MSBF file?"
+            )
+            if answer != QtWidgets.QMessageBox.StandardButton.Yes:
+                return
+
+            self.createNewFile()
+            if not self.has_file:
+                return
+
+        self.flowchart_view.webAddNode(node_type)
 
     def onNodeSelected(self, node_id: int) -> None:
         if node_id == INVALID_NODE_ID:

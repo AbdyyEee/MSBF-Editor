@@ -1,6 +1,7 @@
 import enum
 
 from lms.flowchart.definitions.node import LMS_BaseNode, LMS_BranchNode, LMS_EventNode
+from lms.flowchart.definitions.node_type import LMS_NodeType
 from lms.flowchart.msbf import MSBF
 from lms.titleconfig.config import TitleConfig
 from lms.titleconfig.definitions.nodes import NodeConfig
@@ -8,6 +9,14 @@ from lms.titleconfig.definitions.project import Project
 from PySide6 import QtCore
 
 from msbf_editor.autosave import AutoSaveSystem
+
+NODE_COLORS = {
+    LMS_NodeType.MESSAGE: "#99521d",
+    LMS_NodeType.BRANCH: "#0a62d6",
+    LMS_NodeType.EVENT: "#5a5a5a",
+    LMS_NodeType.ENTRY: "#ffffff",
+    LMS_NodeType.JUMP: "#ffffff",
+}
 
 
 def format_node_name(node: LMS_BaseNode) -> str:

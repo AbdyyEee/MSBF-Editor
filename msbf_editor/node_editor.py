@@ -7,11 +7,10 @@ from lms.flowchart.definitions.node import (
     LMS_JumpNode,
     LMS_MessageNode,
 )
-from lms.flowchart.definitions.node_type import LMS_NodeType
 from PySide6 import QtCore, QtWidgets
 from PySide6Qlementine import TextRole
 
-from msbf_editor.flowchart_data import FlowchartData, format_node_name
+from msbf_editor.flowchart_data import NODE_COLORS, FlowchartData, format_node_name
 from msbf_editor.ui.node_editor_ui import Ui_NodeEditor
 
 
@@ -21,14 +20,6 @@ class StackPage(IntEnum):
     EVENT = 2
     JUMP = 3
     DEFAULT = 4
-
-
-NODE_COLORS = {
-    LMS_NodeType.MESSAGE: "#99521d",
-    LMS_NodeType.BRANCH: "#0a62d6",
-    LMS_NodeType.EVENT: "#5a5a5a",
-    LMS_NodeType.JUMP: "#ffffff",
-}
 
 
 class NodeEditor(QtWidgets.QWidget):

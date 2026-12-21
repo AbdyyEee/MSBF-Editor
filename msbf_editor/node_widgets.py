@@ -20,13 +20,16 @@ def get_node(
     msbf: MSBF,
     allow_jumps: bool = True,
     allow_entries: bool = True,
+    node_type: LMS_NodeType | None = None,
 ) -> LMS_BaseNode | None:
-    dialog = NodeTypeChooserDialog(parent, allow_jumps, allow_entries)
 
-    if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
-        return None
+    if node_type is None:
+        dialog = NodeTypeChooserDialog(parent, allow_jumps, allow_entries)
+        if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+            return None
+        node_type = dialog.getChoice()
 
-    match dialog.getChoice():
+    match node_type:
         case LMS_NodeType.MESSAGE:
             if msbf.source_resolver is not None:
                 default_file = None

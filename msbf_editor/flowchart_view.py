@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import os
-from enum import IntEnum, auto
 
 from lms.common.field.lms_datatype import LMS_DataType
 from lms.flowchart.definitions.node import (
@@ -13,8 +12,9 @@ from lms.flowchart.definitions.node import (
     LMS_JumpNode,
     LMS_MessageNode,
 )
+from lms.flowchart.definitions.node_type import LMS_NodeType
 from lms.flowchart.msbf import MSBF
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
@@ -26,11 +26,7 @@ from msbf_editor.node_widgets import NodeDialog, ReferenceDialog, get_node
 DEFAULT_POPUP_WIDTH = 700
 DEFAULT_POPUP_HEIGHT = 400
 
-
-class SelectionType(IntEnum):
-    NORMAL = auto()
-    NO_SCROLL = auto()
-    INSTANT = auto()
+NODE_MIME = "msbf/node"
 
 
 class FlowchartWebObject(QtCore.QObject):
@@ -129,6 +125,32 @@ class FlowchartWebObject(QtCore.QObject):
         self.view.webDisplaySharedReferences(node_id)
 
 
+class FlowchartWebView(QWebEngineView):
+    nodeDropped = QtCore.Signal(LMS_NodeType)
+
+    def dragEnterEvent(self, event: QtGui.QDragEnterEvent, /) -> None:
+        if event.mimeData().hasFormat(NODE_MIME):
+            event.acceptProposedAction()
+        else:
+            super().dragEnterEvent(event)
+
+    def dragMoveEvent(self, event: QtGui.QDragEnterEvent, /) -> None:
+        if event.mimeData().hasFormat(NODE_MIME):
+            event.acceptProposedAction()
+        else:
+            super().dragMoveEvent(event)
+
+    def dropEvent(self, event: QtGui.QDragEnterEvent, /) -> None:
+        if event.mimeData().hasFormat(NODE_MIME):
+            node_type = LMS_NodeType(
+                int.from_bytes(bytes(event.mimeData().data(NODE_MIME)))
+            )
+            self.nodeDropped.emit(node_type)
+            event.acceptProposedAction()
+        else:
+            super().dropEvent(event)
+
+
 class FlowchartView(QtWidgets.QWidget):
     selectRequested = QtCore.Signal(int)
     entryAdded = QtCore.Signal(int)
@@ -167,7 +189,7 @@ class FlowchartView(QtWidgets.QWidget):
 
     def initWidgets(self):
         self.web_object = FlowchartWebObject(self)
-        self.view = QWebEngineView(self)
+        self.view = FlowchartWebView(self)
         self.view.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.NoContextMenu)
 
         self.channel = QWebChannel(self)
@@ -256,11 +278,11 @@ class FlowchartView(QtWidgets.QWidget):
         self.selectNode(self.flow_data.msbf[node_id], queue_selection=True)
         self.flow_data.flowDataChanged.emit(FlowDataChangeReason.NodeProperties)
 
-    def webAddNode(self) -> None:
+    def webAddNode(self, node_type: LMS_NodeType | None = None) -> None:
         if self.flow_data.msbf is None:
             return
 
-        if (node := get_node(self, self.flow_data.msbf)) is None:
+        if (node := get_node(self, self.flow_data.msbf, node_type=node_type)) is None:
             return
 
         self.selectNode(node, queue_selection=True)

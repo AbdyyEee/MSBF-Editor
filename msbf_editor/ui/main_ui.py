@@ -8,14 +8,15 @@
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide6.QtCore import QCoreApplication, QMetaObject, QRect, QSize
-from PySide6.QtGui import QAction, QFont, QIcon
+from PySide6.QtCore import QCoreApplication, QMetaObject, QRect, QSize, Qt
+from PySide6.QtGui import QAction, QCursor, QFont, QIcon
 from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
     QHBoxLayout,
     QMenu,
     QMenuBar,
+    QPushButton,
     QSizePolicy,
     QStatusBar,
     QTabWidget,
@@ -35,7 +36,7 @@ class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(920, 726)
+        MainWindow.resize(1416, 895)
         icon = QIcon()
         icon.addFile(u":/icons/icons/logo.svg", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         MainWindow.setWindowIcon(icon)
@@ -133,6 +134,106 @@ class Ui_MainWindow(object):
 
         self.verticalLayout.addWidget(self.entryList)
 
+        self.nodeLabel = Label(self.sideBar)
+        self.nodeLabel.setObjectName(u"nodeLabel")
+        font1 = QFont()
+        font1.setPointSize(10)
+        self.nodeLabel.setFont(font1)
+
+        self.verticalLayout.addWidget(self.nodeLabel)
+
+        self.dragContainer = QWidget(self.sideBar)
+        self.dragContainer.setObjectName(u"dragContainer")
+        self.dragContainer.setCursor(QCursor(Qt.CursorShape.ArrowCursor))
+        self.dragContainer.setStyleSheet(u"QPushButton {\n"
+"    color: #ffffff;\n"
+"    border-radius: 8px;\n"
+"    padding: 4px 8px;\n"
+"}\n"
+"\n"
+"#messageButton {\n"
+"    background-color: rgba(175, 92, 30, 0.70);;\n"
+"}\n"
+"#messageButton:hover {\n"
+"    background-color: rgba(175, 92, 30, 0.80);\n"
+"}\n"
+"\n"
+"#branchButton {\n"
+"    background-color: rgba(15, 108, 224, 0.70);\n"
+"}\n"
+"#branchButton:hover {\n"
+"    background-color: rgba(15, 108, 224, 0.80);\n"
+"}\n"
+"\n"
+"#eventButton {\n"
+"    background-color: rgba(105, 105, 115, 0.40);\n"
+"}\n"
+"#eventButton:hover {\n"
+"    background-color: rgba(105, 105, 115, 0.90);\n"
+"}\n"
+"\n"
+"#entryButton, #jumpButton {\n"
+"    color: #000000;\n"
+"    background-color: rgba(255, 255, 255, 0.90);\n"
+"}\n"
+"#entryButton:hover, #jumpButton:hover {\n"
+"    background-color: rgba(255, 255, 255, 1);\n"
+"}\n"
+"")
+        self.verticalLayout_3 = QVBoxLayout(self.dragContainer)
+        self.verticalLayout_3.setSpacing(9)
+        self.verticalLayout_3.setObjectName(u"verticalLayout_3")
+        self.verticalLayout_3.setContentsMargins(0, 0, 0, 0)
+        self.widget_2 = QWidget(self.dragContainer)
+        self.widget_2.setObjectName(u"widget_2")
+        self.widget_2.setStyleSheet(u"")
+        self.horizontalLayout_3 = QHBoxLayout(self.widget_2)
+        self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
+        self.horizontalLayout_3.setContentsMargins(0, 0, 0, 0)
+        self.messageButton = QPushButton(self.widget_2)
+        self.messageButton.setObjectName(u"messageButton")
+        self.messageButton.setCursor(QCursor(Qt.CursorShape.OpenHandCursor))
+
+        self.horizontalLayout_3.addWidget(self.messageButton)
+
+        self.branchButton = QPushButton(self.widget_2)
+        self.branchButton.setObjectName(u"branchButton")
+        self.branchButton.setCursor(QCursor(Qt.CursorShape.OpenHandCursor))
+
+        self.horizontalLayout_3.addWidget(self.branchButton)
+
+
+        self.verticalLayout_3.addWidget(self.widget_2)
+
+        self.widget = QWidget(self.dragContainer)
+        self.widget.setObjectName(u"widget")
+        self.horizontalLayout_2 = QHBoxLayout(self.widget)
+        self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
+        self.horizontalLayout_2.setContentsMargins(0, 0, 0, 0)
+        self.eventButton = QPushButton(self.widget)
+        self.eventButton.setObjectName(u"eventButton")
+        self.eventButton.setCursor(QCursor(Qt.CursorShape.OpenHandCursor))
+
+        self.horizontalLayout_2.addWidget(self.eventButton)
+
+        self.entryButton = QPushButton(self.widget)
+        self.entryButton.setObjectName(u"entryButton")
+        self.entryButton.setCursor(QCursor(Qt.CursorShape.OpenHandCursor))
+
+        self.horizontalLayout_2.addWidget(self.entryButton)
+
+        self.jumpButton = QPushButton(self.widget)
+        self.jumpButton.setObjectName(u"jumpButton")
+        self.jumpButton.setCursor(QCursor(Qt.CursorShape.OpenHandCursor))
+
+        self.horizontalLayout_2.addWidget(self.jumpButton)
+
+
+        self.verticalLayout_3.addWidget(self.widget)
+
+
+        self.verticalLayout.addWidget(self.dragContainer)
+
         self.line = QFrame(self.sideBar)
         self.line.setObjectName(u"line")
         self.line.setFrameShape(QFrame.Shape.HLine)
@@ -174,7 +275,7 @@ class Ui_MainWindow(object):
         MainWindow.setCentralWidget(self.centralwidget)
         self.menubar = QMenuBar(MainWindow)
         self.menubar.setObjectName(u"menubar")
-        self.menubar.setGeometry(QRect(0, 0, 920, 33))
+        self.menubar.setGeometry(QRect(0, 0, 1416, 33))
         self.menuFile = QMenu(self.menubar)
         self.menuFile.setObjectName(u"menuFile")
         self.menuFlowchart = QMenu(self.menubar)
@@ -241,12 +342,12 @@ class Ui_MainWindow(object):
         self.actionSet_Source_Path.setText(QCoreApplication.translate("MainWindow", u"Set source path", None))
         self.actionSet_UMSBT_Language.setText(QCoreApplication.translate("MainWindow", u"Set UMSBT language", None))
         self.actionVisibilithy.setText(QCoreApplication.translate("MainWindow", u"Show Node Properties", None))
-        self.actionShow_Node_Names.setText(QCoreApplication.translate("MainWindow", u"Show Node Names", None))
-        self.actionShow_Node_Properties.setText(QCoreApplication.translate("MainWindow", u"Show Node Properties", None))
+        self.actionShow_Node_Names.setText(QCoreApplication.translate("MainWindow", u"Show node names", None))
+        self.actionShow_Node_Properties.setText(QCoreApplication.translate("MainWindow", u"Show node properties", None))
         self.actionHigh_Refresh_Rate.setText(QCoreApplication.translate("MainWindow", u"High Refresh Rate Mode", None))
         self.actionSet_MSBT_override.setText(QCoreApplication.translate("MainWindow", u"Set MSBT override", None))
-        self.actionCompress_Branch_Cases.setText(QCoreApplication.translate("MainWindow", u"Compress Branch Cases", None))
-        self.actionHigh_Refresh_Rate_Mode.setText(QCoreApplication.translate("MainWindow", u"High Refresh Rate Mode", None))
+        self.actionCompress_Branch_Cases.setText(QCoreApplication.translate("MainWindow", u"Compress branch cases", None))
+        self.actionHigh_Refresh_Rate_Mode.setText(QCoreApplication.translate("MainWindow", u"High refresh rate mode", None))
         self.actionOpen_directory.setText(QCoreApplication.translate("MainWindow", u"Open directory", None))
 #if QT_CONFIG(shortcut)
         self.actionOpen_directory.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+Shift+O", None))
@@ -260,8 +361,14 @@ class Ui_MainWindow(object):
 #if QT_CONFIG(shortcut)
         self.actionLoad_last_configuration.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+Shift+L", None))
 #endif // QT_CONFIG(shortcut)
-        self.actionDisable_Hardware_Acceleration.setText(QCoreApplication.translate("MainWindow", u"Disable Hardware Acceleration", None))
+        self.actionDisable_Hardware_Acceleration.setText(QCoreApplication.translate("MainWindow", u"Disable hardware acceleration", None))
         self.flowchartLabel.setText(QCoreApplication.translate("MainWindow", u"Flowcharts", None))
+        self.nodeLabel.setText(QCoreApplication.translate("MainWindow", u"Drag & Drop", None))
+        self.messageButton.setText(QCoreApplication.translate("MainWindow", u"MESSAGE", None))
+        self.branchButton.setText(QCoreApplication.translate("MainWindow", u"BRANCH", None))
+        self.eventButton.setText(QCoreApplication.translate("MainWindow", u"EVENT", None))
+        self.entryButton.setText(QCoreApplication.translate("MainWindow", u"ENTRY", None))
+        self.jumpButton.setText(QCoreApplication.translate("MainWindow", u"JUMP", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_7), QCoreApplication.translate("MainWindow", u"MSBF", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.nodeWidget), QCoreApplication.translate("MainWindow", u"Nodes", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.configWidget), QCoreApplication.translate("MainWindow", u"Config", None))
