@@ -20,6 +20,7 @@ The format includes but is not limited to the following games:
 - **The Legend of Zelda: A Link Between Worlds**
 - **The Legend of Zelda: Triforce Heroes**
 - **Pikmin 3 Deluxe**
+- **Style Savvy: Trendsetters**
 
 #### Wii/Wii U
 
