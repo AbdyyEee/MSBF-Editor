@@ -72,7 +72,7 @@ class PresetDownloader(QtCore.QObject):
 
 
 class ConfigWidget(QtWidgets.QWidget):
-    configUpdated = QtCore.Signal(object, object, object, str)
+    configUpdated = QtCore.Signal(object, object, object, object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -81,8 +81,8 @@ class ConfigWidget(QtWidgets.QWidget):
         self.ui.setupUi(self)
         self.settings = get_settings()
 
-        self.config: TitleConfig = None
-        self.config_name: str = None
+        self.config: TitleConfig | None = None
+        self.config_name: str | None = None
         self.preset_downloader: PresetDownloader = None
         self.config_model: ConfigModel = None
         self.definition_model: DefinitionModel = None
@@ -120,6 +120,7 @@ class ConfigWidget(QtWidgets.QWidget):
         )
 
         self.ui.applyButton.setEnabled(False)
+        self.ui.resetButton.setEnabled(False)
         self.ui.openDirectoryButton.setEnabled(False)
 
         self.ui.setButton.clicked.connect(self.onSetButtonClicked)
@@ -139,6 +140,7 @@ class ConfigWidget(QtWidgets.QWidget):
         )
 
         self.ui.applyButton.clicked.connect(self.emitConfigUpdated)
+        self.ui.resetButton.clicked.connect(self.onResetButtonClicked)
         self.ui.generateButton.clicked.connect(self.onGenerateButtonClicked)
 
         self.ui.downloadButton.clicked.connect(self.onDownloadButtonClicked)
@@ -152,6 +154,9 @@ class ConfigWidget(QtWidgets.QWidget):
         )
 
     def getLoadedConfigLabel(self) -> str:
+        if self.config_name is None:
+            return "No config loaded"
+
         project_text = self.ui.projectCombo.currentText()
         node_config_text = self.ui.nodeConfigCombo.currentText()
 
@@ -245,6 +250,7 @@ class ConfigWidget(QtWidgets.QWidget):
 
         self.ui.loadedLabel.setText(f"Loaded: {config_name}")
         self.ui.applyButton.setEnabled(True)
+        self.ui.resetButton.setEnabled(True)
         self.onDefinitionControlChanged()
         self.emitConfigUpdated()
 
@@ -345,6 +351,21 @@ class ConfigWidget(QtWidgets.QWidget):
         QtWidgets.QMessageBox.information(
             self, "Download Failed", f"Download failed.\n\n{error}"
         )
+
+    def onResetButtonClicked(self) -> None:
+        self.config = None
+        self.config_name = None
+
+        self.ui.projectCombo.clear()
+        self.ui.nodeConfigCombo.clear()
+        self.ui.languageCombo.clear()
+        self.definition_model.setDefinitions({})
+
+        self.ui.loadedLabel.setText("No config loaded")
+        self.ui.applyButton.setEnabled(False)
+        self.ui.resetButton.setEnabled(False)
+
+        self.configUpdated.emit(None, None, None, None)
 
     def onGenerateButtonClicked(self) -> None:
         msbp_path, _ = QtWidgets.QFileDialog.getOpenFileName(

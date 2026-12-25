@@ -91,7 +91,7 @@ const wrapMessageText = (text, maxLineLength) => {
 function handleNodeContextMenu(id) {
     const actions = [];
 
-    const idx = parseInt(id, 10);
+    const node_id = parseInt(id, 10);
     const node = graph.g.node(id);
     const prevNodes = [...(new Set(graph.g.inEdges(id).filter(e => !graph.g.edge(e).virtual).map(e => parseInt(e.v, 10))))];
     const nextNodes = [...(new Set(graph.g.outEdges(id).filter(e => !graph.g.edge(e).virtual).map(e => parseInt(e.w, 10))))];
@@ -104,50 +104,50 @@ function handleNodeContextMenu(id) {
     });
 
     if (!actionsProhibited) {
-        if (idx >= 0) {
+        if (node_id >= 0) {
             if (classes.includes('jump')) {
-                addAction('Jump to target...', () => widget.nodeJumpToTarget(idx));
+                addAction('Jump to target...', () => widget.nodeJumpToTarget(node_id));
                 actions.push({divider: true});
             }
 
             if (!classes.includes('entry')) {
-                addAction('Add new parent...', () => widget.addParent(idx));
+                addAction('Add new parent...', () => widget.addParent(node_id));
             }
 
             if (classes.includes('branch')) {
-                addAction('Add case... (Ctrl+Shift+N)', () => widget.addCaseToBranch(idx));
-                addAction('Add END...', () => widget.addEndToBranch(idx));
-                addAction('Set case count...', () => widget.setCaseCount(idx));
+                addAction('Add case... (Ctrl+Shift+N)', () => widget.addCaseToBranch(node_id));
+                addAction('Add END...', () => widget.addEndToBranch(node_id));
+                addAction('Set case count...', () => widget.setCaseCount(node_id));
             } else if (!classes.includes('jump')) {
-                addAction('Add new child... (Ctrl+Shift+N)', () => widget.addChild(idx));
+                addAction('Add new child... (Ctrl+Shift+N)', () => widget.addChild(node_id));
                 if (nextNodes.length) {
-                    addAction('Unlink children...', () => widget.unlink(idx));
+                    addAction('Unlink children...', () => widget.unlink(node_id));
                 } else {
-                    addAction('Link to node...', () => widget.link(idx));
+                    addAction('Link to node...', () => widget.link(node_id));
                 }
             }
 
             if (!classes.includes('entry')) {
                 actions.push({divider: true});
-                addAction('Duplicate node... (Ctrl+D)', () => widget.duplicate(idx, false));
+                addAction('Duplicate node... (Ctrl+D)', () => widget.duplicate(node_id, false));
                 if (!classes.includes('branch') && !classes.includes('jump')) {
-                    addAction('Duplicate as child... (Ctrl+Shift+D)', () => widget.duplicate(idx, true))
+                    addAction('Duplicate as child... (Ctrl+Shift+D)', () => widget.duplicate(node_id, true))
                 }
             }
         }
 
         actions.push({divider: true});
         if (classes.includes('entry')) {
-            addAction('Remove entry... (Backspace/Del)', () => widget.removeEntry(idx));
+            addAction('Remove entry... (Backspace/Del)', () => widget.removeEntry(node_id));
         } else {
-            addAction('Remove node... (Backspace/Del)', () => widget.removeNode(idx));
+            addAction('Remove node... (Backspace/Del)', () => widget.removeNode(node_id));
         }
         actions.push({divider: true});
     }
 
 
     if (node.references > 1) {
-        addAction('Show shared references...', () => widget.displaySharedReferences(idx));
+        addAction('Show shared references...', () => widget.displaySharedReferences(node_id));
         actions.push({divider: true});
     }
 

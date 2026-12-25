@@ -8,19 +8,21 @@
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
-    QMetaObject, QObject, QPoint, QRect,
-    QSize, QTime, QUrl, Qt)
-from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
-    QFont, QFontDatabase, QGradient, QIcon,
-    QImage, QKeySequence, QLinearGradient, QPainter,
-    QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QAbstractItemView, QAbstractScrollArea, QApplication, QComboBox,
-    QHBoxLayout, QHeaderView, QListView, QPushButton,
-    QSizePolicy, QTreeView, QVBoxLayout, QWidget)
+from PySide6.QtCore import QCoreApplication, QMetaObject, QSize
+from PySide6.QtGui import QFont, QIcon
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QAbstractScrollArea,
+    QComboBox,
+    QHBoxLayout,
+    QListView,
+    QPushButton,
+    QTreeView,
+    QVBoxLayout,
+    QWidget,
+)
+from PySide6Qlementine import Label, SegmentedControl
 
-from PySide6Qlementine import (Label, SegmentedControl)
-from . import icons_rc
 
 class Ui_ConfigWidget(object):
     def setupUi(self, ConfigWidget):
@@ -62,6 +64,11 @@ class Ui_ConfigWidget(object):
         self.horizontalLayout_3 = QHBoxLayout(self.widget_4)
         self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
         self.horizontalLayout_3.setContentsMargins(0, 0, 0, 0)
+        self.openDirectoryButton = QPushButton(self.widget_4)
+        self.openDirectoryButton.setObjectName(u"openDirectoryButton")
+
+        self.horizontalLayout_3.addWidget(self.openDirectoryButton)
+
         self.downloadButton = QPushButton(self.widget_4)
         self.downloadButton.setObjectName(u"downloadButton")
         icon = QIcon()
@@ -78,15 +85,15 @@ class Ui_ConfigWidget(object):
         self.horizontalLayout_2 = QHBoxLayout(self.widget_3)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
         self.horizontalLayout_2.setContentsMargins(0, 0, 0, 0)
-        self.openDirectoryButton = QPushButton(self.widget_3)
-        self.openDirectoryButton.setObjectName(u"openDirectoryButton")
-
-        self.horizontalLayout_2.addWidget(self.openDirectoryButton)
-
         self.generateButton = QPushButton(self.widget_3)
         self.generateButton.setObjectName(u"generateButton")
 
         self.horizontalLayout_2.addWidget(self.generateButton)
+
+        self.resetButton = QPushButton(self.widget_3)
+        self.resetButton.setObjectName(u"resetButton")
+
+        self.horizontalLayout_2.addWidget(self.resetButton)
 
         self.setButton = QPushButton(self.widget_3)
         self.setButton.setObjectName(u"setButton")
@@ -181,9 +188,10 @@ class Ui_ConfigWidget(object):
         ConfigWidget.setWindowTitle(QCoreApplication.translate("ConfigWidget", u"Form", None))
         self.configLabel.setText(QCoreApplication.translate("ConfigWidget", u"Configs", None))
         self.loadedLabel.setText(QCoreApplication.translate("ConfigWidget", u"Loaded: ", None))
-        self.downloadButton.setText(QCoreApplication.translate("ConfigWidget", u"Download", None))
         self.openDirectoryButton.setText(QCoreApplication.translate("ConfigWidget", u"Open Directory", None))
+        self.downloadButton.setText(QCoreApplication.translate("ConfigWidget", u"Download", None))
         self.generateButton.setText(QCoreApplication.translate("ConfigWidget", u"Generate", None))
+        self.resetButton.setText(QCoreApplication.translate("ConfigWidget", u"Reset", None))
         self.setButton.setText(QCoreApplication.translate("ConfigWidget", u"Set", None))
         self.projectLabel.setText(QCoreApplication.translate("ConfigWidget", u"Projects", None))
         self.nodeConfigLabel.setText(QCoreApplication.translate("ConfigWidget", u"Node Configs", None))

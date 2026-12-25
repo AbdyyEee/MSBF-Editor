@@ -157,6 +157,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.flowchartView.connectWidgets()
 
         self.config_label = QtWidgets.QLabel()
+        self.config_label.setText("No config loaded")
 
         self.file_collapser = QtWidgets.QToolButton()
         self.file_collapser.setText("<")
@@ -501,6 +502,11 @@ class MainWindow(QtWidgets.QMainWindow):
         )
 
         self.config_label.setText(self.ui.configWidget.getLoadedConfigLabel())
+
+        if config is None:
+            self.ui.actionLoad_last_configuration.setEnabled(
+                self.ui.configWidget.hasSavedConfig()
+            )
 
     def onLoadLastConfigClicked(self) -> None:
         self.ui.actionLoad_last_configuration.setEnabled(False)
