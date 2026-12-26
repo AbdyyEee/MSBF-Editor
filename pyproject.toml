@@ -28,7 +28,7 @@ classifiers = [
 dependencies = [
     "PyLibMS>=6.1.7, <7.0",
     "PySide6",
-    "PySide6-Qlementine>=1.5.1.0"
+    "PySide6-Qlementine>=1.6.0.0"
 ]
 
 [tool.ruff]
