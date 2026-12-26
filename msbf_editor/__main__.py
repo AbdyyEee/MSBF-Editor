@@ -31,6 +31,7 @@ from msbf_editor.paths import open_path
 from msbf_editor.settings import Settings, get_settings
 from msbf_editor.ui import icons_rc  # noqa: F401
 from msbf_editor.ui.main_ui import Ui_MainWindow
+from msbf_editor.undo_manager import UndoManager
 
 try:
     __version__ = version("msbf-editor")
@@ -67,6 +68,7 @@ APP_ICON_PATH = ":/icons/icons/logo.svg"
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self):
         super().__init__()
+
         self.ui = Ui_MainWindow()
         self.settings = get_settings()
 
@@ -79,6 +81,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.source_path = None
         self.root_path = None
         self.unsaved = False
+
+        self.undo_manager = None
 
         self.files_hidden = False
         self.sidebar_hidden = False
@@ -150,6 +154,8 @@ class MainWindow(QtWidgets.QMainWindow):
             lambda: QtGui.QDesktopServices.openUrl(url)
         )
 
+        self.undo_manager = UndoManager(self)
+
         self.file_tree = QtWidgets.QTreeView(self)
         self.setFileModel(self.root_path)
         self.file_model = QtWidgets.QFileSystemModel()
@@ -212,6 +218,20 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.actionSet_Source_Path.triggered.connect(
             self.onSetSourcePathSetTriggered
         )
+
+        self.undo_manager.stateChanged.connect(self.onUndoStateChanged)
+        self.ui.actionUndo.triggered.connect(self.onUndoTriggered)
+        self.ui.actionRedo.triggered.connect(self.onRedoTriggered)
+
+        self.flow_data.fileLoaded.connect(self.undo_manager.reset_data)
+        self.flow_data.flowDataChanged.connect(
+            lambda reason: (
+                self.undo_manager.add_data(self.flow_data.msbf)
+                if reason != FlowDataChangeReason.Reset
+                else None
+            )
+        )
+
         self.ui.actionSet_MSBT_override.triggered.connect(
             self.onMBSTOverrideSetTriggered
         )
@@ -388,6 +408,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 return
 
         self.msbt_override = msbt_override
+        self.flow_data.msbt_override = msbt_override
 
         try:
             if msbt_override:
@@ -553,6 +574,53 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.ui.configWidget.loadSavedConfig()
 
+    def onUndoTriggered(self) -> None:
+        focus = QtWidgets.QApplication.focusWidget()
+        if isinstance(focus, QtWidgets.QLineEdit):
+            focus.undo()
+            return
+
+        if (data := self.undo_manager.undo(self.flow_data)) is not None:
+            self.setSnapshot(*data)
+
+    def onUndoStateChanged(self, can_undo: bool, can_redo: bool) -> None:
+        self.ui.actionUndo.setEnabled(can_undo)
+        self.ui.actionRedo.setEnabled(can_redo)
+
+    def onRedoTriggered(self) -> None:
+        focus = QtWidgets.QApplication.focusWidget()
+        if isinstance(focus, QtWidgets.QLineEdit):
+            focus.redo()
+            return
+
+        if (data := self.undo_manager.redo(self.flow_data)) is not None:
+            self.setSnapshot(*data)
+
+    def setSnapshot(self, msbf: MSBF, last_selected_id: int) -> None:
+        # Store the names of the entry nodes that are hidden since their objects change after snapshots
+        hidden_names = {
+            self.flow_data.msbf.flowchart_names[entry]
+            for entry in self.ui.entryList.entry_node_model.hidden_entries
+        }
+
+        self.flow_data.msbf = msbf
+        self.ui.nodeEditor.setDefaultPage()
+        self.ui.entryList.setNodes(msbf, hidden_names)
+        self.ui.nodeWidget.setNodes(self.flow_data)
+
+        self.unsaved = True
+        self.updateTitleAndActions()
+
+        if last_selected_id in msbf.nodes:
+            self.ui.flowchartView.selectNode(
+                msbf[last_selected_id], queue_selection=True
+            )
+        else:
+            self.ui.flowchartView.queued_node = None
+
+        self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Reset)
+        self.setInfoData()
+
     def onSetSourcePathSetTriggered(self) -> None:
         warning = "Warning: a project must be loaded in order to auto-detect MSBT/MSBF file references\n\nSetting the wrong path may cause problems!"
         QtWidgets.QMessageBox.warning(self, "Warning", warning)
@@ -632,6 +700,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.actionReset_message_data.setEnabled(True)
 
         self.msbt_override = msbt
+        self.flow_data.msbt_override = msbt
         if self.has_file:
             self.setFile(self.msbf_path, msbt_override=msbt)
 
@@ -639,6 +708,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def onResetMessageDataClicked(self) -> None:
         self.msbt_override = None
+        self.flow_data.msbt_override = None
         self.source_path = None
         self.flow_data.msbt_override_name = None
 
@@ -787,14 +857,17 @@ class MainWindow(QtWidgets.QMainWindow):
     def onNodeSelected(self, node_id: int) -> None:
         if node_id == INVALID_NODE_ID:
             self.ui.nodeEditor.setDefaultPage()
+            self.undo_manager.update_selected_id(self.flow_data.msbf, None)
             return
 
         node = self.flow_data.msbf[node_id]
 
         if isinstance(node, LMS_EntryNode):
             self.ui.nodeEditor.setDefaultPage()
+            self.undo_manager.update_selected_id(self.flow_data.msbf, None)
             return
 
+        self.undo_manager.update_selected_id(self.flow_data.msbf, node.id)
         self.ui.nodeEditor.setData(node, self.flow_data)
 
     def onJumpToNodeRequested(self, node_id: int) -> None:

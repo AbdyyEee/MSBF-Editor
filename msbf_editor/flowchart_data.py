@@ -3,6 +3,7 @@ import enum
 from lms.flowchart.definitions.node import LMS_BaseNode, LMS_BranchNode, LMS_EventNode
 from lms.flowchart.definitions.node_type import LMS_NodeType
 from lms.flowchart.msbf import MSBF
+from lms.message.msbt import MSBT
 from lms.titleconfig.config import TitleConfig
 from lms.titleconfig.definitions.nodes import NodeConfig
 from lms.titleconfig.definitions.project import Project
@@ -44,6 +45,7 @@ class FlowchartData(QtCore.QObject):
 
         self.msbf: MSBF = None
         self.msbf_path: str = None
+        self.msbt_override: MSBT = None
         self.msbt_override_name: str = None
 
         self.config: TitleConfig = None

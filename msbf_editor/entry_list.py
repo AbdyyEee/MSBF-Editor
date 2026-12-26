@@ -39,7 +39,7 @@ class EntryList(QtWidgets.QListView):
         self.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._showCustomContextMenu)
 
-    def setNodes(self, msbf: MSBF) -> None:
-        self.entry_node_model.setNodes(msbf)
+    def setNodes(self, msbf: MSBF, hidden_names: set[str] | None = None) -> None:
+        self.entry_node_model.setNodes(msbf, hidden_names)
 
     def _showCustomContextMenu(self, pos: QtCore.QPoint) -> None: ...

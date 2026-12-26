@@ -38,15 +38,25 @@ class EntryNodeModel(QtCore.QAbstractListModel):
     def flags(self, index: QtCore.QModelIndex) -> QtCore.Qt.ItemFlags:
         return QtCore.Qt.ItemIsEditable | super().flags(index)
 
-    def setNodes(self, msbf: MSBF) -> None:
+    def setNodes(self, msbf: MSBF, hidden_names: set[str] | None) -> None:
         self.beginResetModel()
         self.msbf = msbf
+
         self.entries = (
             list(self.msbf.flowcharts.values())
             if self.msbf and self.msbf.flowcharts
             else []
         )
-        self.hidden_entries.clear()
+
+        if self.msbf is not None and hidden_names is not None:
+            self.hidden_entries = {
+                entry
+                for name, entry in self.msbf.flowcharts.items()
+                if name in hidden_names
+            }
+        else:
+            self.hidden_entries.clear()
+
         self.endResetModel()
 
     def rowCount(self, parent) -> int:

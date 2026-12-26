@@ -148,7 +148,6 @@ class ConfigWidget(QtWidgets.QWidget):
         self.preset_downloader.downloadFailed.connect(self.onDownloadFailed)
         self.preset_downloader.presetListFetched.connect(self.config_model.setPresets)
 
-        url = QtCore.QUrl.fromLocalFile(str(self.config_model.custom_directory))
         self.ui.openDirectoryButton.clicked.connect(
             lambda: open_path(self.config_model.custom_directory)
         )

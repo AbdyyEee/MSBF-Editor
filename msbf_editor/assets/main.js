@@ -228,7 +228,9 @@ class Renderer {
         const selected = this.getSelection();
         if (selected !== -1) {
             const node = graph.g.node(selected);
-            node.class = node.class.replace(/\bselected\b/, '');
+            if (node) {
+                node.class = node.class.replace(/\bselected\b/, '');
+            }
         }
         for (const cl of ['selected', 'selected-in-edge', 'selected-out-edge', 'selected-in-edge-label', 'selected-out-edge-label']) {
             d3.selectAll('.' + cl).classed(cl, false);
