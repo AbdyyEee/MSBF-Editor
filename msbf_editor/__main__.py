@@ -125,6 +125,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def initWidgets(self) -> None:
         self.ui.setupUi(self)
+        self.ui.tabWidget.setCurrentIndex(MSBF_TAB_PAGE)
         self.updateTitleAndActions()
         self.ui.flowchartLabel.setRole(TextRole.H4)
         self.ui.nodeLabel.setRole(TextRole.H4)
