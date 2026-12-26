@@ -16,10 +16,11 @@ from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
     QIcon, QImage, QKeySequence, QLinearGradient,
     QPainter, QPalette, QPixmap, QRadialGradient,
     QTransform)
-from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout,
+from PySide6.QtWidgets import (QApplication, QFormLayout, QFrame, QGridLayout,
+    QGroupBox, QHBoxLayout, QLabel, QLineEdit,
     QMainWindow, QMenu, QMenuBar, QPushButton,
-    QSizePolicy, QStatusBar, QTabWidget, QVBoxLayout,
-    QWidget)
+    QSizePolicy, QSpacerItem, QStatusBar, QTabWidget,
+    QVBoxLayout, QWidget)
 
 from PySide6Qlementine import Label
 from msbf_editor.config_widget import ConfigWidget
@@ -88,6 +89,11 @@ class Ui_MainWindow(object):
         self.actionPreviewing_guide.setObjectName(u"actionPreviewing_guide")
         self.actionAbout = QAction(MainWindow)
         self.actionAbout.setObjectName(u"actionAbout")
+        self.actionResetr = QAction(MainWindow)
+        self.actionResetr.setObjectName(u"actionResetr")
+        self.actionReset_message_data = QAction(MainWindow)
+        self.actionReset_message_data.setObjectName(u"actionReset_message_data")
+        self.actionReset_message_data.setEnabled(False)
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.gridLayout = QGridLayout(self.centralwidget)
@@ -272,8 +278,339 @@ class Ui_MainWindow(object):
         self.horizontalLayout = QHBoxLayout(self.configWidget)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
         self.tabWidget.addTab(self.configWidget, "")
+        self.infoTab = QWidget()
+        self.infoTab.setObjectName(u"infoTab")
+        self.infoTab.setStyleSheet(u"QFrame {\n"
+"  border-radius: 2px;\n"
+"}")
+        self.verticalLayout_5 = QVBoxLayout(self.infoTab)
+        self.verticalLayout_5.setObjectName(u"verticalLayout_5")
+        self.groupBox_2 = QGroupBox(self.infoTab)
+        self.groupBox_2.setObjectName(u"groupBox_2")
+        self.formLayout = QFormLayout(self.groupBox_2)
+        self.formLayout.setObjectName(u"formLayout")
+        self.label = QLabel(self.groupBox_2)
+        self.label.setObjectName(u"label")
 
-        self.gridLayout.addWidget(self.tabWidget, 0, 0, 1, 1)
+        self.formLayout.setWidget(0, QFormLayout.ItemRole.LabelRole, self.label)
+
+        self.widget_9 = QWidget(self.groupBox_2)
+        self.widget_9.setObjectName(u"widget_9")
+        self.horizontalLayout_10 = QHBoxLayout(self.widget_9)
+        self.horizontalLayout_10.setSpacing(6)
+        self.horizontalLayout_10.setObjectName(u"horizontalLayout_10")
+        self.horizontalLayout_10.setContentsMargins(0, 0, 0, 0)
+        self.pathEdit = QLineEdit(self.widget_9)
+        self.pathEdit.setObjectName(u"pathEdit")
+        self.pathEdit.setReadOnly(True)
+
+        self.horizontalLayout_10.addWidget(self.pathEdit)
+
+        self.openPathButton = QPushButton(self.widget_9)
+        self.openPathButton.setObjectName(u"openPathButton")
+        self.openPathButton.setEnabled(False)
+
+        self.horizontalLayout_10.addWidget(self.openPathButton)
+
+
+        self.formLayout.setWidget(0, QFormLayout.ItemRole.FieldRole, self.widget_9)
+
+        self.label_3 = QLabel(self.groupBox_2)
+        self.label_3.setObjectName(u"label_3")
+
+        self.formLayout.setWidget(2, QFormLayout.ItemRole.LabelRole, self.label_3)
+
+        self.endianEdit = QLineEdit(self.groupBox_2)
+        self.endianEdit.setObjectName(u"endianEdit")
+        self.endianEdit.setReadOnly(True)
+
+        self.formLayout.setWidget(2, QFormLayout.ItemRole.FieldRole, self.endianEdit)
+
+        self.label_2 = QLabel(self.groupBox_2)
+        self.label_2.setObjectName(u"label_2")
+
+        self.formLayout.setWidget(4, QFormLayout.ItemRole.LabelRole, self.label_2)
+
+        self.versionEdit = QLineEdit(self.groupBox_2)
+        self.versionEdit.setObjectName(u"versionEdit")
+        self.versionEdit.setReadOnly(True)
+
+        self.formLayout.setWidget(4, QFormLayout.ItemRole.FieldRole, self.versionEdit)
+
+        self.widget_3 = QWidget(self.groupBox_2)
+        self.widget_3.setObjectName(u"widget_3")
+
+        self.formLayout.setWidget(13, QFormLayout.ItemRole.LabelRole, self.widget_3)
+
+        self.label_14 = QLabel(self.groupBox_2)
+        self.label_14.setObjectName(u"label_14")
+
+        self.formLayout.setWidget(3, QFormLayout.ItemRole.LabelRole, self.label_14)
+
+        self.encodingEdit = QLineEdit(self.groupBox_2)
+        self.encodingEdit.setObjectName(u"encodingEdit")
+
+        self.formLayout.setWidget(3, QFormLayout.ItemRole.FieldRole, self.encodingEdit)
+
+        self.label_15 = QLabel(self.groupBox_2)
+        self.label_15.setObjectName(u"label_15")
+
+        self.formLayout.setWidget(1, QFormLayout.ItemRole.LabelRole, self.label_15)
+
+        self.sizeEdit = QLineEdit(self.groupBox_2)
+        self.sizeEdit.setObjectName(u"sizeEdit")
+
+        self.formLayout.setWidget(1, QFormLayout.ItemRole.FieldRole, self.sizeEdit)
+
+
+        self.verticalLayout_5.addWidget(self.groupBox_2)
+
+        self.groupBox_3 = QGroupBox(self.infoTab)
+        self.groupBox_3.setObjectName(u"groupBox_3")
+        self.formLayout_3 = QFormLayout(self.groupBox_3)
+        self.formLayout_3.setObjectName(u"formLayout_3")
+        self.label_7 = QLabel(self.groupBox_3)
+        self.label_7.setObjectName(u"label_7")
+
+        self.formLayout_3.setWidget(0, QFormLayout.ItemRole.LabelRole, self.label_7)
+
+        self.label_8 = QLabel(self.groupBox_3)
+        self.label_8.setObjectName(u"label_8")
+
+        self.formLayout_3.setWidget(1, QFormLayout.ItemRole.LabelRole, self.label_8)
+
+        self.widget_8 = QWidget(self.groupBox_3)
+        self.widget_8.setObjectName(u"widget_8")
+        self.horizontalLayout_4 = QHBoxLayout(self.widget_8)
+        self.horizontalLayout_4.setObjectName(u"horizontalLayout_4")
+        self.horizontalLayout_4.setContentsMargins(0, 0, 0, 0)
+        self.sourcePathEdit = QLineEdit(self.widget_8)
+        self.sourcePathEdit.setObjectName(u"sourcePathEdit")
+        self.sourcePathEdit.setReadOnly(True)
+
+        self.horizontalLayout_4.addWidget(self.sourcePathEdit)
+
+        self.openSourceButton = QPushButton(self.widget_8)
+        self.openSourceButton.setObjectName(u"openSourceButton")
+        self.openSourceButton.setEnabled(False)
+
+        self.horizontalLayout_4.addWidget(self.openSourceButton)
+
+
+        self.formLayout_3.setWidget(1, QFormLayout.ItemRole.FieldRole, self.widget_8)
+
+        self.label_6 = QLabel(self.groupBox_3)
+        self.label_6.setObjectName(u"label_6")
+
+        self.formLayout_3.setWidget(2, QFormLayout.ItemRole.LabelRole, self.label_6)
+
+        self.overrideEdit = QLineEdit(self.groupBox_3)
+        self.overrideEdit.setObjectName(u"overrideEdit")
+        self.overrideEdit.setReadOnly(True)
+
+        self.formLayout_3.setWidget(2, QFormLayout.ItemRole.FieldRole, self.overrideEdit)
+
+        self.widget_10 = QWidget(self.groupBox_3)
+        self.widget_10.setObjectName(u"widget_10")
+        self.horizontalLayout_11 = QHBoxLayout(self.widget_10)
+        self.horizontalLayout_11.setObjectName(u"horizontalLayout_11")
+        self.horizontalLayout_11.setContentsMargins(0, 0, 0, 0)
+        self.configEdit = QLineEdit(self.widget_10)
+        self.configEdit.setObjectName(u"configEdit")
+
+        self.horizontalLayout_11.addWidget(self.configEdit)
+
+        self.openConfigButton = QPushButton(self.widget_10)
+        self.openConfigButton.setObjectName(u"openConfigButton")
+        self.openConfigButton.setEnabled(False)
+
+        self.horizontalLayout_11.addWidget(self.openConfigButton)
+
+
+        self.formLayout_3.setWidget(0, QFormLayout.ItemRole.FieldRole, self.widget_10)
+
+
+        self.verticalLayout_5.addWidget(self.groupBox_3)
+
+        self.groupBox = QGroupBox(self.infoTab)
+        self.groupBox.setObjectName(u"groupBox")
+        self.formLayout_2 = QFormLayout(self.groupBox)
+        self.formLayout_2.setObjectName(u"formLayout_2")
+        self.label_4 = QLabel(self.groupBox)
+        self.label_4.setObjectName(u"label_4")
+
+        self.formLayout_2.setWidget(0, QFormLayout.ItemRole.LabelRole, self.label_4)
+
+        self.flowchartCountEdit = QLineEdit(self.groupBox)
+        self.flowchartCountEdit.setObjectName(u"flowchartCountEdit")
+        self.flowchartCountEdit.setReadOnly(True)
+
+        self.formLayout_2.setWidget(0, QFormLayout.ItemRole.FieldRole, self.flowchartCountEdit)
+
+        self.nodeCountEdit = QLineEdit(self.groupBox)
+        self.nodeCountEdit.setObjectName(u"nodeCountEdit")
+        self.nodeCountEdit.setReadOnly(True)
+
+        self.formLayout_2.setWidget(1, QFormLayout.ItemRole.FieldRole, self.nodeCountEdit)
+
+        self.widget_7 = QWidget(self.groupBox)
+        self.widget_7.setObjectName(u"widget_7")
+        self.widget_7.setStyleSheet(u"QFrame#messageFrame  {\n"
+"  background-color: #99521d;\n"
+"}")
+        self.horizontalLayout_8 = QHBoxLayout(self.widget_7)
+        self.horizontalLayout_8.setObjectName(u"horizontalLayout_8")
+        self.horizontalLayout_8.setContentsMargins(-1, 3, -1, -1)
+        self.messageFrame = QFrame(self.widget_7)
+        self.messageFrame.setObjectName(u"messageFrame")
+        sizePolicy1 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding)
+        sizePolicy1.setHorizontalStretch(10)
+        sizePolicy1.setVerticalStretch(10)
+        sizePolicy1.setHeightForWidth(self.messageFrame.sizePolicy().hasHeightForWidth())
+        self.messageFrame.setSizePolicy(sizePolicy1)
+        self.messageFrame.setMinimumSize(QSize(8, 8))
+        self.messageFrame.setMaximumSize(QSize(8, 8))
+        self.messageFrame.setStyleSheet(u"")
+        self.messageFrame.setFrameShape(QFrame.Shape.StyledPanel)
+        self.messageFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.messageFrame.setLineWidth(-1)
+
+        self.horizontalLayout_8.addWidget(self.messageFrame)
+
+        self.label_12 = QLabel(self.widget_7)
+        self.label_12.setObjectName(u"label_12")
+
+        self.horizontalLayout_8.addWidget(self.label_12)
+
+
+        self.formLayout_2.setWidget(2, QFormLayout.ItemRole.LabelRole, self.widget_7)
+
+        self.branchEdit = QLineEdit(self.groupBox)
+        self.branchEdit.setObjectName(u"branchEdit")
+        self.branchEdit.setReadOnly(True)
+
+        self.formLayout_2.setWidget(3, QFormLayout.ItemRole.FieldRole, self.branchEdit)
+
+        self.eventEdit = QLineEdit(self.groupBox)
+        self.eventEdit.setObjectName(u"eventEdit")
+        self.eventEdit.setReadOnly(True)
+
+        self.formLayout_2.setWidget(4, QFormLayout.ItemRole.FieldRole, self.eventEdit)
+
+        self.jumpEdit = QLineEdit(self.groupBox)
+        self.jumpEdit.setObjectName(u"jumpEdit")
+        self.jumpEdit.setReadOnly(True)
+
+        self.formLayout_2.setWidget(5, QFormLayout.ItemRole.FieldRole, self.jumpEdit)
+
+        self.widget_6 = QWidget(self.groupBox)
+        self.widget_6.setObjectName(u"widget_6")
+        self.widget_6.setStyleSheet(u"QFrame#branchFrame {\n"
+"  background-color: #0a62d6;\n"
+"}")
+        self.horizontalLayout_7 = QHBoxLayout(self.widget_6)
+        self.horizontalLayout_7.setObjectName(u"horizontalLayout_7")
+        self.horizontalLayout_7.setContentsMargins(-1, 3, -1, -1)
+        self.branchFrame = QFrame(self.widget_6)
+        self.branchFrame.setObjectName(u"branchFrame")
+        sizePolicy1.setHeightForWidth(self.branchFrame.sizePolicy().hasHeightForWidth())
+        self.branchFrame.setSizePolicy(sizePolicy1)
+        self.branchFrame.setMinimumSize(QSize(8, 8))
+        self.branchFrame.setMaximumSize(QSize(8, 8))
+        self.branchFrame.setStyleSheet(u"")
+        self.branchFrame.setFrameShape(QFrame.Shape.StyledPanel)
+        self.branchFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.branchFrame.setLineWidth(-1)
+
+        self.horizontalLayout_7.addWidget(self.branchFrame)
+
+        self.label_11 = QLabel(self.widget_6)
+        self.label_11.setObjectName(u"label_11")
+
+        self.horizontalLayout_7.addWidget(self.label_11)
+
+
+        self.formLayout_2.setWidget(3, QFormLayout.ItemRole.LabelRole, self.widget_6)
+
+        self.widget_5 = QWidget(self.groupBox)
+        self.widget_5.setObjectName(u"widget_5")
+        self.widget_5.setStyleSheet(u"QFrame#eventFrame {\n"
+"  background-color: #5a5a5a;\n"
+"}")
+        self.horizontalLayout_6 = QHBoxLayout(self.widget_5)
+        self.horizontalLayout_6.setObjectName(u"horizontalLayout_6")
+        self.horizontalLayout_6.setContentsMargins(-1, 3, -1, -1)
+        self.eventFrame = QFrame(self.widget_5)
+        self.eventFrame.setObjectName(u"eventFrame")
+        sizePolicy1.setHeightForWidth(self.eventFrame.sizePolicy().hasHeightForWidth())
+        self.eventFrame.setSizePolicy(sizePolicy1)
+        self.eventFrame.setMinimumSize(QSize(8, 8))
+        self.eventFrame.setMaximumSize(QSize(8, 8))
+        self.eventFrame.setStyleSheet(u"")
+        self.eventFrame.setFrameShape(QFrame.Shape.StyledPanel)
+        self.eventFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.eventFrame.setLineWidth(-1)
+
+        self.horizontalLayout_6.addWidget(self.eventFrame)
+
+        self.label_10 = QLabel(self.widget_5)
+        self.label_10.setObjectName(u"label_10")
+
+        self.horizontalLayout_6.addWidget(self.label_10)
+
+
+        self.formLayout_2.setWidget(4, QFormLayout.ItemRole.LabelRole, self.widget_5)
+
+        self.widget_4 = QWidget(self.groupBox)
+        self.widget_4.setObjectName(u"widget_4")
+        self.widget_4.setStyleSheet(u"QFrame#jumpFrame {\n"
+"  background-color: #ffffff;\n"
+"}")
+        self.horizontalLayout_5 = QHBoxLayout(self.widget_4)
+        self.horizontalLayout_5.setObjectName(u"horizontalLayout_5")
+        self.horizontalLayout_5.setContentsMargins(-1, 3, -1, -1)
+        self.jumpFrame = QFrame(self.widget_4)
+        self.jumpFrame.setObjectName(u"jumpFrame")
+        sizePolicy1.setHeightForWidth(self.jumpFrame.sizePolicy().hasHeightForWidth())
+        self.jumpFrame.setSizePolicy(sizePolicy1)
+        self.jumpFrame.setMinimumSize(QSize(8, 8))
+        self.jumpFrame.setMaximumSize(QSize(8, 8))
+        self.jumpFrame.setStyleSheet(u"")
+        self.jumpFrame.setFrameShape(QFrame.Shape.StyledPanel)
+        self.jumpFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.jumpFrame.setLineWidth(-1)
+
+        self.horizontalLayout_5.addWidget(self.jumpFrame)
+
+        self.label_9 = QLabel(self.widget_4)
+        self.label_9.setObjectName(u"label_9")
+
+        self.horizontalLayout_5.addWidget(self.label_9)
+
+
+        self.formLayout_2.setWidget(5, QFormLayout.ItemRole.LabelRole, self.widget_4)
+
+        self.messageEdit = QLineEdit(self.groupBox)
+        self.messageEdit.setObjectName(u"messageEdit")
+        self.messageEdit.setReadOnly(True)
+
+        self.formLayout_2.setWidget(2, QFormLayout.ItemRole.FieldRole, self.messageEdit)
+
+        self.label_5 = QLabel(self.groupBox)
+        self.label_5.setObjectName(u"label_5")
+
+        self.formLayout_2.setWidget(1, QFormLayout.ItemRole.LabelRole, self.label_5)
+
+
+        self.verticalLayout_5.addWidget(self.groupBox)
+
+        self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
+
+        self.verticalLayout_5.addItem(self.verticalSpacer)
+
+        self.tabWidget.addTab(self.infoTab, "")
+
+        self.gridLayout.addWidget(self.tabWidget, 2, 0, 1, 1)
 
         MainWindow.setCentralWidget(self.centralwidget)
         self.menubar = QMenuBar(MainWindow)
@@ -310,6 +647,9 @@ class Ui_MainWindow(object):
         self.menuFile.addAction(self.actionLoad_last_configuration)
         self.menuFlowchart.addAction(self.actionSet_Source_Path)
         self.menuFlowchart.addAction(self.actionSet_MSBT_override)
+        self.menuFlowchart.addSeparator()
+        self.menuFlowchart.addSeparator()
+        self.menuFlowchart.addAction(self.actionReset_message_data)
         self.menuSettings.addAction(self.actionShow_Node_Names)
         self.menuSettings.addAction(self.actionShow_Node_Properties)
         self.menuSettings.addAction(self.actionCompress_Branch_Cases)
@@ -324,7 +664,10 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.tabWidget.setCurrentIndex(2)
+        self.tabWidget.setCurrentIndex(3)
+        self.openPathButton.setDefault(True)
+        self.openSourceButton.setDefault(True)
+        self.openConfigButton.setDefault(True)
 
 
         QMetaObject.connectSlotsByName(MainWindow)
@@ -374,6 +717,8 @@ class Ui_MainWindow(object):
         self.actionConfig_guide.setText(QCoreApplication.translate("MainWindow", u"Config guide", None))
         self.actionPreviewing_guide.setText(QCoreApplication.translate("MainWindow", u"Previewing MSBT/MSBF guide", None))
         self.actionAbout.setText(QCoreApplication.translate("MainWindow", u"About", None))
+        self.actionResetr.setText(QCoreApplication.translate("MainWindow", u"Resetr", None))
+        self.actionReset_message_data.setText(QCoreApplication.translate("MainWindow", u"Reset message data", None))
         self.flowchartLabel.setText(QCoreApplication.translate("MainWindow", u"Flowcharts", None))
         self.nodeLabel.setText(QCoreApplication.translate("MainWindow", u"Drag & Drop", None))
         self.messageButton.setText(QCoreApplication.translate("MainWindow", u"MESSAGE", None))
@@ -384,6 +729,41 @@ class Ui_MainWindow(object):
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_7), QCoreApplication.translate("MainWindow", u"MSBF", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.nodeWidget), QCoreApplication.translate("MainWindow", u"Nodes", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.configWidget), QCoreApplication.translate("MainWindow", u"Config", None))
+        self.groupBox_2.setTitle(QCoreApplication.translate("MainWindow", u"File Info", None))
+        self.label.setText(QCoreApplication.translate("MainWindow", u"Path", None))
+        self.pathEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"No path set", None))
+        self.openPathButton.setText(QCoreApplication.translate("MainWindow", u"> Open", None))
+        self.label_3.setText(QCoreApplication.translate("MainWindow", u"Endian", None))
+        self.endianEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"-", None))
+        self.label_2.setText(QCoreApplication.translate("MainWindow", u"Version", None))
+        self.versionEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"-", None))
+        self.label_14.setText(QCoreApplication.translate("MainWindow", u"Encoding", None))
+        self.encodingEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"-", None))
+        self.label_15.setText(QCoreApplication.translate("MainWindow", u"Size", None))
+        self.sizeEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"-", None))
+        self.groupBox_3.setTitle(QCoreApplication.translate("MainWindow", u"Active Data", None))
+        self.label_7.setText(QCoreApplication.translate("MainWindow", u"Current Config", None))
+        self.label_8.setText(QCoreApplication.translate("MainWindow", u"Source Path", None))
+        self.sourcePathEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"No source path set", None))
+        self.openSourceButton.setText(QCoreApplication.translate("MainWindow", u" > Open", None))
+        self.label_6.setText(QCoreApplication.translate("MainWindow", u"MSBT Override", None))
+        self.overrideEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"No MSBT override set", None))
+        self.configEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"No config loaded", None))
+        self.openConfigButton.setText(QCoreApplication.translate("MainWindow", u"> Open", None))
+        self.groupBox.setTitle(QCoreApplication.translate("MainWindow", u"Flowchart Stats", None))
+        self.label_4.setText(QCoreApplication.translate("MainWindow", u"Flowchart Count", None))
+        self.flowchartCountEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"-", None))
+        self.nodeCountEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"-", None))
+        self.label_12.setText(QCoreApplication.translate("MainWindow", u"Message Nodes", None))
+        self.branchEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"-", None))
+        self.eventEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"-", None))
+        self.jumpEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"-", None))
+        self.label_11.setText(QCoreApplication.translate("MainWindow", u"Branch Nodes", None))
+        self.label_10.setText(QCoreApplication.translate("MainWindow", u"Event Nodes", None))
+        self.label_9.setText(QCoreApplication.translate("MainWindow", u"Jump Nodes", None))
+        self.messageEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"-", None))
+        self.label_5.setText(QCoreApplication.translate("MainWindow", u"Total Nodes", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.infoTab), QCoreApplication.translate("MainWindow", u"Info", None))
         self.menuFile.setTitle(QCoreApplication.translate("MainWindow", u"File", None))
         self.menuFlowchart.setTitle(QCoreApplication.translate("MainWindow", u"Message", None))
         self.menuSettings.setTitle(QCoreApplication.translate("MainWindow", u"Settings", None))

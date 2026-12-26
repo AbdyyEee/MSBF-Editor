@@ -8,12 +8,12 @@ from lms.project.msbpio import read_msbp_path
 from lms.titleconfig.config import TitleConfig
 from lms.titleconfig.definitions.nodes import NodeConfig
 from lms.titleconfig.definitions.project import Project
-from PySide6 import QtCore, QtGui, QtNetwork, QtWidgets
+from PySide6 import QtCore, QtNetwork, QtWidgets
 from PySide6Qlementine import TextRole
 
 from msbf_editor.models.config_model import ConfigMode, ConfigModel
 from msbf_editor.models.definition_model import DefinitionModel
-from msbf_editor.paths import get_app_data_directory
+from msbf_editor.paths import get_app_data_directory, open_path
 from msbf_editor.settings import Settings, get_settings
 from msbf_editor.ui.config_widget_ui import Ui_ConfigWidget
 
@@ -150,7 +150,7 @@ class ConfigWidget(QtWidgets.QWidget):
 
         url = QtCore.QUrl.fromLocalFile(str(self.config_model.custom_directory))
         self.ui.openDirectoryButton.clicked.connect(
-            lambda: QtGui.QDesktopServices.openUrl(url)
+            lambda: open_path(self.config_model.custom_directory)
         )
 
     def getLoadedConfigLabel(self) -> str:
@@ -169,9 +169,9 @@ class ConfigWidget(QtWidgets.QWidget):
         elif project_text or node_config_text:
             suffix = project_text or node_config_text
         else:
-            return f"Loaded: {self.config_name}"
+            return f"Config: {self.config_name}"
 
-        return f"Loaded: {self.config_name} ({suffix})"
+        return f"Config: {self.config_name} ({suffix})"
 
     def emitConfigUpdated(self) -> None:
         project: Project | None = self.ui.projectCombo.currentData()

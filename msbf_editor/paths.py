@@ -1,6 +1,10 @@
 from pathlib import Path
 
-from PySide6 import QtCore
+from PySide6 import QtCore, QtGui
+
+
+def open_path(path: Path | str) -> None:
+    QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(str(path)))
 
 
 def get_app_data_directory(subdirectory: str | None = None) -> Path:

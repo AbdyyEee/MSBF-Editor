@@ -22,7 +22,6 @@ function getNodeLabel(node) {
     switch (node.node_type) {
         case "message":
             label = `${node_type}#${node.id} ${reference_message}`
-
             break;
         case "branch":
         case "event":
@@ -144,7 +143,6 @@ function handleNodeContextMenu(id) {
         }
         actions.push({divider: true});
     }
-
 
     if (node.references > 1) {
         addAction('Show shared references...', () => widget.displaySharedReferences(node_id));

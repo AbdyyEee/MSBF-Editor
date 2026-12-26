@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+from collections import Counter
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from urllib.request import urlopen
@@ -26,6 +27,7 @@ from PySide6Qlementine import QlementineStyle, TextRole, Theme
 from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
 from msbf_editor.flowchart_view import NODE_MIME, FlowchartView
 from msbf_editor.icon_provider import EditorIconProvider
+from msbf_editor.paths import open_path
 from msbf_editor.settings import Settings, get_settings
 from msbf_editor.ui import icons_rc  # noqa: F401
 from msbf_editor.ui.main_ui import Ui_MainWindow
@@ -39,6 +41,7 @@ INVALID_NODE_ID = -1
 STATUSBAR_MESSAGE_MS = 2000
 DEFAULT_UPDATE_TIMEOUT = 2.5
 MSBF_TAB_PAGE = 0
+INFO_TAB_PAGE = 3
 
 MSBF_FILTER = f"Message Studio Flowchart (*{FileExtension.MSBF})"
 MSBT_FILTER = f"Message Studio Message (*{FileExtension.MSBT} *{FileExtension.UMSBT})"
@@ -67,7 +70,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui = Ui_MainWindow()
         self.settings = get_settings()
 
-        self.flow_data: FlowchartData | None = None
+        self.flow_data: FlowchartData = None
         self.icon_provider: EditorIconProvider = None
 
         self.msbf_path = None
@@ -183,6 +186,17 @@ class MainWindow(QtWidgets.QMainWindow):
         self.sidebar_collapser.clicked.connect(self.onCollapseSidebarClicked)
         self.ui.tabWidget.currentChanged.connect(self.onTabChanged)
 
+        self.ui.openPathButton.clicked.connect(
+            lambda: open_path(Path(self.msbf_path).parent)
+        )
+        self.ui.openConfigButton.clicked.connect(
+            lambda: open_path(
+                self.ui.configWidget.config_model.custom_directory
+                / f"{self.ui.configWidget.config_name}.yaml"
+            )
+        )
+        self.ui.openSourceButton.clicked.connect(lambda: open_path(self.source_path))
+
         self.initSettings()
 
     def connectWidgets(self) -> None:
@@ -201,7 +215,9 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.actionSet_MSBT_override.triggered.connect(
             self.onMBSTOverrideSetTriggered
         )
-
+        self.ui.actionReset_message_data.triggered.connect(
+            self.onResetMessageDataClicked
+        )
         self.ui.actionShow_Node_Names.triggered.connect(
             self.onNodeNameVisibilityChanged
         )
@@ -412,7 +428,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.statusBar().clearMessage()
         self.statusBar().showMessage(
-            f"Loaded {self.msbf_filename}", STATUSBAR_MESSAGE_MS
+            f"Config: {self.msbf_filename}", STATUSBAR_MESSAGE_MS
         )
 
         self.ui.entryList.setNodes(msbf)
@@ -526,11 +542,15 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.ui.configWidget.hasSavedConfig()
             )
 
+        self.setInfoData()
+
     def onLoadLastConfigClicked(self) -> None:
         self.ui.actionLoad_last_configuration.setEnabled(False)
         self.source_path = (
             self.settings.value(f"{Settings.SAVED_CONFIGS}/sourcePath") or None
         )
+        self.ui.actionReset_message_data.setEnabled(self.source_path is not None)
+
         self.ui.configWidget.loadSavedConfig()
 
     def onSetSourcePathSetTriggered(self) -> None:
@@ -549,10 +569,14 @@ class MainWindow(QtWidgets.QMainWindow):
         if self.has_file:
             self.setFile(self.msbf_path, self.msbt_override)
 
+        self.ui.actionReset_message_data.setEnabled(True)
+
         self.settings.setValue(
             f"{Settings.SAVED_CONFIGS}/sourcePath",
             self.source_path,
         )
+
+        self.setInfoData()
 
     def onMBSTOverrideSetTriggered(self):
         warning = "Warning: all message nodes will utilize the MSBT selected. Only utilize MSBT override when you are sure every message node utilizes a single MSBT, otherwise issues may arise."
@@ -605,9 +629,24 @@ class MainWindow(QtWidgets.QMainWindow):
             )
             return
 
+        self.ui.actionReset_message_data.setEnabled(True)
+
         self.msbt_override = msbt
         if self.has_file:
             self.setFile(self.msbf_path, msbt_override=msbt)
+
+        self.setInfoData()
+
+    def onResetMessageDataClicked(self) -> None:
+        self.msbt_override = None
+        self.source_path = None
+        self.flow_data.msbt_override_name = None
+
+        if self.has_file:
+            self.setFile(self.msbf_path)
+
+        self.ui.actionReset_message_data.setEnabled(False)
+        self.setInfoData()
 
     def onCollapseFilesClicked(self) -> None:
         if not self.files_hidden:
@@ -652,7 +691,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         answer = QtWidgets.QMessageBox.question(
             self,
-            "Refresh rate",
+            "Refresh Rate",
             "This setting unlocks the refresh rate for the renderer. This may cause instability and consume more battery."
             "\n\nChanges will be applied the next time the application is booted.",
         )
@@ -667,7 +706,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         answer = QtWidgets.QMessageBox.question(
             self,
-            "Hardware acceleration",
+            "Hardware Acceleration",
             "This setting pushes rendering on the CPU, it may cause lag."
             "\n\nChanges will be applied the next time the application is booted.",
         )
@@ -685,7 +724,7 @@ class MainWindow(QtWidgets.QMainWindow):
             f"<p><b>GitHub:</b> <a href='{GITHUB_URL}'>{APP_NAME}</a></p>"
             f"<p><b>Main library:</b> <a href='{PYLIBMS_URL}'>{LIBRARY_NAME}</a></p>"
             f"<p><b>Based on:</b> <a href='{BOTW_URL}'>BOTW Event Editor</a></p>"
-            f"<p><small>Version: {__version__}, By abdyyeee</small></p>",
+            f"<p><small>Version: {__version__}, By AbdyyEee</small></p>",
         )
 
     def onTabChanged(self) -> None:
@@ -694,6 +733,42 @@ class MainWindow(QtWidgets.QMainWindow):
         self.sidebar_collapser.setVisible(is_msbf)
         margin = (0, 0, 0, 0) if is_msbf else (9, 0, 0, 0)
         self.config_label.setContentsMargins(*margin)
+
+        if self.ui.tabWidget.currentIndex() == INFO_TAB_PAGE:
+            self.setInfoData()
+
+    def setInfoData(self) -> None:
+        self.ui.configEdit.setText(self.ui.configWidget.config_name or "")
+        self.ui.openConfigButton.setEnabled(self.flow_data.config is not None)
+        self.ui.sourcePathEdit.setText(self.source_path or "")
+        self.ui.openSourceButton.setEnabled(self.source_path is not None)
+        self.ui.overrideEdit.setText(self.flow_data.msbt_override_name or "")
+
+        self.ui.openPathButton.setEnabled(self.msbf_path is not None)
+        if not self.has_file:
+            return
+
+        if self.msbf_path is not None:
+            self.ui.pathEdit.setText(self.msbf_path)
+
+            size = Path(self.msbf_path).stat().st_size
+            formatted_size = QtCore.QLocale().formattedDataSize(
+                size, format=QtCore.QLocale.DataSizeFormat.DataSizeTraditionalFormat
+            )
+            self.ui.sizeEdit.setText(formatted_size)
+
+        self.ui.endianEdit.setText(self.flow_data.msbf.info.endian.name)
+        self.ui.encodingEdit.setText(self.flow_data.msbf.info.encoding.name)
+        self.ui.versionEdit.setText(str(self.flow_data.msbf.info.version))
+
+        self.ui.flowchartCountEdit.setText(str(len(self.flow_data.msbf.flowcharts)))
+        self.ui.nodeCountEdit.setText(str(len(self.flow_data.msbf)))
+
+        count_type = Counter(node.type for node in self.flow_data.msbf)
+        self.ui.messageEdit.setText(str(count_type[LMS_NodeType.MESSAGE]))
+        self.ui.branchEdit.setText(str(count_type[LMS_NodeType.BRANCH]))
+        self.ui.eventEdit.setText(str(count_type[LMS_NodeType.EVENT]))
+        self.ui.jumpEdit.setText(str(count_type[LMS_NodeType.JUMP]))
 
     def onNodeDropped(self, node_type: LMS_NodeType) -> None:
         if not self.has_file:
@@ -779,7 +854,7 @@ class MainWindow(QtWidgets.QMainWindow):
             case QtWidgets.QMessageBox.StandardButton.Cancel:
                 return False
 
-        return None
+        return False
 
     def closeEvent(self, event: QtGui.QCloseEvent, /) -> None:
         if self.unsaved and not self.promptUnsavedChanges():
