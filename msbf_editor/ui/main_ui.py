@@ -356,6 +356,7 @@ class Ui_MainWindow(object):
 
         self.encodingEdit = QLineEdit(self.groupBox_2)
         self.encodingEdit.setObjectName(u"encodingEdit")
+        self.encodingEdit.setReadOnly(True)
 
         self.formLayout.setWidget(3, QFormLayout.ItemRole.FieldRole, self.encodingEdit)
 
@@ -366,6 +367,7 @@ class Ui_MainWindow(object):
 
         self.sizeEdit = QLineEdit(self.groupBox_2)
         self.sizeEdit.setObjectName(u"sizeEdit")
+        self.sizeEdit.setReadOnly(True)
 
         self.formLayout.setWidget(1, QFormLayout.ItemRole.FieldRole, self.sizeEdit)
 
@@ -424,6 +426,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_11.setContentsMargins(0, 0, 0, 0)
         self.configEdit = QLineEdit(self.widget_10)
         self.configEdit.setObjectName(u"configEdit")
+        self.configEdit.setReadOnly(True)
 
         self.horizontalLayout_11.addWidget(self.configEdit)
 
@@ -677,7 +680,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.tabWidget.setCurrentIndex(0)
+        self.tabWidget.setCurrentIndex(3)
         self.openPathButton.setDefault(True)
         self.openSourceButton.setDefault(True)
         self.openConfigButton.setDefault(True)
