@@ -8,27 +8,21 @@
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide6.QtCore import QCoreApplication, QMetaObject, QSize, Qt
-from PySide6.QtGui import QFont
-from PySide6.QtWidgets import (
-    QAbstractItemView,
-    QComboBox,
-    QFormLayout,
-    QGridLayout,
-    QHBoxLayout,
-    QLabel,
-    QLineEdit,
-    QSizePolicy,
-    QSpacerItem,
-    QTextEdit,
-    QVBoxLayout,
-    QWidget,
-)
-from PySide6Qlementine import Label, Switch
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFormLayout,
+    QGridLayout, QHBoxLayout, QHeaderView, QLabel,
+    QLineEdit, QSizePolicy, QSpacerItem, QStackedWidget,
+    QTextEdit, QVBoxLayout, QWidget)
 
+from PySide6Qlementine import (EmptyState, Label, Switch)
 from msbf_editor.case_table import CaseTable
 from msbf_editor.parameter_table import ParameterTable
-
 
 class Ui_NodeStack(object):
     def setupUi(self, NodeStack):
@@ -180,15 +174,15 @@ class Ui_NodeStack(object):
 
         self.gridLayout.addWidget(self.conditionIDEdit, 0, 1, 1, 1)
 
-        self.label_2 = QLabel(self.widget_16)
-        self.label_2.setObjectName(u"label_2")
+        self.conditionIDLabel = QLabel(self.widget_16)
+        self.conditionIDLabel.setObjectName(u"conditionIDLabel")
         font3 = QFont()
         font3.setFamilies([u"Inter 24pt"])
         font3.setPointSize(10)
         font3.setBold(False)
-        self.label_2.setFont(font3)
+        self.conditionIDLabel.setFont(font3)
 
-        self.gridLayout.addWidget(self.label_2, 0, 0, 1, 1)
+        self.gridLayout.addWidget(self.conditionIDLabel, 0, 0, 1, 1)
 
         self.branchDefinitionCombo = QComboBox(self.widget_16)
         self.branchDefinitionCombo.setObjectName(u"branchDefinitionCombo")
@@ -248,11 +242,11 @@ class Ui_NodeStack(object):
         self.horizontalLayout = QHBoxLayout(self.widget)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
         self.horizontalLayout.setContentsMargins(0, 0, 0, 0)
-        self.label_14 = QLabel(self.widget)
-        self.label_14.setObjectName(u"label_14")
-        self.label_14.setFont(font4)
+        self.branchPTLabel = QLabel(self.widget)
+        self.branchPTLabel.setObjectName(u"branchPTLabel")
+        self.branchPTLabel.setFont(font4)
 
-        self.horizontalLayout.addWidget(self.label_14)
+        self.horizontalLayout.addWidget(self.branchPTLabel)
 
         self.branchPTCombo = QComboBox(self.widget)
         self.branchPTCombo.setObjectName(u"branchPTCombo")
@@ -308,11 +302,11 @@ class Ui_NodeStack(object):
 
         self.gridLayout_5.addWidget(self.eventDefinitionCombo, 1, 1, 1, 1)
 
-        self.label_7 = QLabel(self.eventContainer)
-        self.label_7.setObjectName(u"label_7")
-        self.label_7.setFont(font2)
+        self.branchDefinitionLabel = QLabel(self.eventContainer)
+        self.branchDefinitionLabel.setObjectName(u"branchDefinitionLabel")
+        self.branchDefinitionLabel.setFont(font2)
 
-        self.gridLayout_5.addWidget(self.label_7, 1, 0, 1, 1)
+        self.gridLayout_5.addWidget(self.branchDefinitionLabel, 1, 0, 1, 1)
 
         self.eventIDEdit = QLineEdit(self.eventContainer)
         self.eventIDEdit.setObjectName(u"eventIDEdit")
@@ -335,10 +329,10 @@ class Ui_NodeStack(object):
         self.horizontalLayout_2 = QHBoxLayout(self.widget_2)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
         self.horizontalLayout_2.setContentsMargins(0, 0, 0, 0)
-        self.label_15 = QLabel(self.widget_2)
-        self.label_15.setObjectName(u"label_15")
+        self.eventPTLabel = QLabel(self.widget_2)
+        self.eventPTLabel.setObjectName(u"eventPTLabel")
 
-        self.horizontalLayout_2.addWidget(self.label_15)
+        self.horizontalLayout_2.addWidget(self.eventPTLabel)
 
         self.eventPTCombo = QComboBox(self.widget_2)
         self.eventPTCombo.setObjectName(u"eventPTCombo")
@@ -457,27 +451,15 @@ class Ui_NodeStack(object):
         self.verticalLayout_5.addItem(self.verticalSpacer)
 
         NodeStack.addWidget(self.jumpPage)
-        self.defaultPage = QWidget()
-        self.defaultPage.setObjectName(u"defaultPage")
-        self.verticalLayout_4 = QVBoxLayout(self.defaultPage)
+        self.emptyStatePage = EmptyState()
+        self.emptyStatePage.setObjectName(u"emptyStatePage")
+        self.verticalLayout_4 = QVBoxLayout(self.emptyStatePage)
         self.verticalLayout_4.setObjectName(u"verticalLayout_4")
-        self.nodeContextPlaceholderLabel = QLabel(self.defaultPage)
-        self.nodeContextPlaceholderLabel.setObjectName(u"nodeContextPlaceholderLabel")
-        font8 = QFont()
-        font8.setFamilies([u"Inter 24pt"])
-        font8.setPointSize(12)
-        font8.setBold(False)
-        self.nodeContextPlaceholderLabel.setFont(font8)
-        self.nodeContextPlaceholderLabel.setStyleSheet(u"color: gray;")
-        self.nodeContextPlaceholderLabel.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        self.verticalLayout_4.addWidget(self.nodeContextPlaceholderLabel)
-
-        NodeStack.addWidget(self.defaultPage)
+        NodeStack.addWidget(self.emptyStatePage)
 
         self.retranslateUi(NodeStack)
 
-        NodeStack.setCurrentIndex(0)
+        NodeStack.setCurrentIndex(4)
 
 
         QMetaObject.connectSlotsByName(NodeStack)
@@ -502,22 +484,21 @@ class Ui_NodeStack(object):
                         "0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Segoe UI Variable'; font-size:10pt; color:#666666;\">  - Set a valid source path with a configuration loaded </span></p>\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Segoe UI Variable'; font-size:10pt; color:#666666;\">  - Define a MSBT override (Message -&gt; Set MSBT override)</span></p>\n"
 "<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:'Segoe UI Variable'; font-size:10pt; color:#666666;\">  - A UMSBT language was not set. (Load a configuration with valid languages and set the language in the Config tab)</span><span style=\" font-family:'Segoe UI Variable'; font-size:12pt; color:#666666;\"> </span></p></body></html>", None))
-        self.label_2.setText(QCoreApplication.translate("NodeStack", u"Condition ID", None))
+        self.conditionIDLabel.setText(QCoreApplication.translate("NodeStack", u"Condition ID", None))
         self.label.setText(QCoreApplication.translate("NodeStack", u"Definition", None))
         self.label_3.setText(QCoreApplication.translate("NodeStack", u"Cases", None))
         self.caseInfoLabel.setText(QCoreApplication.translate("NodeStack", u"Right click the case menu to alter case order", None))
         self.label_12.setText(QCoreApplication.translate("NodeStack", u"Parameters", None))
-        self.label_14.setText(QCoreApplication.translate("NodeStack", u" Type", None))
+        self.branchPTLabel.setText(QCoreApplication.translate("NodeStack", u" Type", None))
         self.label_5.setText(QCoreApplication.translate("NodeStack", u"Event ID", None))
-        self.label_7.setText(QCoreApplication.translate("NodeStack", u"Definition", None))
+        self.branchDefinitionLabel.setText(QCoreApplication.translate("NodeStack", u"Definition", None))
         self.label_6.setText(QCoreApplication.translate("NodeStack", u"Parameters", None))
-        self.label_15.setText(QCoreApplication.translate("NodeStack", u"Parameter Type", None))
+        self.eventPTLabel.setText(QCoreApplication.translate("NodeStack", u"Parameter Type", None))
         self.label_8.setText(QCoreApplication.translate("NodeStack", u"MSBF", None))
         self.label_16.setText(QCoreApplication.translate("NodeStack", u"MSBF Index", None))
         self.label_19.setText(QCoreApplication.translate("NodeStack", u"Next Node ID", None))
         self.label_17.setText(QCoreApplication.translate("NodeStack", u"Target", None))
         self.msbfIndexSwitch.setText(QCoreApplication.translate("NodeStack", u"Specify MSBF index ", None))
         self.msbfIndexLabel.setText(QCoreApplication.translate("NodeStack", u"<html><head/><body><p><span style=\" font-weight:700;\">Note:</span> Specify the MSBF index for external jumps or explicitly declared local jumps. Some games omit this value for local jumps, while others use an explicit value corresponding to the current file. Toggle this checkbox depending on the game.</p></body></html>", None))
-        self.nodeContextPlaceholderLabel.setText(QCoreApplication.translate("NodeStack", u"<html><head/><body><p><br/></p></body></html>", None))
     # retranslateUi
 

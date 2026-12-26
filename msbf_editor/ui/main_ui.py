@@ -116,6 +116,7 @@ class Ui_MainWindow(object):
         self.gridLayout.setContentsMargins(0, 0, 0, 0)
         self.tabWidget = QTabWidget(self.centralwidget)
         self.tabWidget.setObjectName(u"tabWidget")
+        self.tabWidget.setTabPosition(QTabWidget.TabPosition.North)
         self.tab_7 = QWidget()
         self.tab_7.setObjectName(u"tab_7")
         self.gridLayout_2 = QGridLayout(self.tab_7)
@@ -687,7 +688,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.tabWidget.setCurrentIndex(3)
+        self.tabWidget.setCurrentIndex(0)
         self.openPathButton.setDefault(True)
         self.openSourceButton.setDefault(True)
         self.openConfigButton.setDefault(True)

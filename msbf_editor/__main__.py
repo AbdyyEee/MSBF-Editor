@@ -1046,6 +1046,7 @@ def main() -> None:
     app = QtWidgets.QApplication(sys.argv)
     app.styleHints().setColorScheme(QtCore.Qt.ColorScheme.Dark)
     app.setWindowIcon(QtGui.QIcon(APP_ICON_PATH))
+
     style = QlementineStyle(app)
     style.setTheme(Theme.makeDark())
     app.setStyle(style)

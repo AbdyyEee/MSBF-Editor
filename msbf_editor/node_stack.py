@@ -41,6 +41,11 @@ class NodeStack(QtWidgets.QStackedWidget):
         self.ui.caseInfoLabel.setRole(TextRole.Caption)
         self.ui.msbfIndexLabel.setRole(TextRole.Caption)
 
+        self.ui.emptyStatePage.setTitle("No node selected")
+        self.ui.emptyStatePage.setDescription(
+            "Select a node in the flowchart to view and edit its properties."
+        )
+
         for param_type in LMS_NodeParameterType:
             if param_type is LMS_NodeParameterType.NONE:
                 continue
