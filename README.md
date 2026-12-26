@@ -39,7 +39,7 @@ The format includes but is not limited to the following games:
 
 * Second renderer option to prevent lag on larger flowcharts.
 * Extra search functionality (by MSBT label, text, condition/event ID, node name)
-* Copy paste, Undo/redo support.
+* Copy paste support.
 
 ## Installation Instructions
 
