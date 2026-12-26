@@ -27,6 +27,7 @@ from msbf_editor.flowchart_data import FlowchartData, FlowDataChangeReason
 from msbf_editor.flowchart_view import NODE_MIME, FlowchartView
 from msbf_editor.icon_provider import EditorIconProvider
 from msbf_editor.settings import Settings, get_settings
+from msbf_editor.ui import icons_rc  # noqa: F401
 from msbf_editor.ui.main_ui import Ui_MainWindow
 
 try:
@@ -50,6 +51,8 @@ GITHUB_URL = "https://github.com/AbdyyEee/MSBF-Editor"
 PYPI_URL = f"https://pypi.org/pypi/{INTERNAL_NAME}/json"
 PYLIBMS_URL = "https://github.com/AbdyyEee/PyLibMS"
 BOTW_URL = "https://github.com/zeldamods/event-editor"
+
+APP_ICON = QtGui.QIcon(":/icons/icons/logo.svg")
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -877,7 +880,8 @@ def main() -> None:
         os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] = " ".join(flags)
 
     app = QtWidgets.QApplication(sys.argv)
-    app.setWindowIcon(QtGui.QIcon(":/icons/icons/logo.svg"))
+    app.styleHints().setColorScheme(QtCore.Qt.ColorScheme.Dark)
+    app.setWindowIcon(APP_ICON)
     style = QlementineStyle(app)
     theme_path = os.path.join(
         os.path.dirname(os.path.realpath(__file__)), "assets", "dark.json"
