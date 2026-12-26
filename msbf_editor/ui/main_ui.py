@@ -8,34 +8,27 @@
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide6.QtCore import QCoreApplication, QMetaObject, QRect, QSize, Qt
-from PySide6.QtGui import QAction, QCursor, QFont, QIcon
-from PySide6.QtWidgets import (
-    QFormLayout,
-    QFrame,
-    QGridLayout,
-    QGroupBox,
-    QHBoxLayout,
-    QLabel,
-    QLineEdit,
-    QMenu,
-    QMenuBar,
-    QPushButton,
-    QSizePolicy,
-    QSpacerItem,
-    QStatusBar,
-    QTabWidget,
-    QVBoxLayout,
-    QWidget,
-)
-from PySide6Qlementine import Label
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
+    QCursor, QFont, QFontDatabase, QGradient,
+    QIcon, QImage, QKeySequence, QLinearGradient,
+    QPainter, QPalette, QPixmap, QRadialGradient,
+    QTransform)
+from PySide6.QtWidgets import (QApplication, QFormLayout, QFrame, QGridLayout,
+    QGroupBox, QHBoxLayout, QLabel, QLineEdit,
+    QMainWindow, QMenu, QMenuBar, QPushButton,
+    QSizePolicy, QSpacerItem, QStatusBar, QTabWidget,
+    QVBoxLayout, QWidget)
 
+from PySide6Qlementine import Label
 from msbf_editor.config_widget import ConfigWidget
 from msbf_editor.entry_list import EntryList
 from msbf_editor.flowchart_view import FlowchartView
 from msbf_editor.node_editor import NodeEditor
 from msbf_editor.node_widgets import NodeWidget
-
+from . import icons_rc
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -670,6 +663,7 @@ class Ui_MainWindow(object):
         self.menuSettings.addAction(self.actionShow_Node_Names)
         self.menuSettings.addAction(self.actionShow_Node_Properties)
         self.menuSettings.addAction(self.actionCompress_Branch_Cases)
+        self.menuSettings.addSeparator()
         self.menuSettings.addAction(self.menuDisplay.menuAction())
         self.menuDisplay.addAction(self.actionHigh_Refresh_Rate_Mode)
         self.menuDisplay.addAction(self.actionDisable_Hardware_Acceleration)
@@ -683,7 +677,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.tabWidget.setCurrentIndex(3)
+        self.tabWidget.setCurrentIndex(0)
         self.openPathButton.setDefault(True)
         self.openSourceButton.setDefault(True)
         self.openConfigButton.setDefault(True)
