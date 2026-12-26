@@ -1047,10 +1047,7 @@ def main() -> None:
     app.styleHints().setColorScheme(QtCore.Qt.ColorScheme.Dark)
     app.setWindowIcon(QtGui.QIcon(APP_ICON_PATH))
     style = QlementineStyle(app)
-    theme_path = os.path.join(
-        os.path.dirname(os.path.realpath(__file__)), "assets", "dark.json"
-    )
-    style.setTheme(Theme.fromJsonPath(theme_path))
+    style.setTheme(Theme.makeDark())
     app.setStyle(style)
 
     window = MainWindow()
