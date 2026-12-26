@@ -52,7 +52,13 @@ PYPI_URL = f"https://pypi.org/pypi/{INTERNAL_NAME}/json"
 PYLIBMS_URL = "https://github.com/AbdyyEee/PyLibMS"
 BOTW_URL = "https://github.com/zeldamods/event-editor"
 
-APP_ICON = QtGui.QIcon(":/icons/icons/logo.svg")
+OVERVIEW_GUIDE_URL = (
+    "https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/overview.md"
+)
+CONFIG_GUIDE_URL = "https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/config.md"
+PREVIEW_GUIDE_URL = "https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/preview.md"
+
+APP_ICON_PATH = ":/icons/icons/logo.svg"
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -88,6 +94,10 @@ class MainWindow(QtWidgets.QMainWindow):
         self.initWidgets()
         self.connectWidgets()
 
+    @property
+    def msbf_filename(self) -> str:
+        return "" if self.msbf_path is None else os.path.basename(self.msbf_path)
+
     def eventFilter(self, object: QtCore.QObject, event: QtCore.QEvent) -> bool:
         if (
             object in self.node_buttons
@@ -105,10 +115,6 @@ class MainWindow(QtWidgets.QMainWindow):
             return True
 
         return super().eventFilter(object, event)
-
-    @property
-    def msbf_filename(self) -> str:
-        return "" if self.msbf_path is None else os.path.basename(self.msbf_path)
 
     def initWidgets(self) -> None:
         self.ui.setupUi(self)
@@ -213,6 +219,15 @@ class MainWindow(QtWidgets.QMainWindow):
         )
 
         self.ui.actionAbout.triggered.connect(self.onAboutTriggered)
+        self.ui.actionOverview_guide.triggered.connect(
+            lambda: QtGui.QDesktopServices.openUrl(OVERVIEW_GUIDE_URL)
+        )
+        self.ui.actionConfig_guide.triggered.connect(
+            lambda: QtGui.QDesktopServices.openUrl(CONFIG_GUIDE_URL)
+        )
+        self.ui.actionPreviewing_guide.triggered.connect(
+            lambda: QtGui.QDesktopServices.openUrl(PREVIEW_GUIDE_URL)
+        )
 
         unsaved_toggle = lambda reason: (
             set_unsaved_flag() if reason != FlowDataChangeReason.Reset else None
@@ -881,7 +896,7 @@ def main() -> None:
 
     app = QtWidgets.QApplication(sys.argv)
     app.styleHints().setColorScheme(QtCore.Qt.ColorScheme.Dark)
-    app.setWindowIcon(APP_ICON)
+    app.setWindowIcon(QtGui.QIcon(APP_ICON_PATH))
     style = QlementineStyle(app)
     theme_path = os.path.join(
         os.path.dirname(os.path.realpath(__file__)), "assets", "dark.json"

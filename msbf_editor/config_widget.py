@@ -37,14 +37,14 @@ class PresetDownloader(QtCore.QObject):
         self.network_manager = QtNetwork.QNetworkAccessManager(self)
 
     def fetchPresetList(self) -> None:
-        request = QtNetwork.QNetworkRequest(QtCore.QUrl(PRESET_API_URL))
+        request = QtNetwork.QNetworkRequest(PRESET_API_URL)
         request.setRawHeader(b"User-Agent", USER_HEADER)
         reply = self.network_manager.get(request)
         reply.finished.connect(lambda: self.onFinishedFetching(reply))
 
     def downloadPreset(self, game: str) -> None:
         url = f"{PRESET_URL}/{quote(f'{game}.yaml')}"
-        reply = self.network_manager.get(QtNetwork.QNetworkRequest(QtCore.QUrl(url)))
+        reply = self.network_manager.get(QtNetwork.QNetworkRequest(url))
         reply.finished.connect(lambda: self.onFinishedRequest(reply, game))
 
     def onFinishedRequest(self, reply: QtNetwork.QNetworkReply, game: str) -> None:

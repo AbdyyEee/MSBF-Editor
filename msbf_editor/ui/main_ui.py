@@ -8,29 +8,26 @@
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide6.QtCore import QCoreApplication, QMetaObject, QRect, QSize, Qt
-from PySide6.QtGui import QAction, QCursor, QFont, QIcon
-from PySide6.QtWidgets import (
-    QFrame,
-    QGridLayout,
-    QHBoxLayout,
-    QMenu,
-    QMenuBar,
-    QPushButton,
-    QSizePolicy,
-    QStatusBar,
-    QTabWidget,
-    QVBoxLayout,
-    QWidget,
-)
-from PySide6Qlementine import Label
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QAction, QBrush, QColor, QConicalGradient,
+    QCursor, QFont, QFontDatabase, QGradient,
+    QIcon, QImage, QKeySequence, QLinearGradient,
+    QPainter, QPalette, QPixmap, QRadialGradient,
+    QTransform)
+from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout,
+    QMainWindow, QMenu, QMenuBar, QPushButton,
+    QSizePolicy, QStatusBar, QTabWidget, QVBoxLayout,
+    QWidget)
 
+from PySide6Qlementine import Label
 from msbf_editor.config_widget import ConfigWidget
 from msbf_editor.entry_list import EntryList
 from msbf_editor.flowchart_view import FlowchartView
 from msbf_editor.node_editor import NodeEditor
 from msbf_editor.node_widgets import NodeWidget
-
+from . import icons_rc
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -76,8 +73,6 @@ class Ui_MainWindow(object):
         self.actionOpen_directory.setObjectName(u"actionOpen_directory")
         self.actionOpen_Autosave_Directory = QAction(MainWindow)
         self.actionOpen_Autosave_Directory.setObjectName(u"actionOpen_Autosave_Directory")
-        self.actionAbout = QAction(MainWindow)
-        self.actionAbout.setObjectName(u"actionAbout")
         self.actionLoad_last_configuration = QAction(MainWindow)
         self.actionLoad_last_configuration.setObjectName(u"actionLoad_last_configuration")
         self.actionLoad_last_configuration.setEnabled(False)
@@ -85,6 +80,14 @@ class Ui_MainWindow(object):
         self.actionDisable_Hardware_Acceleration.setObjectName(u"actionDisable_Hardware_Acceleration")
         self.actionDisable_Hardware_Acceleration.setCheckable(True)
         self.actionDisable_Hardware_Acceleration.setChecked(False)
+        self.actionOverview_guide = QAction(MainWindow)
+        self.actionOverview_guide.setObjectName(u"actionOverview_guide")
+        self.actionConfig_guide = QAction(MainWindow)
+        self.actionConfig_guide.setObjectName(u"actionConfig_guide")
+        self.actionPreviewing_guide = QAction(MainWindow)
+        self.actionPreviewing_guide.setObjectName(u"actionPreviewing_guide")
+        self.actionAbout = QAction(MainWindow)
+        self.actionAbout.setObjectName(u"actionAbout")
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.gridLayout = QGridLayout(self.centralwidget)
@@ -286,6 +289,8 @@ class Ui_MainWindow(object):
         self.menuDisplay.setObjectName(u"menuDisplay")
         self.menuHelp = QMenu(self.menubar)
         self.menuHelp.setObjectName(u"menuHelp")
+        self.menuGuides = QMenu(self.menuHelp)
+        self.menuGuides.setObjectName(u"menuGuides")
         MainWindow.setMenuBar(self.menubar)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
@@ -311,11 +316,15 @@ class Ui_MainWindow(object):
         self.menuSettings.addAction(self.menuDisplay.menuAction())
         self.menuDisplay.addAction(self.actionHigh_Refresh_Rate_Mode)
         self.menuDisplay.addAction(self.actionDisable_Hardware_Acceleration)
+        self.menuHelp.addAction(self.menuGuides.menuAction())
         self.menuHelp.addAction(self.actionAbout)
+        self.menuGuides.addAction(self.actionOverview_guide)
+        self.menuGuides.addAction(self.actionConfig_guide)
+        self.menuGuides.addAction(self.actionPreviewing_guide)
 
         self.retranslateUi(MainWindow)
 
-        self.tabWidget.setCurrentIndex(0)
+        self.tabWidget.setCurrentIndex(2)
 
 
         QMetaObject.connectSlotsByName(MainWindow)
@@ -356,12 +365,15 @@ class Ui_MainWindow(object):
 #if QT_CONFIG(shortcut)
         self.actionOpen_Autosave_Directory.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+Shift+A", None))
 #endif // QT_CONFIG(shortcut)
-        self.actionAbout.setText(QCoreApplication.translate("MainWindow", u"About", None))
         self.actionLoad_last_configuration.setText(QCoreApplication.translate("MainWindow", u"Load last config and source path", None))
 #if QT_CONFIG(shortcut)
         self.actionLoad_last_configuration.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+Shift+L", None))
 #endif // QT_CONFIG(shortcut)
         self.actionDisable_Hardware_Acceleration.setText(QCoreApplication.translate("MainWindow", u"Disable hardware acceleration", None))
+        self.actionOverview_guide.setText(QCoreApplication.translate("MainWindow", u"Overview + usage guide", None))
+        self.actionConfig_guide.setText(QCoreApplication.translate("MainWindow", u"Config guide", None))
+        self.actionPreviewing_guide.setText(QCoreApplication.translate("MainWindow", u"Previewing MSBT/MSBF guide", None))
+        self.actionAbout.setText(QCoreApplication.translate("MainWindow", u"About", None))
         self.flowchartLabel.setText(QCoreApplication.translate("MainWindow", u"Flowcharts", None))
         self.nodeLabel.setText(QCoreApplication.translate("MainWindow", u"Drag & Drop", None))
         self.messageButton.setText(QCoreApplication.translate("MainWindow", u"MESSAGE", None))
@@ -377,5 +389,6 @@ class Ui_MainWindow(object):
         self.menuSettings.setTitle(QCoreApplication.translate("MainWindow", u"Settings", None))
         self.menuDisplay.setTitle(QCoreApplication.translate("MainWindow", u"Display", None))
         self.menuHelp.setTitle(QCoreApplication.translate("MainWindow", u"Help", None))
+        self.menuGuides.setTitle(QCoreApplication.translate("MainWindow", u"Documentation", None))
     # retranslateUi
 
