@@ -46,14 +46,14 @@ class FlowchartWebObject(QtCore.QObject):
 
     @QtCore.Slot(result=str)
     def getJson(self) -> str:
-        if not (data := self.getData()):
+        if (data := self.getData()) is None:
             return ""
 
         return json.dumps(data, default=lambda x: str(x))
 
-    def getData(self) -> list:
-        if not self.view.flow_data or not self.view.flow_data.msbf:
-            return []
+    def getData(self) -> list | None:
+        if self.view.flow_data is None or self.view.flow_data.msbf is None:
+            return None
 
         hidden_entries = self.view.entry_list.entry_node_model.hidden_entries
         return msbf_to_dict(
