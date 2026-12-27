@@ -2,9 +2,14 @@ let graph;
 let widget;
 let nodeNamesVisible = true;
 let nodePropertiesVisible = true;
-let compressBranchCases = true;
+let resetViewportOnNextLoad = false;
 let actionsProhibited = false;
 let isDeleting = false;
+
+const MINIMUM_SCALE = 0.30
+const MAXIMUM_SCALE = 0.50
+const GRAPH_FIT_PADDING = 40;
+const GRAPH_FIT_MAX_SCALE = 1;
 
 const TEXT_WRAP = 80;
 const BORDER_WIDTH = 40
@@ -274,12 +279,58 @@ class Renderer {
         return true;
     }
 
-    render(g) {
+    // Backported from TOTK Event Editor
+    fitToContent(padding = GRAPH_FIT_PADDING) {
+        const svgNode = this.svg.node();
+        const groupNode = this.svgGroup.node();
+        if (!svgNode || !groupNode) {
+            return false;
+        }
+
+        let bbox;
+        try {
+            bbox = groupNode.getBBox();
+        } catch (error) {
+            return false;
+        }
+
+        const svgWidth = svgNode.clientWidth || window.innerWidth;
+        const svgHeight = svgNode.clientHeight || window.innerHeight;
+        if (!bbox || bbox.width <= 0 || bbox.height <= 0 || svgWidth <= 0 || svgHeight <= 0) {
+            this.zoom.scale(1);
+            this.zoom.translate([padding / 2, padding / 2]);
+            this.updateTransform();
+            return false;
+        }
+
+        const availableWidth = Math.max(1, svgWidth - (padding * 2));
+        const availableHeight = Math.max(1, svgHeight - (padding * 2));
+        const scale = Math.max(
+            MINIMUM_SCALE,
+            Math.min(MAXIMUM_SCALE, availableWidth / bbox.width, availableHeight / bbox.height));
+        const graphCenterX = bbox.x + (bbox.width / 2);
+        const graphCenterY = bbox.y + (bbox.height / 2);
+        const nextTranslate = [
+            (svgWidth / 2) - (graphCenterX * scale),
+            (svgHeight / 2) - (graphCenterY * scale),
+        ];
+
+        this.svg.interrupt();
+        this.zoom.scale(scale);
+        this.zoom.translate(nextTranslate);
+        this.updateTransform();
+        return true;
+    }
+
+    render(g, transitionMs = 500) {
         const visibleGraph = new graphlib.Graph({multigraph: true});
         visibleGraph.setGraph({});
-        visibleGraph.graph().transition = (selection) => {
-            return selection.transition().duration(500);
-        };
+
+        if (transitionMs) {
+            visibleGraph.graph().transition = (selection) => {
+                return selection.transition().duration(transitionMs);
+            };
+        }
 
         for (const v of g.nodes()) {
             if (!this.nodeWhitelist || this.nodeWhitelist.has(v)) {
@@ -401,7 +452,7 @@ class Graph {
         }
     }
 
-    render() {
+    render(transitionMs) {
         if (this.persistentWhitelist) {
             this.renderer.nodeWhitelist = new Set(this.g.nodes()
                 .map(idx => this.g.node(idx))
@@ -412,7 +463,7 @@ class Graph {
             this.renderer.nodeWhitelist = null;
         }
 
-        this.renderer.render(this.g);
+        this.renderer.render(this.g, transitionMs);
     }
 
     renderOnlyConnected(v) {
@@ -556,7 +607,13 @@ new QWebChannel(qt.webChannelTransport, (channel) => {
 
             const data = JSON.parse(stringData);
             graph.update(data);
-            graph.render();
+            graph.render(resetViewportOnNextLoad ? 0 : 500);
+
+            if (resetViewportOnNextLoad) {
+                graph.renderer.fitToContent();
+                resetViewportOnNextLoad = false;
+            }
+
             const selected = graph.renderer.getSelection();
             if (selected !== -1 && !isDeleting) {
                 graph.renderer.scrollTo(selected);
@@ -577,6 +634,7 @@ new QWebChannel(qt.webChannelTransport, (channel) => {
     widget.fileLoaded.connect(() => {
         graph.persistentWhitelist = null;
         graph.renderer.clearSelection();
+        resetViewportOnNextLoad = true;
     });
 
     widget.selectRequested.connect((id) => {
