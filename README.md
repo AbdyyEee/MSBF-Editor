@@ -4,43 +4,37 @@
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 [![PyPI version](https://badge.fury.io/py/msbf-editor.svg?)](https://badge.fury.io/py/msbf-editor)
 
-MSBF Editor (based on [BOTW Event Editor](https://github.com/zeldamods/event-editor)) is visual editor for revision 3 (`FLW3`) of the Nintendo MSBF file format.
+MSBF Editor (based on [BOTW Event Editor](https://github.com/zeldamods/event-editor)) is visual editor for revision 3
+(`FLW3`) of the Nintendo MSBF file format.
 
 ![Screenshot One](https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/screenshots/s1.png)
 
-The format includes but is not limited to the following games:
+**The format includes but is not limited to the following games:**
 
-#### Switch/3DS
+| Game                                           | Platform |
+|------------------------------------------------|----------|
+| **Tomodachi Life**                             | 3DS      |
+| **Animal Crossing: New Leaf**                  | 3DS      |
+| **Nintendo Badge Arcade**                      | 3DS      |
+| **Rusty's Real Deal Baseball**                 | 3DS      |
+| **The Legend of Zelda: A Link Between Worlds** | 3DS      |
+| **The Legend of Zelda: Tri Force Heroes**      | 3DS      |
+| **Style Savvy: Trendsetters**                  | 3DS      |
+| **Pikmin 3 Deluxe**                            | Switch   |
+| **Pikmin 3**                                   | Wii U    |
+| **Animal Crossing: amiibo Festival**           | Wii U    |
+| **The Legend of Zelda: Skyward Sword**         | Wii      |
 
-- **Tomodachi Life 3DS**
-- **Animal Crossing: New Leaf**
-- **Nintendo Badge Arcade**
-- **Rusty's Real Deal Baseball**
-- **The Legend of Zelda: A Link Between Worlds**
-- **The Legend of Zelda: Triforce Heroes**
-- **Pikmin 3 Deluxe**
-- **Style Savvy: Trendsetters**
-
-#### Wii/Wii U
-
-- **Pikmin 3 (Wii U)**
-- **Animal Crossing: Amiibo Festival**
-- **The Legend of Zelda: Skyward Sword**
-
-## What is supported?
-
-- 1:1 reading, writing and creating of new MSBF files (`FLW3`).
-- Editing of Message, Branch, Event, Entry and Jump nodes (add, duplicate, modify, link, unlink, deletion, etc).
-- Built-in game presets, custom extensible node configuration system per game.
-- Inline MSBT/UMSBT message previews on nodes.
+> [!NOTE]
+> The above table describes games that utilize the format, not necessarily which games have built-in config.
 
 ## Installation Instructions
 
 MSBF Editor has primarily been tested on Windows, but should work on macOS and Linux.
 
-Install the latest version of [Python](https://www.python.org/downloads/) 3.14 (3.11-3.13 supported too).
+Install [Python](https://www.python.org/downloads/) (3.11-3.14 supported).
 
-Ensure **Add python.exe to PATH** is ticked:
+Ensure **Add python.exe to PATH** is ticked (screenshot will look different based on the OS):
 
 ![Add to Path Screenshot](https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/screenshots/add_to_path.png)
 
