@@ -11,10 +11,11 @@ from lms.flowchart.definitions.node import (
     LMS_JumpNode,
     LMS_MessageNode,
 )
+from lms.flowchart.definitions.node_type import LMS_NodeType
 from lms.flowchart.msbf import MSBF
-from PySide6 import QtCore
+from PySide6 import QtCore, QtGui
 
-from msbf_editor.flowchart_data import format_node_name
+from msbf_editor.flowchart_data import NODE_COLORS, format_node_name
 
 
 class NodeModelColumn(IntEnum):
@@ -24,13 +25,32 @@ class NodeModelColumn(IntEnum):
     PROPERTIES = auto()
 
 
+def make_node_icon(color: str) -> QtGui.QIcon:
+    pixmap = QtGui.QPixmap(8, 8)
+    pixmap.fill(QtCore.Qt.GlobalColor.transparent)
+
+    with QtGui.QPainter(pixmap) as painter:
+        painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
+        painter.setBrush(QtGui.QColor(color))
+        painter.setPen(QtCore.Qt.PenStyle.NoPen)
+        painter.drawRoundedRect(0, 0, 8, 8, 2, 2)
+
+    return QtGui.QIcon(pixmap)
+
+
 class NodeModel(QtCore.QAbstractTableModel):
     def __init__(self, *kwargs) -> None:
         super().__init__(*kwargs)
         self.msbf: MSBF = None
         self.nodes: list[LMS_BaseNode] = None
 
-    def append(self) -> None: ...
+        self.icons: dict[LMS_NodeType, QtGui.QIcon] = {
+            LMS_NodeType.MESSAGE: make_node_icon(NODE_COLORS[LMS_NodeType.MESSAGE]),
+            LMS_NodeType.BRANCH: make_node_icon(NODE_COLORS[LMS_NodeType.BRANCH]),
+            LMS_NodeType.EVENT: make_node_icon(NODE_COLORS[LMS_NodeType.EVENT]),
+            LMS_NodeType.ENTRY: make_node_icon(NODE_COLORS[LMS_NodeType.ENTRY]),
+            LMS_NodeType.JUMP: make_node_icon(NODE_COLORS[LMS_NodeType.JUMP]),
+        }
 
     def rowCount(self, parent) -> int:
         return 0 if self.nodes is None else len(self.nodes)
@@ -60,8 +80,8 @@ class NodeModel(QtCore.QAbstractTableModel):
                 return "Next"
             case NodeModelColumn.PROPERTIES:
                 return "Properties"
-            case _:
-                return "-"
+
+        return None
 
     def data(self, index: QtCore.QModelIndex, role: QtCore.Qt.ItemDataRole) -> Any:
         if not index.isValid():
@@ -101,8 +121,16 @@ class NodeModel(QtCore.QAbstractTableModel):
 
             case QtCore.Qt.ItemDataRole.UserRole:
                 return node
+            case QtCore.Qt.ItemDataRole.DecorationRole:
+                if index.column() == NodeModelColumn.NAME:
+                    return self.icons[node.type]
+                elif index.column() == NodeModelColumn.NEXT:
+                    if node.next_node is not None:
+                        return self.icons[node.next_node.type]
             case _:
                 return None
+
+        return None
 
 
 def get_node_display(node: LMS_BaseNode, msbf: MSBF) -> str:
@@ -125,7 +153,7 @@ def get_node_display(node: LMS_BaseNode, msbf: MSBF) -> str:
 def _format_encoded_paramters(node: LMS_BaseNode) -> str:
     match node:
         case LMS_MessageNode():
-            if node.msbt is not None and 0 <= node.label_index <= len(node.msbt):
+            if node.msbt is not None and 0 <= node.label_index < len(node.msbt):
                 return repr({"msbt": node.msbt_name, "label": node.msbt_entry.name})
             else:
                 return repr(
