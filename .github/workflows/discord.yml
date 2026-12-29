@@ -1,0 +1,18 @@
+name: Discord TL Notification
+
+on:
+  release:
+    types: [ published ]
+
+jobs:
+  send_discord_notification:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send release notification to TL updates channel
+        env:
+          WEBHOOK_URL: ${{ secrets.TL_WEBHOOK }}
+          TAG_NAME: ${{ github.event.release.tag_name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: |
+          JSON_PAYLOAD=$(jq -n --arg tag "# MSBF Editor $TAG_NAME" --arg body "$RELEASE_BODY" '{content: "\($tag)\n\($body)"}')
+          curl --fail-with-body --silent --show-error -X POST -H "Content-Type: application/json" -d "$JSON_PAYLOAD" "$WEBHOOK_URL"
