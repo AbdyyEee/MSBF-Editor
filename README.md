@@ -15,6 +15,7 @@ MSBF Editor (based on [BOTW Event Editor](https://github.com/zeldamods/event-edi
 |------------------------------------------------|----------|
 | **Tomodachi Life**                             | 3DS      |
 | **Animal Crossing: New Leaf**                  | 3DS      |
+| **Animal Crossing: Happy Home Designer**       | 3DS      |
 | **Nintendo Badge Arcade**                      | 3DS      |
 | **Rusty's Real Deal Baseball**                 | 3DS      |
 | **The Legend of Zelda: A Link Between Worlds** | 3DS      |
@@ -83,9 +84,13 @@ This entire project was designed and written by hand. The MSBF format was docume
 AI was only utilized for bug fixing, PySide6 API references/prototypes, and explanations on the original codebase.
 
 ## Contributing
-Contributes are welcome. Any AI use should also be described. For any bugs or suggestions, make an issue or a pull request.
 
-For contributing to presets, make a pull request with changes to the `yaml` file in the [PyLibMS](https://github.com/AbdyyEee/PyLibMS/tree/main/lms/presets) repository. MSBF Editor will automatically show any added/updated data. 
+Contributes are welcome. Any AI use should also be described. For any bugs or suggestions, make an issue or a pull
+request.
+
+For contributing to presets, make a pull request with changes to the `yaml` file in
+the [PyLibMS](https://github.com/AbdyyEee/PyLibMS/tree/main/lms/presets) repository. MSBF Editor will automatically show
+any added/updated data.
 
 ## Credits
 
