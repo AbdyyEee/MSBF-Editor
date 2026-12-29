@@ -1,8 +1,9 @@
 from collections.abc import Iterator
 from typing import Any
 
-from lms.flowchart.definitions.node import LMS_BaseNode
+from lms.flowchart.definitions.node import LMS_BaseNode, LMS_BranchNode, LMS_EventNode
 from lms.flowchart.definitions.node_type import LMS_NodeType
+from lms.titleconfig.definitions.nodes import NodeDefinition
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from msbf_editor.flowchart_data import FlowchartData
@@ -13,6 +14,7 @@ class SortableNodeTypeProxy(QtCore.QSortFilterProxyModel):
     def __init__(self, parent: Any) -> None:
         super().__init__(parent)
         self.node_type: LMS_NodeType | None = None
+        self.definition: NodeDefinition | None = None
 
     def filterAcceptsRow(
         self, source_row: int, source_parent: QtCore.QModelIndex
@@ -20,10 +22,14 @@ class SortableNodeTypeProxy(QtCore.QSortFilterProxyModel):
         index = self.sourceModel().index(source_row, 0, source_parent)
         node: LMS_BaseNode = index.data(QtCore.Qt.ItemDataRole.UserRole)
 
-        if self.node_type is None:
-            return True
+        if self.node_type is not None and node.type != self.node_type:
+            return False
 
-        return node.type == self.node_type
+        if isinstance(node, (LMS_BranchNode, LMS_EventNode)):
+            if self.definition is not None and node.definition != self.definition:
+                return False
+
+        return True
 
 
 class NodeTable(QtWidgets.QTableView):
@@ -48,8 +54,12 @@ class NodeTable(QtWidgets.QTableView):
         self.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._showCustomContextMenu)
 
-    def sortBasedOnType(self, node_type: LMS_NodeType) -> None:
+    def sortBasedOnType(self, node_type: LMS_NodeType | None) -> None:
         self.proxy.node_type = node_type
+        self.proxy.invalidateFilter()
+
+    def sortBasedOnDefinition(self, definition: NodeDefinition | None) -> None:
+        self.proxy.definition = definition
         self.proxy.invalidateFilter()
 
     def setNodes(

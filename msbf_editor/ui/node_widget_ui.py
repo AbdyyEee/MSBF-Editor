@@ -12,6 +12,7 @@ from PySide6.QtCore import QCoreApplication, QMetaObject, Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QComboBox,
     QGridLayout,
     QGroupBox,
     QHBoxLayout,
@@ -77,6 +78,11 @@ class Ui_NodeWidget(object):
         self.groupBox.setObjectName(u"groupBox")
         self.gridLayout_3 = QGridLayout(self.groupBox)
         self.gridLayout_3.setObjectName(u"gridLayout_3")
+        self.label = QLabel(self.groupBox)
+        self.label.setObjectName(u"label")
+
+        self.gridLayout_3.addWidget(self.label, 2, 0, 1, 1)
+
         self.showTypeControl = SegmentedControl(self.groupBox)
         self.showTypeControl.setObjectName(u"showTypeControl")
 
@@ -86,6 +92,12 @@ class Ui_NodeWidget(object):
         self.label_2.setObjectName(u"label_2")
 
         self.gridLayout_3.addWidget(self.label_2, 1, 0, 1, 1)
+
+        self.definitionCombo = QComboBox(self.groupBox)
+        self.definitionCombo.setObjectName(u"definitionCombo")
+        self.definitionCombo.setEnabled(False)
+
+        self.gridLayout_3.addWidget(self.definitionCombo, 2, 3, 1, 1)
 
 
         self.verticalLayout.addWidget(self.groupBox)
@@ -105,6 +117,7 @@ class Ui_NodeWidget(object):
         self.label_4.setText(QCoreApplication.translate("NodeWidget", u"Go to Node ID", None))
         self.addNodeButton.setText(QCoreApplication.translate("NodeWidget", u"Add Node", None))
         self.groupBox.setTitle(QCoreApplication.translate("NodeWidget", u"Search", None))
+        self.label.setText(QCoreApplication.translate("NodeWidget", u"Show only nodes of this definition:", None))
         self.label_2.setText(QCoreApplication.translate("NodeWidget", u"Show only nodes of type:", None))
     # retranslateUi
 

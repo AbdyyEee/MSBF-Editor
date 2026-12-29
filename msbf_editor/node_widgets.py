@@ -1,8 +1,11 @@
+from collections.abc import Mapping
+
 from lms.common.field.lms_datatype import LMS_DataType
 from lms.flowchart.definitions.node import LMS_BaseNode
 from lms.flowchart.definitions.node_type import LMS_NodeParameterType, LMS_NodeType
 from lms.flowchart.msbf import MSBF
 from lms.source_extension import FileExtension
+from lms.titleconfig.definitions.nodes import NodeDefinition
 from PySide6 import QtCore, QtWidgets
 from PySide6Qlementine import TextRole
 
@@ -242,11 +245,8 @@ class NodeWidget(QtWidgets.QWidget):
         self.ui.addNodeButton.clicked.connect(self.onAddNodeButtonClicked)
         self.ui.nodeTable.jumpToNodeRequested.connect(self.jumpToNodeRequested)
         self.ui.gotoIDEdit.editingFinished.connect(self.onGotoIDEditingFinished)
-        self.ui.showTypeControl.currentIndexChanged.connect(
-            lambda: self.ui.nodeTable.sortBasedOnType(
-                self.ui.showTypeControl.currentData()
-            )
-        )
+        self.ui.showTypeControl.currentIndexChanged.connect(self.onTypeControlChanged)
+        self.ui.definitionCombo.activated.connect(self.onDefinitionComboChanged)
 
     def selectedNode(self) -> LMS_BaseNode | None:
         index = self.ui.nodeTable.currentIndex()
@@ -259,6 +259,39 @@ class NodeWidget(QtWidgets.QWidget):
         self.ui.nodeTable.setNodes(flow_data)
         self.ui.countLabel.setVisible(True)
         self.ui.countLabel.setText(f"Node count: {len(flow_data.msbf)}")
+        self.onTypeControlChanged()
+
+    def onTypeControlChanged(self) -> None:
+        node_type = self.ui.showTypeControl.currentData()
+        self.ui.nodeTable.sortBasedOnType(node_type)
+
+        self.ui.definitionCombo.clear()
+        self.ui.nodeTable.sortBasedOnDefinition(None)
+        if (
+            self.flow_data is not None
+            and self.flow_data.node_config is not None
+            and node_type
+            in (
+                LMS_NodeType.BRANCH,
+                LMS_NodeType.EVENT,
+            )
+        ):
+            self.ui.definitionCombo.setEnabled(True)
+            definitions: Mapping[int, NodeDefinition] = getattr(
+                self.flow_data.node_config,
+                "branch_definitions"
+                if node_type is LMS_NodeType.BRANCH
+                else "event_definitions",
+            )
+            self.ui.definitionCombo.addItem("All")
+            for definition in definitions.values():
+                self.ui.definitionCombo.addItem(definition.name, definition)
+        else:
+            self.ui.definitionCombo.setEnabled(False)
+
+    def onDefinitionComboChanged(self) -> None:
+        definition: NodeDefinition = self.ui.definitionCombo.currentData()
+        self.ui.nodeTable.sortBasedOnDefinition(definition)
 
     def onAddNodeButtonClicked(self) -> None:
         if self.flow_data is None or self.flow_data.msbf is None:
