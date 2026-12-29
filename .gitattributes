@@ -1,0 +1,3 @@
+msbf_editor/assets/lib/** linguist-vendored
+msbf_editor/ui/*_ui.py linguist-generated
+msbf_editor/ui/icons_rc.py linguist-generated
