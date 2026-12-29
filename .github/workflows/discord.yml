@@ -13,6 +13,7 @@ jobs:
           WEBHOOK_URL: ${{ secrets.TL_WEBHOOK }}
           TAG_NAME: ${{ github.event.release.tag_name }}
           RELEASE_BODY: ${{ github.event.release.body }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
         run: |
           JSON_PAYLOAD=$(jq -n --arg tag "# [MSBF Editor $TAG_NAME](<$RELEASE_URL>)" --arg body "$RELEASE_BODY" '{content: "\($tag)\n\($body)"}')
           curl --fail-with-body --silent --show-error -X POST -H "Content-Type: application/json" -d "$JSON_PAYLOAD" "$WEBHOOK_URL"
