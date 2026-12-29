@@ -584,9 +584,7 @@ class MainWindow(QtWidgets.QMainWindow):
         if (data := self.undo_manager.undo(self.flow_data)) is not None:
             self.setSnapshot(*data)
 
-    def onUndoStateChanged(self, can_undo: bool, can_redo: bool) -> None:
-        self.ui.actionUndo.setEnabled(can_undo)
-        self.ui.actionRedo.setEnabled(can_redo)
+        self.statusBar().showMessage("Undid!", STATUSBAR_MESSAGE_MS)
 
     def onRedoTriggered(self) -> None:
         focus = QtWidgets.QApplication.focusWidget()
@@ -596,6 +594,12 @@ class MainWindow(QtWidgets.QMainWindow):
 
         if (data := self.undo_manager.redo(self.flow_data)) is not None:
             self.setSnapshot(*data)
+
+        self.statusBar().showMessage("Redid!", STATUSBAR_MESSAGE_MS)
+
+    def onUndoStateChanged(self, can_undo: bool, can_redo: bool) -> None:
+        self.ui.actionUndo.setEnabled(can_undo)
+        self.ui.actionRedo.setEnabled(can_redo)
 
     def setSnapshot(self, msbf: MSBF, last_selected_id: int) -> None:
         # Store the names of the entry nodes that are hidden since their objects change after snapshots
