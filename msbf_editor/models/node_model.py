@@ -93,7 +93,7 @@ class NodeModel(QtCore.QAbstractTableModel):
             case QtCore.Qt.ItemDataRole.DisplayRole:
                 match index.column():
                     case NodeModelColumn.NAME:
-                        return get_node_display(node, self.msbf)
+                        return get_node_name(node, self.msbf)
                     case NodeModelColumn.CONDITION_BRANCH_ID:
                         if not isinstance(node, (LMS_BranchNode, LMS_EventNode)):
                             return "-"
@@ -104,12 +104,14 @@ class NodeModel(QtCore.QAbstractTableModel):
                             else "event_id",
                         )
                     case NodeModelColumn.NEXT:
-                        if node.next_node is None:
+                        if isinstance(node, LMS_BranchNode):
+                            return "-"
+                        elif node.next_node is None:
                             return "END"
                         elif isinstance(node, LMS_JumpNode) and node.msbf is not None:
                             return f"{node.type.name} #{node.id} ({node.msbf.flowchart_names[node.next_node]})"
                         else:
-                            return get_node_display(node.next_node, self.msbf)
+                            return get_node_name(node.next_node, self.msbf)
                     case NodeModelColumn.PROPERTIES:
                         return (
                             "-"
@@ -133,7 +135,7 @@ class NodeModel(QtCore.QAbstractTableModel):
         return None
 
 
-def get_node_display(node: LMS_BaseNode, msbf: MSBF) -> str:
+def get_node_name(node: LMS_BaseNode, msbf: MSBF) -> str:
     name = format_node_name(node)
 
     match node:
