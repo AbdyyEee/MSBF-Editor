@@ -827,6 +827,8 @@ class MainWindow(QtWidgets.QMainWindow):
             label_parts.append(f"Override: {self.flow_data.msbt_override_name}")
         elif self.source_path is not None:
             label_parts.append(f"Sources: {Path(self.source_path).name}")
+        else:
+            label_parts.append("No message data")
 
         self.infoLabel.setText("  -  ".join(label_parts))
 
