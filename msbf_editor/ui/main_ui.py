@@ -288,11 +288,6 @@ class Ui_MainWindow(object):
         self.verticalLayout_2 = QVBoxLayout(self.nodeWidget)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
         self.tabWidget.addTab(self.nodeWidget, "")
-        self.configWidget = ConfigWidget()
-        self.configWidget.setObjectName(u"configWidget")
-        self.horizontalLayout = QHBoxLayout(self.configWidget)
-        self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.tabWidget.addTab(self.configWidget, "")
         self.infoTab = QWidget()
         self.infoTab.setObjectName(u"infoTab")
         self.infoTab.setStyleSheet(u"QFrame {\n"
@@ -627,6 +622,9 @@ class Ui_MainWindow(object):
         self.verticalLayout_5.addItem(self.verticalSpacer)
 
         self.tabWidget.addTab(self.infoTab, "")
+        self.configWidget = ConfigWidget()
+        self.configWidget.setObjectName(u"configWidget")
+        self.tabWidget.addTab(self.configWidget, "")
 
         self.gridLayout.addWidget(self.tabWidget, 2, 0, 1, 1)
 
@@ -688,7 +686,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.tabWidget.setCurrentIndex(0)
+        self.tabWidget.setCurrentIndex(3)
         self.openPathButton.setDefault(True)
         self.openSourceButton.setDefault(True)
         self.openConfigButton.setDefault(True)
@@ -760,7 +758,6 @@ class Ui_MainWindow(object):
         self.jumpButton.setText(QCoreApplication.translate("MainWindow", u"JUMP", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_7), QCoreApplication.translate("MainWindow", u"MSBF", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.nodeWidget), QCoreApplication.translate("MainWindow", u"Nodes", None))
-        self.tabWidget.setTabText(self.tabWidget.indexOf(self.configWidget), QCoreApplication.translate("MainWindow", u"Config", None))
         self.groupBox_2.setTitle(QCoreApplication.translate("MainWindow", u"File Info", None))
         self.label.setText(QCoreApplication.translate("MainWindow", u"Path", None))
         self.pathEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"No path set", None))
@@ -796,6 +793,7 @@ class Ui_MainWindow(object):
         self.messageEdit.setPlaceholderText(QCoreApplication.translate("MainWindow", u"-", None))
         self.label_5.setText(QCoreApplication.translate("MainWindow", u"Total Nodes", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.infoTab), QCoreApplication.translate("MainWindow", u"Info", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.configWidget), QCoreApplication.translate("MainWindow", u"Config", None))
         self.menuFile.setTitle(QCoreApplication.translate("MainWindow", u"File", None))
         self.menuFlowchart.setTitle(QCoreApplication.translate("MainWindow", u"Message", None))
         self.menuSettings.setTitle(QCoreApplication.translate("MainWindow", u"Settings", None))
