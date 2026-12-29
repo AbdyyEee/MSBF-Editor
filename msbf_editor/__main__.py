@@ -378,7 +378,7 @@ class MainWindow(QtWidgets.QMainWindow):
         if not ok:
             return
 
-        endian = FileEndian.LITTLE if endian_string == "Little" else FileEndian.BIG
+        endian = FileEndian.LITTLE if endian_string == "LITTLE" else FileEndian.BIG
         encoding = FileEncoding(encodings.index(encoding_string))
 
         msbf = MSBF.new(
