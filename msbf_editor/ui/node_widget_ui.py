@@ -118,6 +118,6 @@ class Ui_NodeWidget(object):
         self.groupBox.setTitle(QCoreApplication.translate("NodeWidget", u"Search", None))
         self.label.setText(QCoreApplication.translate("NodeWidget", u"Show only nodes of this definition:", None))
         self.label_2.setText(QCoreApplication.translate("NodeWidget", u"Show only nodes of type:", None))
-        self.label_4.setText(QCoreApplication.translate("NodeWidget", u"Go to Node ID", None))
+        self.label_4.setText(QCoreApplication.translate("NodeWidget", u"Go to Node ID:", None))
     # retranslateUi
 

@@ -366,7 +366,7 @@ class MainWindow(QtWidgets.QMainWindow):
             msbf_path += FileExtension.MSBF
 
         endian_string, ok = QtWidgets.QInputDialog.getItem(
-            self, "Endianness", "Select endian:", ["Little", "Big"], editable=False
+            self, "Endianness", "Select endian:", ["LITTLE", "BIG"], editable=False
         )
         if not ok:
             return
