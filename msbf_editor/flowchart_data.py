@@ -45,7 +45,7 @@ class FlowchartData(QtCore.QObject):
 
         self.msbf: MSBF = None
         self.msbf_path: str = None
-        self.msbt_override: MSBT = None
+        self.msbt_override: MSBT | None = None
         self.msbt_override_name: str = None
 
         self.config: TitleConfig = None

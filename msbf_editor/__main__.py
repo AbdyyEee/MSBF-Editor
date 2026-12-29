@@ -42,7 +42,7 @@ INVALID_NODE_ID = -1
 STATUSBAR_MESSAGE_MS = 2000
 DEFAULT_UPDATE_TIMEOUT = 2.5
 MSBF_TAB_PAGE = 0
-INFO_TAB_PAGE = 3
+INFO_TAB_PAGE = 2
 
 MSBF_FILTER = f"Message Studio Flowchart (*{FileExtension.MSBF})"
 MSBT_FILTER = f"Message Studio Message (*{FileExtension.MSBT} *{FileExtension.UMSBT})"
@@ -78,9 +78,9 @@ class MainWindow(QtWidgets.QMainWindow):
         self.msbf_path = None
         self.msbt_override = None
 
-        self.source_path = None
-        self.root_path = None
-        self.unsaved = False
+        self.source_path: str | None = None
+        self.root_path: str | None = None
+        self.unsaved: bool = False
 
         self.undo_manager = None
 
@@ -92,7 +92,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.file_collapser = None
         self.sidebar_collapser = None
 
-        self.config_label: QtWidgets.QLabel = None
+        self.infoLabel: QtWidgets.QLabel = None
+        self.message_label: QtWidgets.QLabel = None
 
         self.flowchart_view: FlowchartView = None
         self.file_model: QtWidgets.QFileSystemModel = None
@@ -176,8 +177,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.flowchartView.initWidgets()
         self.ui.flowchartView.connectWidgets()
 
-        self.config_label = QtWidgets.QLabel()
-        self.config_label.setText("No config loaded")
+        self.infoLabel = QtWidgets.QLabel()
+        self.infoLabel.setText("No config loaded  -  No message data")
 
         self.file_collapser = QtWidgets.QToolButton()
         self.file_collapser.setText("<")
@@ -186,7 +187,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.sidebar_collapser.setText(">")
 
         self.statusBar().addWidget(self.file_collapser)
-        self.statusBar().addWidget(self.config_label)
+        self.statusBar().addWidget(self.infoLabel)
         self.statusBar().addPermanentWidget(QtWidgets.QLabel(f"v{__version__}"))
         self.statusBar().addPermanentWidget(self.sidebar_collapser)
 
@@ -272,7 +273,7 @@ class MainWindow(QtWidgets.QMainWindow):
         )
         self.flow_data.flowDataChanged.connect(unsaved_toggle)
         autosave_text = lambda: self.statusBar().showMessage(
-            f"Autosaved '{os.path.basename(self.msbf_path)}!", STATUSBAR_MESSAGE_MS
+            f"Autosaved '{Path(self.msbf_path).name}!", STATUSBAR_MESSAGE_MS
         )
         self.flow_data.auto_save_system.autoSaveSuccessful.connect(autosave_text)
         self.flow_data.flowDataChanged.connect(
@@ -540,7 +541,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def onConfigUpdated(
         self,
-        config: TitleConfig,
+        config: TitleConfig | None,
         project: Project | None,
         node_config: NodeConfig | None,
         language: str,
@@ -557,8 +558,6 @@ class MainWindow(QtWidgets.QMainWindow):
             f"{Settings.SAVED_CONFIGS}/sourcePath",
             self.source_path,
         )
-
-        self.config_label.setText(self.ui.configWidget.getLoadedConfigLabel())
 
         if config is None:
             self.ui.actionLoad_last_configuration.setEnabled(
@@ -690,7 +689,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 )
             else:
                 msbt = read_msbt_path(msbt_path, project=self.flow_data.project)
-                self.flow_data.msbt_override_name = os.path.basename(msbt_path)
+                self.flow_data.msbt_override_name = Path(msbt_path).name
         except Exception as e:
             QtWidgets.QMessageBox.critical(
                 self,
@@ -703,9 +702,11 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.msbt_override = msbt
         self.flow_data.msbt_override = msbt
+
         if self.has_file:
             self.setFile(self.msbf_path, msbt_override=msbt)
 
+        self.statusBar().addWidget(self.infoLabel)
         self.setInfoData()
 
     def onResetMessageDataClicked(self) -> None:
@@ -804,7 +805,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.file_collapser.setVisible(is_msbf)
         self.sidebar_collapser.setVisible(is_msbf)
         margin = (0, 0, 0, 0) if is_msbf else (9, 0, 0, 0)
-        self.config_label.setContentsMargins(*margin)
+        self.infoLabel.setContentsMargins(*margin)
 
         if self.ui.tabWidget.currentIndex() == INFO_TAB_PAGE:
             self.setInfoData()
@@ -815,8 +816,16 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.sourcePathEdit.setText(self.source_path or "")
         self.ui.openSourceButton.setEnabled(self.source_path is not None)
         self.ui.overrideEdit.setText(self.flow_data.msbt_override_name or "")
-
         self.ui.openPathButton.setEnabled(self.msbf_path is not None)
+
+        label_parts = [self.ui.configWidget.getLoadedConfigLabel()]
+        if self.flow_data.msbt_override is not None:
+            label_parts.append(f"Override: {self.flow_data.msbt_override_name}")
+        elif self.source_path is not None:
+            label_parts.append(f"Sources: {Path(self.source_path).name}")
+
+        self.infoLabel.setText("  -  ".join(label_parts))
+
         if not self.has_file:
             return
 
@@ -902,7 +911,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.setWindowTitle(APP_NAME)
         else:
             indicator = "*" if self.unsaved else ""
-            self.setWindowTitle(f"{indicator}{os.path.basename(self.msbf_path)}")
+            self.setWindowTitle(f"{indicator}{Path(self.msbf_path).name}")
 
     def promptUnsavedChanges(self) -> bool:
         answer = QtWidgets.QMessageBox.question(
