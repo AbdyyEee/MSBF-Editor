@@ -38,6 +38,9 @@ try:
 except PackageNotFoundError:
     __version__ = "0.0.0"
 
+DEFAULT_WINDOW_WIDTH = 1280
+DEFAULT_WINDOW_HEIGHT = 800
+
 INVALID_NODE_ID = -1
 STATUSBAR_MESSAGE_MS = 2000
 DEFAULT_UPDATE_TIMEOUT = 2.5
@@ -271,6 +274,11 @@ class MainWindow(QtWidgets.QMainWindow):
             self.settings.value(Settings.DISABLE_HARDWARE_ACCELERATION, False, type=bool)
         )
 
+        if (geometry := self.settings.value(Settings.GEOMETRY)) is not None:
+            self.restoreGeometry(geometry)
+        else:
+            self.resize(DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT)
+
         self.files_visible = self.settings.value(Settings.FILES_VISIBLE, True, type=bool)
         self.sidebar_visible = self.settings.value(Settings.SIDEBAR_VISIBLE, True, type=bool)
         self.ui.fileContainer.setVisible(self.files_visible)
@@ -291,6 +299,7 @@ class MainWindow(QtWidgets.QMainWindow):
             Settings.DISABLE_HARDWARE_ACCELERATION,
             self.ui.actionDisable_Hardware_Acceleration.isChecked(),
         )
+        self.settings.setValue(Settings.GEOMETRY, self.saveGeometry())
         self.settings.setValue(Settings.FILES_VISIBLE, self.files_visible)
         self.settings.setValue(Settings.SIDEBAR_VISIBLE, self.sidebar_visible)
 
