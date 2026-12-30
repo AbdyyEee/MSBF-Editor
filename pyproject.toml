@@ -32,6 +32,7 @@ dependencies = [
 ]
 
 [tool.ruff]
+line-length = 120
 exclude = ["msbf_editor/ui", "msbf_editor/ui_layout"]
 
 [tool.ruff.lint]
