@@ -126,16 +126,17 @@ class FlowchartWebObject(QtCore.QObject):
 
 
 class FlowchartWebView(QWebEngineView):
+    fileDropped = QtCore.Signal(str)
     nodeDropped = QtCore.Signal(LMS_NodeType)
 
     def dragEnterEvent(self, event: QtGui.QDragEnterEvent, /) -> None:
-        if event.mimeData().hasFormat(NODE_MIME):
+        if event.mimeData().hasFormat(NODE_MIME) or event.mimeData().hasUrls():
             event.acceptProposedAction()
         else:
             super().dragEnterEvent(event)
 
     def dragMoveEvent(self, event: QtGui.QDragEnterEvent, /) -> None:
-        if event.mimeData().hasFormat(NODE_MIME):
+        if event.mimeData().hasFormat(NODE_MIME) or event.mimeData().hasUrls():
             event.acceptProposedAction()
         else:
             super().dragMoveEvent(event)
@@ -147,6 +148,13 @@ class FlowchartWebView(QWebEngineView):
             )
             self.nodeDropped.emit(node_type)
             event.acceptProposedAction()
+        elif event.mimeData().hasUrls():
+            urls = event.mimeData().urls()
+            if len(urls) == 1 and urls[0].isLocalFile():
+                self.fileDropped.emit(urls[0].toLocalFile())
+                event.acceptProposedAction()
+            else:
+                event.ignore()
         else:
             super().dropEvent(event)
 

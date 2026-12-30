@@ -9,6 +9,7 @@ from lms.flowchart.definitions.node import (
     get_default_parameter,
 )
 from lms.flowchart.definitions.node_type import LMS_NodeParameterType
+from lms.message.msbt import MSBT
 from lms.source_extension import FileExtension
 from lms.titleconfig.definitions.nodes import NodeDefinition
 from PySide6 import QtCore, QtWidgets
@@ -22,14 +23,14 @@ MAX_HEIGHT = 16777215
 
 
 MSBF_INDEX_LABEL = (
-    "Note: specify an MSBF index for external jumps or explicit declared local jumps. Some games"
+    "Note: specify an MSBF index for external jumps or explicit declared local jumps. Some games "
     "omit this value for local jumps while others reference the current files index. This is game specific,"
     " understand how your game utilizes jump nodes before modifying jumps."
 )
 
 MSBF_DEFINE_LABEL = (
-    "Note: specify a target MSBF file for external jumps or explicit declared local jumps. Some games"
-    "reference the current file explicit while others leave local jumps without a target."
+    "Note: specify a target MSBF file for external jumps or explicit declared local jumps. Some games "
+    "reference the current file explicit while others leave local jumps without a target. "
     "This is game specific, understand how your game utilizes jump nodes before modifying jumps."
 )
 
@@ -45,6 +46,7 @@ class NodeStack(QtWidgets.QStackedWidget):
 
         self.flow_data: FlowchartData = None
         self.node: LMS_BaseNode = None
+        self.preview_msbt: MSBT = None
 
         self.initWidgets()
         self.connectWidgets()
@@ -73,12 +75,8 @@ class NodeStack(QtWidgets.QStackedWidget):
         self.ui.msbtIndexEdit.textEdited.connect(
             lambda: self.nodeDataChanged.emit(self.node.id)
         )
-        self.ui.msbtCombo.activated.connect(
-            lambda: self.nodeDataChanged.emit(self.node.id)
-        )
-        self.ui.labelCombo.activated.connect(
-            lambda: self.nodeDataChanged.emit(self.node.id)
-        )
+        self.ui.msbtCombo.activated.connect(self.onMSBTChanged)
+        self.ui.labelCombo.activated.connect(self.onLabelChanged)
 
         self.ui.branchPTCombo.activated.connect(self.onBranchPTChanged)
         self.ui.eventPTCombo.activated.connect(self.onEventPTChanged)
@@ -154,6 +152,8 @@ class NodeStack(QtWidgets.QStackedWidget):
         self.ui.labelCombo.clear()
 
         if node.msbt is not None:
+            self.preview_msbt = node.msbt
+
             self.ui.messageFileContainer.setVisible(True)
             self.ui.messageIndexContainer.setVisible(False)
             self.ui.msbtCombo.setEnabled(not node.uses_msbt_override)
@@ -283,6 +283,29 @@ class NodeStack(QtWidgets.QStackedWidget):
             self.ui.jumpIndexContainer.setVisible(True)
             self.ui.msbfIndexEdit.setText(str(node.msbf_index) if define_target else "")
 
+    def onMSBTChanged(self) -> None:
+        msbt_index = self.flow_data.msbf.source_resolver.retrieve_source_index(
+            self.ui.msbtCombo.currentText()
+        )
+        self.preview_msbt = self.flow_data.msbf.source_resolver.resolve_msbt(msbt_index)
+
+        self.ui.labelCombo.clear()
+        if self.preview_msbt is not None and len(self.preview_msbt) > 0:
+            self.ui.labelCombo.addItems(entry.name for entry in self.preview_msbt)
+            self.ui.messageViewer.setText(self.preview_msbt[0].message.text)
+        else:
+            self.ui.messageViewer.setText("")
+
+        self.nodeDataChanged.emit(self.node.id)
+
+    def onLabelChanged(self, index: int) -> None:
+        if self.preview_msbt is not None and 0 <= index < len(self.preview_msbt):
+            self.ui.messageViewer.setText(self.preview_msbt[index].message.text)
+        else:
+            self.ui.messageViewer.setText("")
+
+        self.nodeDataChanged.emit(self.node.id)
+
     def onBranchDefinitionChanged(self) -> None:
         definition: NodeDefinition | None = self.ui.branchDefinitionCombo.currentData()
         has_definition = definition is not None
@@ -410,9 +433,8 @@ class NodeStack(QtWidgets.QStackedWidget):
                 elif self.node.msbt is not None:
                     if (file := self.ui.msbtCombo.currentText()) != self.node.msbt_name:
                         self.node.set_msbt_file(file)
-                        self.node.label_index = 0
-                    else:
-                        self.node.label_index = self.ui.labelCombo.currentIndex()
+
+                    self.node.label_index = max(0, self.ui.labelCombo.currentIndex())
                 else:
                     self.node.label_index = int(self.ui.labelIndexEdit.text() or 0)
                     self.node.msbt_index = int(self.ui.msbtIndexEdit.text() or 0)

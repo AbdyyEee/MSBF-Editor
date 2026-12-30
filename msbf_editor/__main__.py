@@ -303,6 +303,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.actionLoad_last_configuration.triggered.connect(
             self.onLoadLastConfigClicked
         )
+        self.flowchart_view.view.fileDropped.connect(self.onPathDropped)
 
     def initSettings(self) -> None:
         self.ui.actionShow_Node_Names.setChecked(
@@ -941,6 +942,15 @@ class MainWindow(QtWidgets.QMainWindow):
 
         return False
 
+    def onPathDropped(self, file_path: str) -> None:
+        path = Path(file_path)
+        if path.is_file():
+            if path.suffix != FileExtension.MSBF:
+                return
+            self.setFile(str(path))
+        elif path.is_dir():
+            self.setDirectory(file_path)
+
     def closeEvent(self, event: QtGui.QCloseEvent, /) -> None:
         if self.unsaved and not self.promptUnsavedChanges():
             event.ignore()
@@ -966,21 +976,7 @@ class MainWindow(QtWidgets.QMainWindow):
             event.ignore()
             return
 
-        file_path = urls[0].toLocalFile()
-        path = Path(file_path)
-
-        if path.is_file():
-            if path.suffix != FileExtension.MSBF:
-                event.ignore()
-                return
-
-            self.setFile(str(path))
-        elif path.is_dir():
-            self.setDirectory(file_path)
-        else:
-            event.ignore()
-            return
-
+        self.onPathDropped(urls[0].toLocalFile())
         event.acceptProposedAction()
 
 
