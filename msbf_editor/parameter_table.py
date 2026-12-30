@@ -64,9 +64,7 @@ class DecodedValueDelegate(QtWidgets.QStyledItemDelegate):
     ) -> None:
         editor.setGeometry(option.rect)
 
-    def createEditor(
-        self, parent, option, index: QtCore.QModelIndex
-    ) -> QLineEdit | QComboBox | Switch:
+    def createEditor(self, parent, option, index: QtCore.QModelIndex) -> QLineEdit | QComboBox | Switch:
         if index.column() != DecodedParameterColumn.VALUE:
             return None
 
@@ -125,9 +123,7 @@ class ParameterTable(QtWidgets.QTableView):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        self.horizontalHeader().setSectionResizeMode(
-            QtWidgets.QHeaderView.ResizeMode.Stretch
-        )
+        self.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
 
         self.encoded_model = EncodedParameterModel()
         self.encoded_delegate = EncodedValueDelegate(self)
@@ -153,9 +149,7 @@ class ParameterTable(QtWidgets.QTableView):
 
         for row, field in enumerate(fields.fields.values()):
             if field.datatype in (LMS_DataType.BOOL, LMS_DataType.ENUM):
-                self.openPersistentEditor(
-                    self.decoded_model.index(row, DecodedParameterColumn.VALUE)
-                )
+                self.openPersistentEditor(self.decoded_model.index(row, DecodedParameterColumn.VALUE))
 
     def setEncodedParameters(
         self,

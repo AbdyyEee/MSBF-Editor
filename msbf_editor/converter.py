@@ -33,18 +33,13 @@ def msbf_to_dict(
     compress_branches: bool,
 ) -> list[dict]:
     graph = []
-    node_references = Counter(
-        node.id for entry in flow_data.msbf.flowcharts.values() for node in entry
-    )
+    node_references = Counter(node.id for entry in flow_data.msbf.flowcharts.values() for node in entry)
 
     # Nodes to skip:
     hidden_nodes = set()
     if hidden_entries:
         visible = {
-            node
-            for entry in flow_data.msbf.flowcharts.values()
-            if entry not in hidden_entries
-            for node in entry
+            node for entry in flow_data.msbf.flowcharts.values() if entry not in hidden_entries for node in entry
         }
         hidden = {node for entry in hidden_entries for node in entry}
         hidden_nodes = hidden - visible
@@ -98,9 +93,7 @@ def msbf_to_dict(
                         "node_type": NodeType.BRANCH,
                         "id": node_id,
                         "data": {
-                            "name": node.definition.name
-                            if node.definition is not None
-                            else None,
+                            "name": node.definition.name if node.definition is not None else None,
                             "references": references,
                             "properties": _format_node_properties(node),
                         },
@@ -164,9 +157,7 @@ def msbf_to_dict(
                         "node_type": NodeType.EVENT,
                         "id": node_id,
                         "data": {
-                            "name": node.definition.name
-                            if node.definition is not None
-                            else None,
+                            "name": node.definition.name if node.definition is not None else None,
                             "references": references,
                             "properties": _format_node_properties(node),
                         },
@@ -191,9 +182,7 @@ def msbf_to_dict(
                 else:
                     # Check local jump -> Resolved external jump to an external MSBF -> Unresolved external jump
                     if node.msbf_index is None or node.msbf is flow_data.msbf:
-                        properties = {
-                            "next": flow_data.msbf.flowchart_names[node.next_node]
-                        }
+                        properties = {"next": flow_data.msbf.flowchart_names[node.next_node]}
                     elif node.msbf is not None:
                         external_jump = True
                         properties = {

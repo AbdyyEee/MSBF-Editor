@@ -21,10 +21,7 @@ NODE_COLORS = {
 
 
 def format_node_name(node: LMS_BaseNode) -> str:
-    if (
-        isinstance(node, (LMS_BranchNode, LMS_EventNode))
-        and node.definition is not None
-    ):
+    if isinstance(node, (LMS_BranchNode, LMS_EventNode)) and node.definition is not None:
         return f"{node.definition.name} #{node.id}"
 
     return f"{node.type.name} #{node.id}"
@@ -55,9 +52,7 @@ class FlowchartData(QtCore.QObject):
 
         self.auto_save_system = AutoSaveSystem()
         save = lambda reason: (
-            self.auto_save_system.save(self.msbf, self.msbf_path)
-            if reason != FlowDataChangeReason.Reset
-            else None
+            self.auto_save_system.save(self.msbf, self.msbf_path) if reason != FlowDataChangeReason.Reset else None
         )
         self.flowDataChanged.connect(save)
         self.fileLoaded.connect(lambda: self.auto_save_system.reset())

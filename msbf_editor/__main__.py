@@ -56,9 +56,7 @@ PYPI_URL = f"https://pypi.org/pypi/{INTERNAL_NAME}/json"
 PYLIBMS_URL = "https://github.com/AbdyyEee/PyLibMS"
 BOTW_URL = "https://github.com/zeldamods/event-editor"
 
-OVERVIEW_GUIDE_URL = (
-    "https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/overview.md"
-)
+OVERVIEW_GUIDE_URL = "https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/overview.md"
 CONFIG_GUIDE_URL = "https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/config.md"
 PREVIEW_GUIDE_URL = "https://github.com/AbdyyEee/MSBF-Editor/blob/main/docs/preview.md"
 
@@ -84,8 +82,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.undo_manager = None
 
-        self.files_hidden = False
-        self.sidebar_hidden = False
+        self.files_visible = False
+        self.sidebar_visible = False
 
         self.node_buttons = None
 
@@ -149,12 +147,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.flowchart_view = self.ui.flowchartView
         self.flowchart_view.entry_list = self.ui.entryList
 
-        url = QtCore.QUrl.fromLocalFile(
-            str(self.flow_data.auto_save_system.get_directory())
-        )
-        self.ui.actionOpen_Autosave_Directory.triggered.connect(
-            lambda: QtGui.QDesktopServices.openUrl(url)
-        )
+        url = QtCore.QUrl.fromLocalFile(str(self.flow_data.auto_save_system.get_directory()))
+        self.ui.actionOpen_Autosave_Directory.triggered.connect(lambda: QtGui.QDesktopServices.openUrl(url))
 
         self.undo_manager = UndoManager(self)
 
@@ -193,13 +187,10 @@ class MainWindow(QtWidgets.QMainWindow):
         self.sidebar_collapser.clicked.connect(self.onCollapseSidebarClicked)
         self.ui.tabWidget.currentChanged.connect(self.onTabChanged)
 
-        self.ui.openPathButton.clicked.connect(
-            lambda: open_path(Path(self.msbf_path).parent)
-        )
+        self.ui.openPathButton.clicked.connect(lambda: open_path(Path(self.msbf_path).parent))
         self.ui.openConfigButton.clicked.connect(
             lambda: open_path(
-                self.ui.configWidget.config_model.custom_directory
-                / f"{self.ui.configWidget.config_name}.yaml"
+                self.ui.configWidget.config_model.custom_directory / f"{self.ui.configWidget.config_name}.yaml"
             )
         )
         self.ui.openSourceButton.clicked.connect(lambda: open_path(self.source_path))
@@ -216,9 +207,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.actionOpen_directory.triggered.connect(lambda: self.setDirectory())
         self.ui.actionSave.triggered.connect(lambda: self.saveFile())
         self.ui.actionSave_as.triggered.connect(lambda: self.saveAs())
-        self.ui.actionSet_Source_Path.triggered.connect(
-            self.onSetSourcePathSetTriggered
-        )
+        self.ui.actionSet_Source_Path.triggered.connect(self.onSetSourcePathSetTriggered)
 
         self.undo_manager.stateChanged.connect(self.onUndoStateChanged)
         self.ui.actionUndo.triggered.connect(self.onUndoTriggered)
@@ -227,113 +216,73 @@ class MainWindow(QtWidgets.QMainWindow):
         self.flow_data.fileLoaded.connect(self.undo_manager.reset_data)
         self.flow_data.flowDataChanged.connect(
             lambda reason: (
-                self.undo_manager.add_data(self.flow_data.msbf)
-                if reason != FlowDataChangeReason.Reset
-                else None
+                self.undo_manager.add_data(self.flow_data.msbf) if reason != FlowDataChangeReason.Reset else None
             )
         )
 
-        self.ui.actionSet_MSBT_override.triggered.connect(
-            self.onMBSTOverrideSetTriggered
-        )
-        self.ui.actionReset_message_data.triggered.connect(
-            self.onResetMessageDataClicked
-        )
-        self.ui.actionShow_Node_Names.triggered.connect(
-            self.onNodeNameVisibilityChanged
-        )
-        self.ui.actionShow_Node_Properties.triggered.connect(
-            self.onNodePropertiesVisibilityChanged
-        )
-        self.ui.actionCompress_Branch_Cases.triggered.connect(
-            self.onCompressBranchCasesChanged
-        )
-        self.ui.actionHigh_Refresh_Rate_Mode.triggered.connect(
-            self.onRefreshRateModeChanged
-        )
-        self.ui.actionDisable_Hardware_Acceleration.triggered.connect(
-            self.onHardwareAccelerationChanged
-        )
+        self.ui.actionSet_MSBT_override.triggered.connect(self.onMBSTOverrideSetTriggered)
+        self.ui.actionReset_message_data.triggered.connect(self.onResetMessageDataClicked)
+        self.ui.actionShow_Node_Names.triggered.connect(self.onNodeNameVisibilityChanged)
+        self.ui.actionShow_Node_Properties.triggered.connect(self.onNodePropertiesVisibilityChanged)
+        self.ui.actionCompress_Branch_Cases.triggered.connect(self.onCompressBranchCasesChanged)
+        self.ui.actionHigh_Refresh_Rate_Mode.triggered.connect(self.onRefreshRateModeChanged)
+        self.ui.actionDisable_Hardware_Acceleration.triggered.connect(self.onHardwareAccelerationChanged)
 
         self.ui.actionAbout.triggered.connect(self.onAboutTriggered)
-        self.ui.actionOverview_guide.triggered.connect(
-            lambda: QtGui.QDesktopServices.openUrl(OVERVIEW_GUIDE_URL)
-        )
-        self.ui.actionConfig_guide.triggered.connect(
-            lambda: QtGui.QDesktopServices.openUrl(CONFIG_GUIDE_URL)
-        )
-        self.ui.actionPreviewing_guide.triggered.connect(
-            lambda: QtGui.QDesktopServices.openUrl(PREVIEW_GUIDE_URL)
-        )
+        self.ui.actionOverview_guide.triggered.connect(lambda: QtGui.QDesktopServices.openUrl(OVERVIEW_GUIDE_URL))
+        self.ui.actionConfig_guide.triggered.connect(lambda: QtGui.QDesktopServices.openUrl(CONFIG_GUIDE_URL))
+        self.ui.actionPreviewing_guide.triggered.connect(lambda: QtGui.QDesktopServices.openUrl(PREVIEW_GUIDE_URL))
 
-        unsaved_toggle = lambda reason: (
-            set_unsaved_flag() if reason != FlowDataChangeReason.Reset else None
-        )
+        unsaved_toggle = lambda reason: set_unsaved_flag() if reason != FlowDataChangeReason.Reset else None
         self.flow_data.flowDataChanged.connect(unsaved_toggle)
         autosave_text = lambda: self.statusBar().showMessage(
             f"Autosaved '{Path(self.msbf_path).name}!", STATUSBAR_MESSAGE_MS
         )
         self.flow_data.auto_save_system.autoSaveSuccessful.connect(autosave_text)
-        self.flow_data.flowDataChanged.connect(
-            lambda _: self.ui.nodeWidget.setNodes(self.flow_data)
-        )
+        self.flow_data.flowDataChanged.connect(lambda _: self.ui.nodeWidget.setNodes(self.flow_data))
 
         self.ui.entryList.entry_node_model.flowchartRenamed.connect(
             lambda: self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
         )
         self.flowchart_view.nodeSelected.connect(self.onNodeSelected)
         self.flowchart_view.readySignal.connect(self.onViewReady)
-        self.flowchart_view.externalJumpLoadRequested.connect(
-            self.onExternalJumpLoadRequested
-        )
+        self.flowchart_view.externalJumpLoadRequested.connect(self.onExternalJumpLoadRequested)
 
         self.ui.nodeWidget.jumpToNodeRequested.connect(self.onJumpToNodeRequested)
         self.ui.nodeEditor.jumpToNodeRequested.connect(self.onJumpToNodeRequested)
-        self.ui.nodeEditor.nodeDataChanged.connect(
-            self.flowchart_view.onNodeDataChanged
-        )
+        self.ui.nodeEditor.nodeDataChanged.connect(self.flowchart_view.onNodeDataChanged)
 
         self.flowchart_view.view.nodeDropped.connect(self.onNodeDropped)
 
         self.ui.configWidget.configUpdated.connect(self.onConfigUpdated)
 
-        self.ui.actionLoad_last_configuration.setEnabled(
-            self.ui.configWidget.hasSavedConfig()
-        )
-        self.ui.actionLoad_last_configuration.triggered.connect(
-            self.onLoadLastConfigClicked
-        )
+        self.ui.actionLoad_last_configuration.setEnabled(self.ui.configWidget.hasSavedConfig())
+        self.ui.actionLoad_last_configuration.triggered.connect(self.onLoadLastConfigClicked)
         self.flowchart_view.view.fileDropped.connect(self.onPathDropped)
 
     def initSettings(self) -> None:
-        self.ui.actionShow_Node_Names.setChecked(
-            self.settings.value(Settings.SHOW_NAMES, True, type=bool)
-        )
-        self.ui.actionShow_Node_Properties.setChecked(
-            self.settings.value(Settings.SHOW_PROPERTIES, True, type=bool)
-        )
-        self.ui.actionCompress_Branch_Cases.setChecked(
-            self.settings.value(Settings.COMPRESS_BRANCHES, True, type=bool)
-        )
+        self.ui.actionShow_Node_Names.setChecked(self.settings.value(Settings.SHOW_NAMES, True, type=bool))
+        self.ui.actionShow_Node_Properties.setChecked(self.settings.value(Settings.SHOW_PROPERTIES, True, type=bool))
+        self.ui.actionCompress_Branch_Cases.setChecked(self.settings.value(Settings.COMPRESS_BRANCHES, True, type=bool))
         self.ui.actionHigh_Refresh_Rate_Mode.setChecked(
             self.settings.value(Settings.HIGH_REFRESH_RATE_MODE, False, type=bool)
         )
         self.ui.actionDisable_Hardware_Acceleration.setChecked(
-            self.settings.value(
-                Settings.DISABLE_HARDWARE_ACCELERATION, False, type=bool
-            )
+            self.settings.value(Settings.DISABLE_HARDWARE_ACCELERATION, False, type=bool)
         )
 
+        self.files_visible = self.settings.value(Settings.FILES_VISIBLE, True, type=bool)
+        self.sidebar_visible = self.settings.value(Settings.SIDEBAR_VISIBLE, True, type=bool)
+        self.ui.fileContainer.setVisible(self.files_visible)
+        self.file_collapser.setText("<" if self.files_visible else ">")
+
+        self.ui.sideBar.setVisible(self.sidebar_visible)
+        self.sidebar_collapser.setText(">" if self.sidebar_visible else "<")
+
     def saveSettings(self) -> None:
-        self.settings.setValue(
-            Settings.SHOW_NAMES, self.ui.actionShow_Node_Names.isChecked()
-        )
-        self.settings.setValue(
-            Settings.SHOW_PROPERTIES, self.ui.actionShow_Node_Properties.isChecked()
-        )
-        self.settings.setValue(
-            Settings.COMPRESS_BRANCHES, self.ui.actionCompress_Branch_Cases.isChecked()
-        )
+        self.settings.setValue(Settings.SHOW_NAMES, self.ui.actionShow_Node_Names.isChecked())
+        self.settings.setValue(Settings.SHOW_PROPERTIES, self.ui.actionShow_Node_Properties.isChecked())
+        self.settings.setValue(Settings.COMPRESS_BRANCHES, self.ui.actionCompress_Branch_Cases.isChecked())
         self.settings.setValue(
             Settings.HIGH_REFRESH_RATE_MODE,
             self.ui.actionHigh_Refresh_Rate_Mode.isChecked(),
@@ -342,6 +291,8 @@ class MainWindow(QtWidgets.QMainWindow):
             Settings.DISABLE_HARDWARE_ACCELERATION,
             self.ui.actionDisable_Hardware_Acceleration.isChecked(),
         )
+        self.settings.setValue(Settings.FILES_VISIBLE, self.files_visible)
+        self.settings.setValue(Settings.SIDEBAR_VISIBLE, self.sidebar_visible)
 
     @property
     def has_file(self) -> bool:
@@ -394,17 +345,13 @@ class MainWindow(QtWidgets.QMainWindow):
         self.loadMSBF(msbf, msbf_path)
         self.saveFile(msbf_path)
 
-    def setFile(
-        self, path: str | None = None, msbt_override: MSBT | None = None
-    ) -> None:
+    def setFile(self, path: str | None = None, msbt_override: MSBT | None = None) -> None:
         if self.unsaved and not self.promptUnsavedChanges():
             return
 
         msbf_path = path
         if msbf_path is None:
-            msbf_path, _ = QtWidgets.QFileDialog.getOpenFileName(
-                self, "Open MSBF File", filter=MSBF_FILTER
-            )
+            msbf_path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Open MSBF File", filter=MSBF_FILTER)
 
             if not msbf_path:
                 return
@@ -450,9 +397,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.flow_data.msbf = msbf
 
         self.statusBar().clearMessage()
-        self.statusBar().showMessage(
-            f"Loaded: {self.msbf_filename}", STATUSBAR_MESSAGE_MS
-        )
+        self.statusBar().showMessage(f"Loaded: {self.msbf_filename}", STATUSBAR_MESSAGE_MS)
 
         self.ui.entryList.setNodes(msbf)
         self.flow_data.setMSBF(msbf, self.flow_data.project)
@@ -499,9 +444,7 @@ class MainWindow(QtWidgets.QMainWindow):
         root_path = directory
 
         if root_path is None:
-            root_path = QtWidgets.QFileDialog.getExistingDirectory(
-                self, "Open a directory"
-            )
+            root_path = QtWidgets.QFileDialog.getExistingDirectory(self, "Open a directory")
 
             if not root_path:
                 return
@@ -559,17 +502,13 @@ class MainWindow(QtWidgets.QMainWindow):
         )
 
         if config is None:
-            self.ui.actionLoad_last_configuration.setEnabled(
-                self.ui.configWidget.hasSavedConfig()
-            )
+            self.ui.actionLoad_last_configuration.setEnabled(self.ui.configWidget.hasSavedConfig())
 
         self.setInfoData()
 
     def onLoadLastConfigClicked(self) -> None:
         self.ui.actionLoad_last_configuration.setEnabled(False)
-        self.source_path = (
-            self.settings.value(f"{Settings.SAVED_CONFIGS}/sourcePath") or None
-        )
+        self.source_path = self.settings.value(f"{Settings.SAVED_CONFIGS}/sourcePath") or None
         self.ui.actionReset_message_data.setEnabled(self.source_path is not None)
 
         self.ui.configWidget.loadSavedConfig()
@@ -603,8 +542,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def setSnapshot(self, msbf: MSBF, last_selected_id: int) -> None:
         # Store the names of the entry nodes that are hidden since their objects change after snapshots
         hidden_names = {
-            self.flow_data.msbf.flowchart_names[entry]
-            for entry in self.ui.entryList.entry_node_model.hidden_entries
+            self.flow_data.msbf.flowchart_names[entry] for entry in self.ui.entryList.entry_node_model.hidden_entries
         }
 
         self.flow_data.msbf = msbf
@@ -627,9 +565,7 @@ class MainWindow(QtWidgets.QMainWindow):
         warning = "Warning: a project must be loaded in order to auto-detect MSBT/MSBF file references\n\nSetting the wrong path may cause problems!"
         QtWidgets.QMessageBox.warning(self, "Warning", warning)
 
-        source_path = QtWidgets.QFileDialog.getExistingDirectory(
-            self, "Open a directory"
-        )
+        source_path = QtWidgets.QFileDialog.getExistingDirectory(self, "Open a directory")
 
         if not source_path:
             return
@@ -652,9 +588,7 @@ class MainWindow(QtWidgets.QMainWindow):
         warning = "Warning: all message nodes will utilize the MSBT selected. Only utilize MSBT override when you are sure every message node utilizes a single MSBT, otherwise issues may arise."
         QtWidgets.QMessageBox.warning(self, "Warning", warning)
 
-        msbt_path, _ = QtWidgets.QFileDialog.getOpenFileName(
-            self, "Open MSBT File", filter=MSBT_FILTER
-        )
+        msbt_path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Open MSBT File", filter=MSBT_FILTER)
 
         if not msbt_path:
             return
@@ -685,9 +619,7 @@ class MainWindow(QtWidgets.QMainWindow):
                     return
 
                 msbt = umsbt[selected_msbt]
-                self.flow_data.msbt_override_name = (
-                    f"{Path(msbt_path).stem}_{selected_msbt}"
-                )
+                self.flow_data.msbt_override_name = f"{Path(msbt_path).stem}_{selected_msbt}"
             else:
                 msbt = read_msbt_path(msbt_path, project=self.flow_data.project)
                 self.flow_data.msbt_override_name = Path(msbt_path).name
@@ -722,39 +654,23 @@ class MainWindow(QtWidgets.QMainWindow):
         self.setInfoData()
 
     def onCollapseFilesClicked(self) -> None:
-        if not self.files_hidden:
-            self.ui.fileContainer.setVisible(False)
-            self.file_collapser.setText(">")
-        else:
-            self.ui.fileContainer.setVisible(True)
-            self.file_collapser.setText("<")
-
-        self.files_hidden = self.ui.fileContainer.isHidden()
+        self.files_visible = not self.files_visible
+        self.ui.fileContainer.setVisible(self.files_visible)
+        self.file_collapser.setText("<" if self.files_visible else ">")
 
     def onCollapseSidebarClicked(self) -> None:
-        if not self.sidebar_hidden:
-            self.ui.sideBar.setVisible(False)
-            self.sidebar_collapser.setText("<")
-        else:
-            self.ui.sideBar.setVisible(True)
-            self.sidebar_collapser.setText(">")
-
-        self.sidebar_hidden = self.ui.sideBar.isHidden()
+        self.sidebar_visible = not self.sidebar_visible
+        self.ui.sideBar.setVisible(self.sidebar_visible)
+        self.sidebar_collapser.setText(">" if self.sidebar_visible else "<")
 
     def onNodeNameVisibilityChanged(self) -> None:
-        self.flowchart_view.nodeNameVisibilityChanged.emit(
-            self.ui.actionShow_Node_Names.isChecked()
-        )
+        self.flowchart_view.nodeNameVisibilityChanged.emit(self.ui.actionShow_Node_Names.isChecked())
 
     def onNodePropertiesVisibilityChanged(self) -> None:
-        self.flowchart_view.nodePropertiesVisibilityChanged.emit(
-            self.ui.actionShow_Node_Properties.isChecked()
-        )
+        self.flowchart_view.nodePropertiesVisibilityChanged.emit(self.ui.actionShow_Node_Properties.isChecked())
 
     def onCompressBranchCasesChanged(self) -> None:
-        self.flowchart_view.compress_branch_cases = (
-            self.ui.actionCompress_Branch_Cases.isChecked()
-        )
+        self.flowchart_view.compress_branch_cases = self.ui.actionCompress_Branch_Cases.isChecked()
         if self.has_file:
             self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Reset)
 
@@ -855,9 +771,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def onNodeDropped(self, node_type: LMS_NodeType) -> None:
         if not self.has_file:
-            answer = QtWidgets.QMessageBox.question(
-                self, "New File", "Create a new MSBF file?"
-            )
+            answer = QtWidgets.QMessageBox.question(self, "New File", "Create a new MSBF file?")
             if answer != QtWidgets.QMessageBox.StandardButton.Yes:
                 return
 
@@ -930,9 +844,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 try:
                     write_msbf_path(self.msbf_path, self.flow_data.msbf)
                 except Exception as e:
-                    QtWidgets.QMessageBox.critical(
-                        self, "Writing Error", f"An error occurred when writing!\n{e}"
-                    )
+                    QtWidgets.QMessageBox.critical(self, "Writing Error", f"An error occurred when writing!\n{e}")
                     return False
                 return True
             case QtWidgets.QMessageBox.StandardButton.Discard:
@@ -990,16 +902,12 @@ def check_for_updates() -> None:
     except Exception:
         return
 
-    version_to_tuple = lambda version: tuple(
-        int(value) for value in version.lstrip("v").split(".")
-    )
+    version_to_tuple = lambda version: tuple(int(value) for value in version.lstrip("v").split("."))
 
     if version_to_tuple(latest) <= version_to_tuple(__version__):
         return
 
-    answer = input(
-        f"A new version of {APP_NAME} is available. ({__version__} -> {latest}). Update? (y/n) "
-    )
+    answer = input(f"A new version of {APP_NAME} is available. ({__version__} -> {latest}). Update? (y/n) ")
 
     if answer.strip().lower() in ("y", "yes"):
         if sys.platform == "win32":

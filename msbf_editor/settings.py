@@ -13,5 +13,7 @@ class Settings(StrEnum):
     COMPRESS_BRANCHES = "compressBranches"
     HIGH_REFRESH_RATE_MODE = "highRefreshRateMode"
     DISABLE_HARDWARE_ACCELERATION = "disableHardwareAcceleration"
+    FILES_VISIBLE = "filesVisible"
+    SIDEBAR_VISIBLE = "sideBarVisible"
     SAVED_CONFIGS = "savedConfigData"
     PRESET_SHAS = "presetShas"

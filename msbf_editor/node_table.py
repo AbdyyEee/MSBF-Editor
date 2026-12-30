@@ -16,20 +16,18 @@ class SortableNodeTypeProxy(QtCore.QSortFilterProxyModel):
         self.node_type: LMS_NodeType | None = None
         self.definition: NodeDefinition | None = None
 
-    def filterAcceptsRow(
-        self, source_row: int, source_parent: QtCore.QModelIndex
-    ) -> bool:
+    def filterAcceptsRow(self, source_row: int, source_parent: QtCore.QModelIndex) -> bool:
         index = self.sourceModel().index(source_row, 0, source_parent)
         node: LMS_BaseNode = index.data(QtCore.Qt.ItemDataRole.UserRole)
 
         if self.node_type is not None and node.type != self.node_type:
             return False
 
-        if isinstance(node, (LMS_BranchNode, LMS_EventNode)):
-            if self.definition is not None and node.definition != self.definition:
-                return False
-
-        return True
+        return not (
+            self.definition is not None
+            and isinstance(node, (LMS_BranchNode, LMS_EventNode))
+            and node.definition != self.definition
+        )
 
 
 class NodeTable(QtWidgets.QTableView):
@@ -44,12 +42,8 @@ class NodeTable(QtWidgets.QTableView):
         self.proxy.setSourceModel(self.node_model)
         self.setModel(self.proxy)
 
-        self.setSelectionBehavior(
-            QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows
-        )
-        self.horizontalHeader().setSectionResizeMode(
-            QtWidgets.QHeaderView.ResizeMode.Stretch
-        )
+        self.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
+        self.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
 
         self.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._showCustomContextMenu)
@@ -62,9 +56,7 @@ class NodeTable(QtWidgets.QTableView):
         self.proxy.definition = definition
         self.proxy.invalidateFilter()
 
-    def setNodes(
-        self, flow_data: FlowchartData, nodes: Iterator[LMS_BaseNode] | None = None
-    ) -> None:
+    def setNodes(self, flow_data: FlowchartData, nodes: Iterator[LMS_BaseNode] | None = None) -> None:
         self.flow_data = flow_data
         self.node_model.setNodes(flow_data.msbf, nodes)
 

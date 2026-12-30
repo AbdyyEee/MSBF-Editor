@@ -56,9 +56,7 @@ class FlowchartWebObject(QtCore.QObject):
             return None
 
         hidden_entries = self.view.entry_list.entry_node_model.hidden_entries
-        return msbf_to_dict(
-            self.view.flow_data, hidden_entries, self.view.compress_branch_cases
-        )
+        return msbf_to_dict(self.view.flow_data, hidden_entries, self.view.compress_branch_cases)
 
     @QtCore.Slot()
     def emitReadySignal(self):
@@ -143,9 +141,7 @@ class FlowchartWebView(QWebEngineView):
 
     def dropEvent(self, event: QtGui.QDragEnterEvent, /) -> None:
         if event.mimeData().hasFormat(NODE_MIME):
-            node_type = LMS_NodeType(
-                int.from_bytes(bytes(event.mimeData().data(NODE_MIME)))
-            )
+            node_type = LMS_NodeType(int.from_bytes(bytes(event.mimeData().data(NODE_MIME))))
             self.nodeDropped.emit(node_type)
             event.acceptProposedAction()
         elif event.mimeData().hasUrls():
@@ -217,19 +213,11 @@ class FlowchartView(QtWidgets.QWidget):
     def connectWidgets(self) -> None:
         self.selectRequested.connect(self.web_object.selectRequested)
 
-        self.nodeNameVisibilityChanged.connect(
-            self.web_object.nodeNameVisibilityChanged
-        )
-        self.nodePropertiesVisibilityChanged.connect(
-            self.onNodePropertiesVisibilityChanged
-        )
+        self.nodeNameVisibilityChanged.connect(self.web_object.nodeNameVisibilityChanged)
+        self.nodePropertiesVisibilityChanged.connect(self.onNodePropertiesVisibilityChanged)
 
-        self.entry_list.selectionModel().currentChanged.connect(
-            self.onEntryPointSelected
-        )
-        self.entry_list.entry_node_model.visibilityChanged.connect(
-            self.web_object.flowDataChanged.emit
-        )
+        self.entry_list.selectionModel().currentChanged.connect(self.onEntryPointSelected)
+        self.entry_list.entry_node_model.visibilityChanged.connect(self.web_object.flowDataChanged.emit)
 
         self.flow_data.flowDataChanged.connect(self.onFlowDataChanged)
         self.flow_data.fileLoaded.connect(self.web_object.fileLoaded)
@@ -304,11 +292,7 @@ class FlowchartView(QtWidgets.QWidget):
     def webAddParent(self, node_id: int) -> None:
         node = self.flow_data.msbf[node_id]
 
-        if (
-            new := get_node(
-                self, self.flow_data.msbf, allow_jumps=False, allow_entries=False
-            )
-        ) is None:
+        if (new := get_node(self, self.flow_data.msbf, allow_jumps=False, allow_entries=False)) is None:
             return
 
         # Redirect all existing parents to the new node
@@ -350,9 +334,7 @@ class FlowchartView(QtWidgets.QWidget):
 
         match node:
             case LMS_MessageNode():
-                new = self.flow_data.msbf.add_message_node(
-                    node.label_index, node.msbt_index
-                )
+                new = self.flow_data.msbf.add_message_node(node.label_index, node.msbt_index)
             case LMS_BranchNode():
                 if node.definition is not None:
                     new = self.flow_data.msbf.add_branch_node_definition(
@@ -369,9 +351,7 @@ class FlowchartView(QtWidgets.QWidget):
                         node.definition.name, **node.parameter_value.to_dict()
                     )
                 else:
-                    new = self.flow_data.msbf.add_event_node(
-                        node.parameter_type, node.parameter_value, node.event_id
-                    )
+                    new = self.flow_data.msbf.add_event_node(node.parameter_type, node.parameter_value, node.event_id)
             case LMS_JumpNode():
                 new = self.flow_data.msbf.add_jump_node(node.msbf_index)
                 if node.next_node is not None:
@@ -390,9 +370,7 @@ class FlowchartView(QtWidgets.QWidget):
     def webRemoveNode(self, node_id: int) -> None:
         node = self.flow_data.msbf[node_id]
 
-        answer = QtWidgets.QMessageBox.question(
-            self, "Remove Node", "Are you sure you want to remove this node?"
-        )
+        answer = QtWidgets.QMessageBox.question(self, "Remove Node", "Are you sure you want to remove this node?")
 
         if answer != QtWidgets.QMessageBox.StandardButton.Yes:
             return
@@ -525,11 +503,7 @@ class FlowchartView(QtWidgets.QWidget):
             if answer != QtWidgets.QMessageBox.StandardButton.Yes:
                 return
 
-            path = str(
-                self.flow_data.msbf.source_resolver.file_map[node.msbf_name][
-                    0
-                ].resolve()
-            )
+            path = str(self.flow_data.msbf.source_resolver.file_map[node.msbf_name][0].resolve())
             self.externalJumpLoadRequested.emit(path, node.id)
 
     def webDisplaySharedReferences(self, node_id: int) -> None:

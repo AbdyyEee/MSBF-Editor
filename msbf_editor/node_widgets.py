@@ -36,9 +36,7 @@ def get_node(
         case LMS_NodeType.MESSAGE:
             if msbf.source_resolver is not None:
                 default_file = None
-                for file, found in msbf.source_resolver.map_sources(
-                    msbf.source_resolver.msbt_extension
-                ).items():
+                for file, found in msbf.source_resolver.map_sources(msbf.source_resolver.msbt_extension).items():
                     if found:
                         default_file = file
                         break
@@ -60,9 +58,7 @@ def get_node(
         case LMS_NodeType.EVENT:
             node = msbf.add_event_node(LMS_NodeParameterType.PARAM_32_0, 0, 0)
         case LMS_NodeType.ENTRY:
-            flowchart_name, ok = QtWidgets.QInputDialog.getText(
-                parent, "Name", "Enter flowchart name:"
-            )
+            flowchart_name, ok = QtWidgets.QInputDialog.getText(parent, "Name", "Enter flowchart name:")
 
             if not ok or not flowchart_name:
                 return None
@@ -70,17 +66,13 @@ def get_node(
             try:
                 node = msbf.add_flowchart(flowchart_name)
             except KeyError:
-                QtWidgets.QMessageBox.critical(
-                    parent, "Flowchart Exists", "This flowchart already exists!"
-                )
+                QtWidgets.QMessageBox.critical(parent, "Flowchart Exists", "This flowchart already exists!")
                 return None
 
         case LMS_NodeType.JUMP:
             if msbf.source_resolver is not None:
                 default_file = None
-                for file, found in msbf.source_resolver.map_sources(
-                    FileExtension.MSBF
-                ).items():
+                for file, found in msbf.source_resolver.map_sources(FileExtension.MSBF).items():
                     if found:
                         default_file = file
                         break
@@ -105,9 +97,7 @@ def get_node(
 
 
 class NodeTypeChooserDialog(QtWidgets.QDialog):
-    def __init__(
-        self, parent, allow_jumps: bool = True, allow_entries: bool = True
-    ) -> None:
+    def __init__(self, parent, allow_jumps: bool = True, allow_entries: bool = True) -> None:
         super().__init__(parent)
         self.setWindowTitle("Choose a node type")
 
@@ -121,9 +111,7 @@ class NodeTypeChooserDialog(QtWidgets.QDialog):
         entry_rbutton = QtWidgets.QRadioButton("Entry")
         jump_rbutton = QtWidgets.QRadioButton("Jump")
 
-        button_box = QtWidgets.QDialogButtonBox(
-            QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel
-        )
+        button_box = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
         self.rbutton_group.addButton(message_rbutton, LMS_NodeType.MESSAGE)
         layout.addWidget(message_rbutton)
         self.rbutton_group.addButton(branch_rbutton, LMS_NodeType.BRANCH)
@@ -151,9 +139,7 @@ class NodeTypeChooserDialog(QtWidgets.QDialog):
 
 
 class ReferenceDialog(QtWidgets.QDialog):
-    def __init__(
-        self, flow_data: FlowchartData, references: tuple[int, ...], parent=None
-    ):
+    def __init__(self, flow_data: FlowchartData, references: tuple[int, ...], parent=None):
         super().__init__(parent)
 
         self.setWindowTitle(f"{len(references)} Shared References")
@@ -189,8 +175,7 @@ class NodeDialog(QtWidgets.QDialog):
         layout.setContentsMargins(2, 2, 2, 2)
 
         self.button_box = QtWidgets.QDialogButtonBox(
-            QtWidgets.QDialogButtonBox.StandardButton.Ok
-            | QtWidgets.QDialogButtonBox.StandardButton.Cancel,
+            QtWidgets.QDialogButtonBox.StandardButton.Ok | QtWidgets.QDialogButtonBox.StandardButton.Cancel,
             self,
         )
 
@@ -222,9 +207,7 @@ class NodeWidget(QtWidgets.QWidget):
     def initWidgets(self) -> None:
         self.ui.countLabel.setVisible(False)
         self.ui.countLabel.setRole(TextRole.Caption)
-        self.ui.gotoIDEdit.setValidator(
-            LMS_Validator(LMS_DataType.UINT16, self.ui.gotoIDEdit)
-        )
+        self.ui.gotoIDEdit.setValidator(LMS_Validator(LMS_DataType.UINT16, self.ui.gotoIDEdit))
 
         node_types = [
             ("All", None),
@@ -250,9 +233,7 @@ class NodeWidget(QtWidgets.QWidget):
 
     def selectedNode(self) -> LMS_BaseNode | None:
         index = self.ui.nodeTable.currentIndex()
-        return (
-            None if not index.isValid() else index.data(QtCore.Qt.ItemDataRole.UserRole)
-        )
+        return None if not index.isValid() else index.data(QtCore.Qt.ItemDataRole.UserRole)
 
     def setNodes(self, flow_data: FlowchartData) -> None:
         self.flow_data = flow_data
@@ -279,9 +260,7 @@ class NodeWidget(QtWidgets.QWidget):
             self.ui.definitionCombo.setEnabled(True)
             definitions: Mapping[int, NodeDefinition] = getattr(
                 self.flow_data.node_config,
-                "branch_definitions"
-                if node_type is LMS_NodeType.BRANCH
-                else "event_definitions",
+                "branch_definitions" if node_type is LMS_NodeType.BRANCH else "event_definitions",
             )
             self.ui.definitionCombo.addItem("All")
             for definition in definitions.values():
@@ -297,10 +276,7 @@ class NodeWidget(QtWidgets.QWidget):
         if self.flow_data is None or self.flow_data.msbf is None:
             return
 
-        if (
-            get_node(self, self.flow_data.msbf, allow_entries=self.allow_entries)
-            is None
-        ):
+        if get_node(self, self.flow_data.msbf, allow_entries=self.allow_entries) is None:
             return
 
         self.ui.nodeTable.setNodes(self.flow_data)
@@ -321,8 +297,6 @@ class NodeWidget(QtWidgets.QWidget):
             return
 
         row = self.ui.nodeTable.node_model.nodes.index(self.flow_data.msbf[node_id])
-        index = self.ui.nodeTable.proxy.mapFromSource(
-            self.ui.nodeTable.proxy.sourceModel().index(row, 0)
-        )
+        index = self.ui.nodeTable.proxy.mapFromSource(self.ui.nodeTable.proxy.sourceModel().index(row, 0))
         self.ui.nodeTable.setCurrentIndex(index)
         self.ui.nodeTable.scrollTo(index)

@@ -31,11 +31,7 @@ class ConfigModel(QtCore.QAbstractListModel):
         self.local_files: tuple[str, ...] = None
 
         # Fallback for default PyLibMS game presets in case user is offline
-        self.preset_files = tuple(
-            name
-            for name in get_args(TitleConfig.GAME_PRESET)
-            if name not in HIDDEN_CONFIGS
-        )
+        self.preset_files = tuple(name for name in get_args(TitleConfig.GAME_PRESET) if name not in HIDDEN_CONFIGS)
 
     @property
     def configs(self) -> tuple[str, ...]:
@@ -44,9 +40,7 @@ class ConfigModel(QtCore.QAbstractListModel):
     def setPresets(self, preset_sha_map: dict[str, str]) -> None:
         self.beginResetModel()
         self.remote_shas = preset_sha_map
-        self.preset_files = tuple(
-            name for name in preset_sha_map if name not in HIDDEN_CONFIGS
-        )
+        self.preset_files = tuple(name for name in preset_sha_map if name not in HIDDEN_CONFIGS)
         self.endResetModel()
 
     def configHasUpdate(self, config: str) -> bool:
@@ -64,9 +58,7 @@ class ConfigModel(QtCore.QAbstractListModel):
     def setMode(self, mode: ConfigMode) -> None:
         self.beginResetModel()
         self.mode = mode
-        self.local_files = tuple(
-            [path.stem for path in self.custom_directory.glob("*.yaml")]
-        )
+        self.local_files = tuple([path.stem for path in self.custom_directory.glob("*.yaml")])
         self.endResetModel()
 
     def rowCount(self, parent) -> int:
@@ -80,11 +72,7 @@ class ConfigModel(QtCore.QAbstractListModel):
 
         match role:
             case QtCore.Qt.ItemDataRole.DisplayRole:
-                return (
-                    f"{config} (Update available)"
-                    if self.configHasUpdate(config)
-                    else config
-                )
+                return f"{config} (Update available)" if self.configHasUpdate(config) else config
             case QtCore.Qt.ItemDataRole.UserRole:
                 return config
             case QtCore.Qt.ItemDataRole.DecorationRole:

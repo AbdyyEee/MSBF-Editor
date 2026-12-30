@@ -24,9 +24,7 @@ class DecodedParameterModel(QtCore.QAbstractTableModel):
         self.field_map: LMS_FieldMap | None = None
         self.values: dict[str, FieldValue] | None = None
 
-    def flags(
-        self, index: QtCore.QModelIndex | QtCore.QPersistentModelIndex, /
-    ) -> QtCore.Qt.ItemFlag:
+    def flags(self, index: QtCore.QModelIndex | QtCore.QPersistentModelIndex, /) -> QtCore.Qt.ItemFlag:
         if not index.isValid():
             return QtCore.Qt.ItemFlag.NoItemFlags
 
@@ -67,9 +65,7 @@ class DecodedParameterModel(QtCore.QAbstractTableModel):
 
         return None
 
-    def setData(
-        self, index: QtCore.QModelIndex, value: Any, role: QtCore.Qt.ItemDataRole
-    ) -> bool:
+    def setData(self, index: QtCore.QModelIndex, value: Any, role: QtCore.Qt.ItemDataRole) -> bool:
         if not index.isValid() or role != QtCore.Qt.ItemDataRole.EditRole:
             return False
 
@@ -118,9 +114,7 @@ class EncodedParameterModel(QtCore.QAbstractTableModel):
         self.parameter: int | str | tuple[int, ...] | None = None
         self.parameter_type: LMS_NodeParameterType = None
 
-    def flags(
-        self, index: QtCore.QModelIndex | QtCore.QPersistentModelIndex, /
-    ) -> QtCore.Qt.ItemFlag:
+    def flags(self, index: QtCore.QModelIndex | QtCore.QPersistentModelIndex, /) -> QtCore.Qt.ItemFlag:
         if not index.isValid():
             return QtCore.Qt.ItemFlag.NoItemFlags
 
@@ -163,9 +157,7 @@ class EncodedParameterModel(QtCore.QAbstractTableModel):
     def columnCount(self, parent) -> int:
         return 0 if self.parameter is None else len(EncodedParameterColumn)
 
-    def setData(
-        self, index: QtCore.QModelIndex, value: Any, role: QtCore.Qt.ItemDataRole
-    ) -> bool:
+    def setData(self, index: QtCore.QModelIndex, value: Any, role: QtCore.Qt.ItemDataRole) -> bool:
         if not index.isValid() or role != QtCore.Qt.ItemDataRole.EditRole:
             return False
 
@@ -199,9 +191,7 @@ class EncodedParameterModel(QtCore.QAbstractTableModel):
                 match index.column():
                     case EncodedParameterColumn.DATATYPE:
                         if isinstance(self.parameter, tuple):
-                            return self.parameter_type.sliced_datatype[
-                                index.row()
-                            ].name.lower()
+                            return self.parameter_type.sliced_datatype[index.row()].name.lower()
                         elif isinstance(self.parameter, str):
                             return "string"
                         else:

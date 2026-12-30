@@ -42,18 +42,10 @@ class EntryNodeModel(QtCore.QAbstractListModel):
         self.beginResetModel()
         self.msbf = msbf
 
-        self.entries = (
-            list(self.msbf.flowcharts.values())
-            if self.msbf and self.msbf.flowcharts
-            else []
-        )
+        self.entries = list(self.msbf.flowcharts.values()) if self.msbf and self.msbf.flowcharts else []
 
         if self.msbf is not None and hidden_names is not None:
-            self.hidden_entries = {
-                entry
-                for name, entry in self.msbf.flowcharts.items()
-                if name in hidden_names
-            }
+            self.hidden_entries = {entry for name, entry in self.msbf.flowcharts.items() if name in hidden_names}
         else:
             self.hidden_entries.clear()
 
@@ -84,15 +76,8 @@ class EntryNodeModel(QtCore.QAbstractListModel):
         if role != QtCore.Qt.ItemDataRole.EditRole or not index.isValid():
             return False
 
-        if (
-            not isinstance(value, str)
-            or not value
-            or re.match(r"^Event(\d)+$", value) is not None
-            or value == "*j32"
-        ):
-            QtWidgets.QMessageBox.critical(
-                None, "Cannot rename", f'"{value}" is an invalid entry node name.'
-            )
+        if not isinstance(value, str) or not value or re.match(r"^Event(\d)+$", value) is not None or value == "*j32":
+            QtWidgets.QMessageBox.critical(None, "Cannot rename", f'"{value}" is an invalid entry node name.')
             return False
 
         flowchart_name = self.msbf.flowchart_names[self.entries[index.row()]]
@@ -121,11 +106,7 @@ class EntryNodeModel(QtCore.QAbstractListModel):
                 if self.entries[index.row()] in self.hidden_entries:
                     return FADED_BRUSH
             case QtCore.Qt.ItemDataRole.DecorationRole:
-                return (
-                    self.hidden_icon
-                    if self.entries[index.row()] in self.hidden_entries
-                    else self.visible_icon
-                )
+                return self.hidden_icon if self.entries[index.row()] in self.hidden_entries else self.visible_icon
             case QtCore.Qt.ItemDataRole.UserRole:
                 return self.entries[index.row()]
             case (

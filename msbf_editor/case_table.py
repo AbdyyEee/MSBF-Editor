@@ -17,9 +17,7 @@ class CaseTable(QtWidgets.QTableView):
         self.branch_model = BranchNodeModel()
         self.setModel(self.branch_model)
 
-        self.horizontalHeader().setSectionResizeMode(
-            QtWidgets.QHeaderView.ResizeMode.Stretch
-        )
+        self.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
         self.customContextMenuRequested.connect(self._showCustomContextMenu)
 
     def setNode(self, node: LMS_BranchNode, flow_data: FlowchartData) -> None:
@@ -46,16 +44,12 @@ class CaseTable(QtWidgets.QTableView):
 
         if case.row() != len(self.node.branches) - 1:
             move_down_action = QtGui.QAction("Move case down", self)
-            move_down_action.triggered.connect(
-                lambda: self._moveCase(case.row(), False)
-            )
+            move_down_action.triggered.connect(lambda: self._moveCase(case.row(), False))
             menu.addAction(move_down_action)
 
         if case_selected is not None:
             jump_to_action = QtGui.QAction("Jump to case", self)
-            jump_to_action.triggered.connect(
-                lambda _: self.jumpToCaseRequested.emit(case_selected.id)
-            )
+            jump_to_action.triggered.connect(lambda _: self.jumpToCaseRequested.emit(case_selected.id))
             menu.addAction(jump_to_action)
 
         menu.exec(self.viewport().mapToGlobal(pos))

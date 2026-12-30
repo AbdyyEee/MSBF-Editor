@@ -99,9 +99,7 @@ class NodeModel(QtCore.QAbstractTableModel):
                             return "-"
                         return getattr(
                             node,
-                            "condition_id"
-                            if isinstance(node, LMS_BranchNode)
-                            else "event_id",
+                            "condition_id" if isinstance(node, LMS_BranchNode) else "event_id",
                         )
                     case NodeModelColumn.NEXT:
                         if isinstance(node, LMS_BranchNode):
@@ -113,11 +111,7 @@ class NodeModel(QtCore.QAbstractTableModel):
                         else:
                             return get_node_name(node.next_node, self.msbf)
                     case NodeModelColumn.PROPERTIES:
-                        return (
-                            "-"
-                            if isinstance(node, LMS_EntryNode)
-                            else _format_encoded_paramters(node)
-                        )
+                        return "-" if isinstance(node, LMS_EntryNode) else _format_encoded_paramters(node)
                     case _:
                         return "-"
 
@@ -126,9 +120,8 @@ class NodeModel(QtCore.QAbstractTableModel):
             case QtCore.Qt.ItemDataRole.DecorationRole:
                 if index.column() == NodeModelColumn.NAME:
                     return self.icons[node.type]
-                elif index.column() == NodeModelColumn.NEXT:
-                    if node.next_node is not None:
-                        return self.icons[node.next_node.type]
+                elif index.column() == NodeModelColumn.NEXT and node.next_node is not None:
+                    return self.icons[node.next_node.type]
             case _:
                 return None
 
@@ -158,9 +151,7 @@ def _format_encoded_paramters(node: LMS_BaseNode) -> str:
             if node.msbt is not None and 0 <= node.label_index < len(node.msbt):
                 return repr({"msbt": node.msbt_name, "label": node.msbt_entry.name})
             else:
-                return repr(
-                    {"msbt_index": node.msbt_index, "label_index": node.label_index}
-                )
+                return repr({"msbt_index": node.msbt_index, "label_index": node.label_index})
         case LMS_BranchNode() | LMS_EventNode():
             return (
                 repr(node.parameter_value)

@@ -58,9 +58,7 @@ class NodeEditor(QtWidgets.QWidget):
         self.ui.labelContainer.setVisible(True)
         self.ui.applyContainer.setVisible(False)
         self.ui.nodeLabel.setText(format_node_name(node))
-        self.ui.nodeFrame.setStyleSheet(
-            f"QFrame {{ background-color: {NODE_COLORS[node.type]}; border-radius: 2px; }}"
-        )
+        self.ui.nodeFrame.setStyleSheet(f"QFrame {{ background-color: {NODE_COLORS[node.type]}; border-radius: 2px; }}")
         self.ui.nodeStack.setData(node, flow_data)
 
         match node:

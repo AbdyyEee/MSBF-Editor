@@ -62,9 +62,7 @@ class PresetDownloader(QtCore.QObject):
             if reply.error() != QtNetwork.QNetworkReply.NetworkError.NoError:
                 self.downloadFailed.emit(reply.errorString())
                 return
-            entries: list[dict[str, Any]] = json.loads(
-                bytes(reply.readAll()).decode("utf-8")
-            )
+            entries: list[dict[str, Any]] = json.loads(bytes(reply.readAll()).decode("utf-8"))
             presets = {Path(entry["name"]).stem: entry["sha"] for entry in entries}
             self.presetListFetched.emit(presets)
         finally:
@@ -112,12 +110,8 @@ class ConfigWidget(QtWidgets.QWidget):
 
         self.definition_model = DefinitionModel()
         self.ui.definitionTree.setModel(self.definition_model)
-        self.ui.definitionTree.header().setSectionResizeMode(
-            0, QtWidgets.QHeaderView.ResizeMode.Stretch
-        )
-        self.ui.definitionTree.header().setSectionResizeMode(
-            1, QtWidgets.QHeaderView.ResizeMode.ResizeToContents
-        )
+        self.ui.definitionTree.header().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeMode.Stretch)
+        self.ui.definitionTree.header().setSectionResizeMode(1, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
 
         self.ui.applyButton.setEnabled(False)
         self.ui.resetButton.setEnabled(False)
@@ -130,14 +124,10 @@ class ConfigWidget(QtWidgets.QWidget):
         self.onConfigControlChanged()
 
     def connectWidgets(self) -> None:
-        self.ui.configList.selectionModel().currentChanged.connect(
-            self.onConfigSelectionChanged
-        )
+        self.ui.configList.selectionModel().currentChanged.connect(self.onConfigSelectionChanged)
         self.ui.configControl.currentIndexChanged.connect(self.onConfigControlChanged)
         self.ui.nodeConfigCombo.activated.connect(self.onDefinitionControlChanged)
-        self.ui.definitionControl.currentIndexChanged.connect(
-            self.onDefinitionControlChanged
-        )
+        self.ui.definitionControl.currentIndexChanged.connect(self.onDefinitionControlChanged)
 
         self.ui.applyButton.clicked.connect(self.emitConfigUpdated)
         self.ui.resetButton.clicked.connect(self.onResetButtonClicked)
@@ -148,9 +138,7 @@ class ConfigWidget(QtWidgets.QWidget):
         self.preset_downloader.downloadFailed.connect(self.onDownloadFailed)
         self.preset_downloader.presetListFetched.connect(self.config_model.setPresets)
 
-        self.ui.openDirectoryButton.clicked.connect(
-            lambda: open_path(self.config_model.custom_directory)
-        )
+        self.ui.openDirectoryButton.clicked.connect(lambda: open_path(self.config_model.custom_directory))
 
     def getLoadedConfigLabel(self) -> str:
         if self.config_name is None:
@@ -160,11 +148,7 @@ class ConfigWidget(QtWidgets.QWidget):
         node_config_text = self.ui.nodeConfigCombo.currentText()
 
         if project_text and node_config_text:
-            suffix = (
-                project_text
-                if project_text == node_config_text
-                else f"{project_text} / {node_config_text}"
-            )
+            suffix = project_text if project_text == node_config_text else f"{project_text} / {node_config_text}"
         elif project_text or node_config_text:
             suffix = project_text or node_config_text
         else:
@@ -178,9 +162,7 @@ class ConfigWidget(QtWidgets.QWidget):
         umsbt_language: str | None = self.ui.languageCombo.currentData()
 
         self.settings.setValue(f"{Settings.SAVED_CONFIGS}/name", self.config_name)
-        self.settings.setValue(
-            f"{Settings.SAVED_CONFIGS}/project", self.ui.projectCombo.currentText()
-        )
+        self.settings.setValue(f"{Settings.SAVED_CONFIGS}/project", self.ui.projectCombo.currentText())
         self.settings.setValue(
             f"{Settings.SAVED_CONFIGS}/nodeConfig",
             self.ui.nodeConfigCombo.currentText(),
@@ -204,9 +186,7 @@ class ConfigWidget(QtWidgets.QWidget):
         try:
             config = TitleConfig.load_file(path)
         except Exception as e:
-            QtWidgets.QMessageBox.critical(
-                self, "Load Error", f"An error occurred loading the config.\n\n{e}"
-            )
+            QtWidgets.QMessageBox.critical(self, "Load Error", f"An error occurred loading the config.\n\n{e}")
             return
 
         self.ui.projectCombo.clear()
@@ -234,9 +214,7 @@ class ConfigWidget(QtWidgets.QWidget):
                 if i > 0:
                     self.ui.languageCombo.insertSeparator(self.ui.languageCombo.count())
                 for usmbt_language in language:
-                    self.ui.languageCombo.addItem(
-                        f"{region} - {usmbt_language}", usmbt_language
-                    )
+                    self.ui.languageCombo.addItem(f"{region} - {usmbt_language}", usmbt_language)
 
         if project_name is not None:
             self.ui.projectCombo.setCurrentText(project_name)
@@ -254,9 +232,7 @@ class ConfigWidget(QtWidgets.QWidget):
         self.emitConfigUpdated()
 
     def hasSavedConfig(self) -> bool:
-        if (
-            config_name := self.settings.value(f"{Settings.SAVED_CONFIGS}/name")
-        ) is None:
+        if (config_name := self.settings.value(f"{Settings.SAVED_CONFIGS}/name")) is None:
             return False
 
         return (self.config_model.custom_directory / f"{config_name}.yaml").exists()
@@ -268,12 +244,8 @@ class ConfigWidget(QtWidgets.QWidget):
             return
 
         project_name = self.settings.value(f"{Settings.SAVED_CONFIGS}/project") or None
-        node_config_name = (
-            self.settings.value(f"{Settings.SAVED_CONFIGS}/nodeConfig") or None
-        )
-        umsbt_language = (
-            self.settings.value(f"{Settings.SAVED_CONFIGS}/umsbtLanguage") or None
-        )
+        node_config_name = self.settings.value(f"{Settings.SAVED_CONFIGS}/nodeConfig") or None
+        umsbt_language = self.settings.value(f"{Settings.SAVED_CONFIGS}/umsbtLanguage") or None
 
         self.loadConfig(config_name, project_name, node_config_name, umsbt_language)
 
@@ -283,9 +255,7 @@ class ConfigWidget(QtWidgets.QWidget):
             return
 
         config: str = selected.data(QtCore.Qt.ItemDataRole.UserRole)
-        self.ui.downloadButton.setText(
-            "Update" if self.config_model.configHasUpdate(config) else "Download"
-        )
+        self.ui.downloadButton.setText("Update" if self.config_model.configHasUpdate(config) else "Download")
 
     def onConfigControlChanged(self) -> None:
         mode = ConfigMode(self.ui.configControl.currentIndex())
@@ -297,9 +267,7 @@ class ConfigWidget(QtWidgets.QWidget):
         self.config_model.setMode(mode)
 
     def onDefinitionControlChanged(self) -> None:
-        node_type: LMS_NodeType.BRANCH | LMS_NodeType.EVENT = (
-            self.ui.definitionControl.currentData()
-        )
+        node_type: LMS_NodeType.BRANCH | LMS_NodeType.EVENT = self.ui.definitionControl.currentData()
 
         if not (node_config := self.ui.nodeConfigCombo.currentData()):
             return
@@ -316,9 +284,7 @@ class ConfigWidget(QtWidgets.QWidget):
         config_name: str = index.data(QtCore.Qt.ItemDataRole.UserRole)
         self.ui.downloadButton.setEnabled(False)
 
-        self.progress_dialog = QtWidgets.QProgressDialog(
-            f"Downloading {config_name}...", None, 0, 0, self
-        )
+        self.progress_dialog = QtWidgets.QProgressDialog(f"Downloading {config_name}...", None, 0, 0, self)
         self.progress_dialog.setWindowTitle("Downloading")
         self.progress_dialog.setMinimumDuration(0)
         self.progress_dialog.setMinimumHeight(MINIMUM_PROGRESS_HEIGHT)
@@ -338,18 +304,14 @@ class ConfigWidget(QtWidgets.QWidget):
         self.config_model.setMode(ConfigMode.LOCAL)
         self.ui.configControl.setCurrentIndex(ConfigMode.LOCAL)
 
-        QtWidgets.QMessageBox.information(
-            self, "Config Downloaded", f"Config '{game}' downloaded successfully!"
-        )
+        QtWidgets.QMessageBox.information(self, "Config Downloaded", f"Config '{game}' downloaded successfully!")
 
     def onDownloadFailed(self, error: str) -> None:
         if self.progress_dialog is not None:
             self.progress_dialog.close()
 
         self.ui.downloadButton.setEnabled(True)
-        QtWidgets.QMessageBox.information(
-            self, "Download Failed", f"Download failed.\n\n{error}"
-        )
+        QtWidgets.QMessageBox.information(self, "Download Failed", f"Download failed.\n\n{error}")
 
     def onResetButtonClicked(self) -> None:
         self.config = None
@@ -367,9 +329,7 @@ class ConfigWidget(QtWidgets.QWidget):
         self.configUpdated.emit(None, None, None, None)
 
     def onGenerateButtonClicked(self) -> None:
-        msbp_path, _ = QtWidgets.QFileDialog.getOpenFileName(
-            self, "Open MSBP File", filter=MSBP_FILTER
-        )
+        msbp_path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Open MSBP File", filter=MSBP_FILTER)
 
         if not msbp_path:
             return
@@ -384,21 +344,15 @@ class ConfigWidget(QtWidgets.QWidget):
             )
             return
 
-        name, ok = QtWidgets.QInputDialog.getText(
-            self, "Enter Game", "Enter the game name (will be the config name) "
-        )
+        name, ok = QtWidgets.QInputDialog.getText(self, "Enter Game", "Enter the game name (will be the config name) ")
 
         if not name or not ok:
             return
 
         try:
-            TitleConfig.generate_file(
-                self.config_model.custom_directory / f"{name}.yaml", name, msbp
-            )
+            TitleConfig.generate_file(self.config_model.custom_directory / f"{name}.yaml", name, msbp)
         except Exception as e:
-            QtWidgets.QMessageBox.critical(
-                self, "Config Error", f"An error occurred generating the config.\n\n{e}"
-            )
+            QtWidgets.QMessageBox.critical(self, "Config Error", f"An error occurred generating the config.\n\n{e}")
             return
 
         self.ui.configControl.setCurrentIndex(ConfigMode.LOCAL)

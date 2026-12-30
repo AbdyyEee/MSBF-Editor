@@ -34,9 +34,7 @@ class AutoSaveSystem(QtCore.QObject):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self._save_dir: Path | None = None
-        save_dir = QtCore.QStandardPaths.writableLocation(
-            QtCore.QStandardPaths.AppLocalDataLocation
-        )
+        save_dir = QtCore.QStandardPaths.writableLocation(QtCore.QStandardPaths.AppLocalDataLocation)
         if not save_dir:
             return
         self._save_dir = Path(save_dir)
@@ -62,16 +60,12 @@ class AutoSaveSystem(QtCore.QObject):
             if not msbf or not self._save_dir:
                 return
             time_stamp = datetime.datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
-            path = (
-                self._save_dir / f"{os.path.basename(msbf_path)}_{time_stamp}.bak.msbf"
-            )
+            path = self._save_dir / f"{os.path.basename(msbf_path)}_{time_stamp}.bak.msbf"
             try:
                 write_msbf_path(str(path), msbf)
                 self._current_save_idx = (self._current_save_idx + 1) % 10
                 self.autoSaveSuccessful.emit(str(path))
             except Exception:
-                sys.stderr.write(
-                    f"!!! Autosave failed !!!\n{traceback.format_exc()}\n\n"
-                )
+                sys.stderr.write(f"!!! Autosave failed !!!\n{traceback.format_exc()}\n\n")
 
         self._queue.add_task(do_write)

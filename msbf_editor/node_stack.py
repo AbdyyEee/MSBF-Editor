@@ -57,9 +57,7 @@ class NodeStack(QtWidgets.QStackedWidget):
         self.ui.msbfLabel.setRole(TextRole.Caption)
 
         self.ui.emptyStatePage.setTitle("No node selected")
-        self.ui.emptyStatePage.setDescription(
-            "Select a node in the flowchart to view and edit its properties."
-        )
+        self.ui.emptyStatePage.setDescription("Select a node in the flowchart to view and edit its properties.")
 
         for param_type in LMS_NodeParameterType:
             if param_type is LMS_NodeParameterType.NONE:
@@ -69,66 +67,36 @@ class NodeStack(QtWidgets.QStackedWidget):
             self.ui.eventPTCombo.addItem(param_type.name, param_type)
 
     def connectWidgets(self) -> None:
-        self.ui.labelIndexEdit.textEdited.connect(
-            lambda: self.nodeDataChanged.emit(self.node.id)
-        )
-        self.ui.msbtIndexEdit.textEdited.connect(
-            lambda: self.nodeDataChanged.emit(self.node.id)
-        )
+        self.ui.labelIndexEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
+        self.ui.msbtIndexEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
         self.ui.msbtCombo.activated.connect(self.onMSBTChanged)
         self.ui.labelCombo.activated.connect(self.onLabelChanged)
 
         self.ui.branchPTCombo.activated.connect(self.onBranchPTChanged)
         self.ui.eventPTCombo.activated.connect(self.onEventPTChanged)
-        self.ui.branchParameterTable.parameterDataChanged.connect(
-            lambda: self.nodeDataChanged.emit(self.node.id)
-        )
-        self.ui.conditionIDEdit.textEdited.connect(
-            lambda: self.nodeDataChanged.emit(self.node.id)
-        )
+        self.ui.branchParameterTable.parameterDataChanged.connect(lambda: self.nodeDataChanged.emit(self.node.id))
+        self.ui.conditionIDEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
         self.ui.branchDefinitionCombo.activated.connect(self.onBranchDefinitionChanged)
 
-        self.ui.eventParameterTable.parameterDataChanged.connect(
-            lambda: self.nodeDataChanged.emit(self.node.id)
-        )
-        self.ui.eventIDEdit.textEdited.connect(
-            lambda: self.nodeDataChanged.emit(self.node.id)
-        )
+        self.ui.eventParameterTable.parameterDataChanged.connect(lambda: self.nodeDataChanged.emit(self.node.id))
+        self.ui.eventIDEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
         self.ui.eventDefinitionCombo.activated.connect(self.onEventDefinitionChanged)
 
         self.ui.msbfCombo.activated.connect(self.onJumpMSBFFileChanged)
-        self.ui.msbfIndexEdit.textEdited.connect(
-            lambda: self.nodeDataChanged.emit(self.node.id)
-        )
+        self.ui.msbfIndexEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
         self.ui.msbfSwitch.clicked.connect(self.onMSBFSwitchTriggered)
-        self.ui.targetCombo.activated.connect(
-            lambda: self.nodeDataChanged.emit(self.node.id)
-        )
-        self.ui.nextNodeIDEdit.textEdited.connect(
-            lambda: self.nodeDataChanged.emit(self.node.id)
-        )
+        self.ui.targetCombo.activated.connect(lambda: self.nodeDataChanged.emit(self.node.id))
+        self.ui.nextNodeIDEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
 
         self.ui.caseTable.jumpToCaseRequested.connect(self.jumpToCaseRequested)
 
     def setValidators(self) -> None:
-        self.ui.labelIndexEdit.setValidator(
-            LMS_Validator(LMS_DataType.UINT16, self.ui.labelIndexEdit)
-        )
-        self.ui.msbtIndexEdit.setValidator(
-            LMS_Validator(LMS_DataType.UINT16, self.ui.msbtIndexEdit)
-        )
-        self.ui.conditionIDEdit.setValidator(
-            LMS_Validator(LMS_DataType.UINT16, self.ui.conditionIDEdit)
-        )
-        self.ui.eventIDEdit.setValidator(
-            LMS_Validator(LMS_DataType.UINT16, self.ui.eventIDEdit)
-        )
-        self.ui.msbfIndexEdit.setValidator(
-            LMS_Validator(LMS_DataType.UINT16, self.ui.msbfIndexEdit)
-        )
-        self.ui.nextNodeIDEdit.setValidator(
-            LMS_Validator(LMS_DataType.UINT16, self.ui.nextNodeIDEdit)
-        )
+        self.ui.labelIndexEdit.setValidator(LMS_Validator(LMS_DataType.UINT16, self.ui.labelIndexEdit))
+        self.ui.msbtIndexEdit.setValidator(LMS_Validator(LMS_DataType.UINT16, self.ui.msbtIndexEdit))
+        self.ui.conditionIDEdit.setValidator(LMS_Validator(LMS_DataType.UINT16, self.ui.conditionIDEdit))
+        self.ui.eventIDEdit.setValidator(LMS_Validator(LMS_DataType.UINT16, self.ui.eventIDEdit))
+        self.ui.msbfIndexEdit.setValidator(LMS_Validator(LMS_DataType.UINT16, self.ui.msbfIndexEdit))
+        self.ui.nextNodeIDEdit.setValidator(LMS_Validator(LMS_DataType.UINT16, self.ui.nextNodeIDEdit))
 
     def setData(self, node: LMS_BaseNode, flow_data: FlowchartData) -> None:
         self.node = node
@@ -159,9 +127,7 @@ class NodeStack(QtWidgets.QStackedWidget):
             self.ui.msbtCombo.setEnabled(not node.uses_msbt_override)
 
             if not node.uses_msbt_override:
-                msbt_sources = flow_data.msbf.source_resolver.map_sources(
-                    flow_data.msbf.source_resolver.msbt_extension
-                )
+                msbt_sources = flow_data.msbf.source_resolver.map_sources(flow_data.msbf.source_resolver.msbt_extension)
 
                 for i, (file, found) in enumerate(msbt_sources.items()):
                     self.ui.msbtCombo.addItem(file)
@@ -201,9 +167,7 @@ class NodeStack(QtWidgets.QStackedWidget):
 
         self.ui.branchPTCombo.setEnabled(not has_definition)
         self.ui.branchDefinitionCombo.setEnabled(flow_data.node_config is not None)
-        self.ui.branchDefinitionCombo.setCurrentText(
-            node.definition.name if has_definition else "<CUSTOM>"
-        )
+        self.ui.branchDefinitionCombo.setCurrentText(node.definition.name if has_definition else "<CUSTOM>")
 
         self.ui.caseTable.setNode(node, flow_data)
         self.ui.branchParameterTable.setNode(node)
@@ -222,9 +186,7 @@ class NodeStack(QtWidgets.QStackedWidget):
         self.ui.eventIDEdit.setEnabled(not has_definition)
         self.ui.eventPTCombo.setEnabled(not has_definition)
         self.ui.eventDefinitionCombo.setEnabled(flow_data.node_config is not None)
-        self.ui.eventDefinitionCombo.setCurrentText(
-            node.definition.name if has_definition else "<CUSTOM>"
-        )
+        self.ui.eventDefinitionCombo.setCurrentText(node.definition.name if has_definition else "<CUSTOM>")
         self.ui.eventParameterTable.setNode(node)
 
     def _setJumpData(self, node: LMS_JumpNode, flow_data: FlowchartData) -> None:
@@ -244,9 +206,7 @@ class NodeStack(QtWidgets.QStackedWidget):
             self.ui.targetCombo.setEnabled(True)
             self.ui.msbfSwitch.setText("Define target")
 
-            msbf_sources = flow_data.msbf.source_resolver.map_sources(
-                FileExtension.MSBF
-            )
+            msbf_sources = flow_data.msbf.source_resolver.map_sources(FileExtension.MSBF)
             for i, (file, found) in enumerate(msbf_sources.items()):
                 self.ui.msbfCombo.addItem(file)
                 self.ui.msbfCombo.model().item(i).setEnabled(found)
@@ -254,15 +214,11 @@ class NodeStack(QtWidgets.QStackedWidget):
             if define_target and node.msbf is not None:
                 self.ui.msbfCombo.setCurrentText(node.msbf_name)
                 self.ui.targetCombo.addItems(node.msbf.flowcharts.keys())
-                self.ui.targetCombo.setCurrentText(
-                    node.msbf.flowchart_names[node.next_node]
-                )
+                self.ui.targetCombo.setCurrentText(node.msbf.flowchart_names[node.next_node])
             else:
                 self.ui.msbfCombo.setCurrentIndex(-1)
                 self.ui.targetCombo.addItems(flow_data.msbf.flowcharts.keys())
-                self.ui.targetCombo.setCurrentText(
-                    flow_data.msbf.flowchart_names[node.next_node]
-                )
+                self.ui.targetCombo.setCurrentText(flow_data.msbf.flowchart_names[node.next_node])
         else:
             self.ui.msbfLabel.setText(MSBF_INDEX_LABEL)
             self.ui.msbfIndexEdit.setEnabled(define_target)
@@ -273,9 +229,7 @@ class NodeStack(QtWidgets.QStackedWidget):
             # Local jump so we can safely add all flowcharts
             if not define_target:
                 self.ui.targetCombo.addItems(flow_data.msbf.flowcharts.keys())
-                self.ui.targetCombo.setCurrentText(
-                    flow_data.msbf.flowchart_names[node.next_node]
-                )
+                self.ui.targetCombo.setCurrentText(flow_data.msbf.flowchart_names[node.next_node])
             else:
                 self.ui.nextNodeIDEdit.setText(str(node.next_node_id))
 
@@ -284,9 +238,7 @@ class NodeStack(QtWidgets.QStackedWidget):
             self.ui.msbfIndexEdit.setText(str(node.msbf_index) if define_target else "")
 
     def onMSBTChanged(self) -> None:
-        msbt_index = self.flow_data.msbf.source_resolver.retrieve_source_index(
-            self.ui.msbtCombo.currentText()
-        )
+        msbt_index = self.flow_data.msbf.source_resolver.retrieve_source_index(self.ui.msbtCombo.currentText())
         self.preview_msbt = self.flow_data.msbf.source_resolver.resolve_msbt(msbt_index)
 
         self.ui.labelCombo.clear()
@@ -320,9 +272,7 @@ class NodeStack(QtWidgets.QStackedWidget):
             if definition == self.node.definition:
                 fields = self.node.parameter_value
             else:
-                fields = LMS_FieldMap.create_default_map(
-                    definition.parameter_definitions
-                )
+                fields = LMS_FieldMap.create_default_map(definition.parameter_definitions)
 
             self.ui.branchParameterTable.setDecodedParameters(fields)
         else:
@@ -353,9 +303,7 @@ class NodeStack(QtWidgets.QStackedWidget):
             if definition == self.node.definition:
                 fields = self.node.parameter_value
             else:
-                fields = LMS_FieldMap.create_default_map(
-                    definition.parameter_definitions
-                )
+                fields = LMS_FieldMap.create_default_map(definition.parameter_definitions)
 
             self.ui.eventParameterTable.setDecodedParameters(fields)
         else:
@@ -374,16 +322,12 @@ class NodeStack(QtWidgets.QStackedWidget):
 
     def onBranchPTChanged(self) -> None:
         parameter_type: LMS_NodeParameterType = self.ui.branchPTCombo.currentData()
-        self.ui.branchParameterTable.encoded_model.setParameter(
-            get_default_parameter(parameter_type), parameter_type
-        )
+        self.ui.branchParameterTable.encoded_model.setParameter(get_default_parameter(parameter_type), parameter_type)
         self.nodeDataChanged.emit(self.node.id)
 
     def onEventPTChanged(self) -> None:
         parameter_type: LMS_NodeParameterType = self.ui.eventPTCombo.currentData()
-        self.ui.eventParameterTable.encoded_model.setParameter(
-            get_default_parameter(parameter_type), parameter_type
-        )
+        self.ui.eventParameterTable.encoded_model.setParameter(get_default_parameter(parameter_type), parameter_type)
         self.nodeDataChanged.emit(self.node.id)
 
     def onMSBFSwitchTriggered(self, define_target: bool) -> None:
@@ -439,15 +383,11 @@ class NodeStack(QtWidgets.QStackedWidget):
                     self.node.label_index = int(self.ui.labelIndexEdit.text() or 0)
                     self.node.msbt_index = int(self.ui.msbtIndexEdit.text() or 0)
             case LMS_BranchNode():
-                definition: NodeDefinition | None = (
-                    self.ui.branchDefinitionCombo.currentData()
-                )
+                definition: NodeDefinition | None = self.ui.branchDefinitionCombo.currentData()
 
                 if definition is None:
                     self.node.clear_definition()
-                    parameter_type: LMS_NodeParameterType = (
-                        self.ui.branchPTCombo.currentData()
-                    )
+                    parameter_type: LMS_NodeParameterType = self.ui.branchPTCombo.currentData()
                     model = self.ui.branchParameterTable.encoded_model
                     condition_id = int(self.ui.conditionIDEdit.text() or 0)
 
@@ -462,23 +402,17 @@ class NodeStack(QtWidgets.QStackedWidget):
 
                 self.ui.caseTable.setNode(self.node, self.flow_data)
             case LMS_EventNode():
-                definition: NodeDefinition | None = (
-                    self.ui.eventDefinitionCombo.currentData()
-                )
+                definition: NodeDefinition | None = self.ui.eventDefinitionCombo.currentData()
 
                 if definition is None:
                     self.node.clear_definition()
-                    parameter_type: LMS_NodeParameterType = (
-                        self.ui.eventPTCombo.currentData()
-                    )
+                    parameter_type: LMS_NodeParameterType = self.ui.eventPTCombo.currentData()
                     model = self.ui.eventParameterTable.encoded_model
                     event_id = int(self.ui.eventIDEdit.text() or 0)
                     self.node.event_id = event_id
                     self.node.set_parameter(model.parameter, parameter_type)
                 else:
-                    self.node.set_definition(
-                        definition, **self.ui.eventParameterTable.decoded_model.values
-                    )
+                    self.node.set_definition(definition, **self.ui.eventParameterTable.decoded_model.values)
             case LMS_JumpNode():
                 define_target = self.ui.msbfSwitch.isChecked()
                 target = self.ui.targetCombo.currentText()
@@ -490,9 +424,7 @@ class NodeStack(QtWidgets.QStackedWidget):
                     else:
                         self.node.msbf_index = None
                         if target:
-                            self.node.set_next_node(
-                                self.flow_data.msbf.flowcharts[target]
-                            )
+                            self.node.set_next_node(self.flow_data.msbf.flowcharts[target])
                 else:
                     if define_target:
                         self.node.msbf_index = int(self.ui.msbfIndexEdit.text() or 0)
@@ -501,6 +433,4 @@ class NodeStack(QtWidgets.QStackedWidget):
                         self.node.msbf_index = None
 
                         if target:
-                            self.node.set_next_node(
-                                self.flow_data.msbf.flowcharts[target]
-                            )
+                            self.node.set_next_node(self.flow_data.msbf.flowcharts[target])
