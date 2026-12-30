@@ -93,7 +93,6 @@ class MainWindow(QtWidgets.QMainWindow):
         self.sidebar_collapser = None
 
         self.infoLabel: QtWidgets.QLabel = None
-        self.message_label: QtWidgets.QLabel = None
 
         self.flowchart_view: FlowchartView = None
         self.file_model: QtWidgets.QFileSystemModel = None
@@ -148,7 +147,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.flow_data = FlowchartData()
         self.flowchart_view = self.ui.flowchartView
-        self.ui.flowchartView.entry_view = self.ui.entryList
+        self.flowchart_view.entry_list = self.ui.entryList
 
         url = QtCore.QUrl.fromLocalFile(
             str(self.flow_data.auto_save_system.get_directory())
@@ -172,10 +171,9 @@ class MainWindow(QtWidgets.QMainWindow):
         file_layout.addWidget(self.file_tree)
         self.file_tree.doubleClicked.connect(self.onFileClicked)
 
-        self.ui.flowchartView.flow_data = self.flow_data
-        self.ui.flowchartView.entry_list = self.ui.entryList
-        self.ui.flowchartView.initWidgets()
-        self.ui.flowchartView.connectWidgets()
+        self.flowchart_view.flow_data = self.flow_data
+        self.flowchart_view.initWidgets()
+        self.flowchart_view.connectWidgets()
 
         self.infoLabel = QtWidgets.QLabel()
         self.infoLabel.setText("No config loaded  -  No message data")
@@ -295,7 +293,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.flowchart_view.onNodeDataChanged
         )
 
-        self.ui.flowchartView.view.nodeDropped.connect(self.onNodeDropped)
+        self.flowchart_view.view.nodeDropped.connect(self.onNodeDropped)
 
         self.ui.configWidget.configUpdated.connect(self.onConfigUpdated)
 
@@ -617,11 +615,9 @@ class MainWindow(QtWidgets.QMainWindow):
         self.updateTitleAndActions()
 
         if last_selected_id in msbf.nodes:
-            self.ui.flowchartView.selectNode(
-                msbf[last_selected_id], queue_selection=True
-            )
+            self.flowchart_view.selectNode(msbf[last_selected_id], queue_selection=True)
         else:
-            self.ui.flowchartView.queued_node = None
+            self.flowchart_view.queued_node = None
 
         self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Reset)
         self.setInfoData()
@@ -710,7 +706,6 @@ class MainWindow(QtWidgets.QMainWindow):
         if self.has_file:
             self.setFile(self.msbf_path, msbt_override=msbt)
 
-        self.statusBar().addWidget(self.infoLabel)
         self.setInfoData()
 
     def onResetMessageDataClicked(self) -> None:
@@ -746,17 +741,17 @@ class MainWindow(QtWidgets.QMainWindow):
         self.sidebar_hidden = self.ui.sideBar.isHidden()
 
     def onNodeNameVisibilityChanged(self) -> None:
-        self.ui.flowchartView.nodeNameVisibilityChanged.emit(
+        self.flowchart_view.nodeNameVisibilityChanged.emit(
             self.ui.actionShow_Node_Names.isChecked()
         )
 
     def onNodePropertiesVisibilityChanged(self) -> None:
-        self.ui.flowchartView.nodePropertiesVisibilityChanged.emit(
+        self.flowchart_view.nodePropertiesVisibilityChanged.emit(
             self.ui.actionShow_Node_Properties.isChecked()
         )
 
     def onCompressBranchCasesChanged(self) -> None:
-        self.ui.flowchartView.compress_branch_cases = (
+        self.flowchart_view.compress_branch_cases = (
             self.ui.actionCompress_Branch_Cases.isChecked()
         )
         if self.has_file:
@@ -899,7 +894,7 @@ class MainWindow(QtWidgets.QMainWindow):
                     self.ui.entryList.scrollTo(index)
                     break
 
-        self.ui.flowchartView.selectNode(node)
+        self.flowchart_view.selectNode(node)
 
     def onExternalJumpLoadRequested(self, path: str, node_id: int) -> None:
         node: LMS_JumpNode = self.flow_data.msbf[node_id]
@@ -910,7 +905,7 @@ class MainWindow(QtWidgets.QMainWindow):
             return
 
         self.loadMSBF(node.msbf, path)
-        self.ui.flowchartView.selectNode(node.next_node, queue_selection=True)
+        self.flowchart_view.selectNode(node.next_node, queue_selection=True)
 
     def updateTitleAndActions(self) -> None:
         if not self.has_file:
