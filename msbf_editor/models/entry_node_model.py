@@ -19,8 +19,8 @@ class EntryNodeModel(QtCore.QAbstractListModel):
         self.msbf: MSBF | None = None
         self.entries: list[LMS_EntryNode] = []
         self.hidden_entries: set[LMS_EntryNode] = set()
-        self.visible_icon = QtGui.QIcon(":/icons/icons/circle_filled.svg")
-        self.hidden_icon = QtGui.QIcon(":/icons/icons/circle.svg")
+        self.visible_icon = QtGui.QIcon(":/icons/icons/visibility.svg")
+        self.hidden_icon = QtGui.QIcon(":/icons/icons/visibility_off.svg")
 
     def append(self, entry: LMS_EntryNode) -> QtCore.QModelIndex:
         self.beginInsertRows(QtCore.QModelIndex(), len(self.entries), len(self.entries))
