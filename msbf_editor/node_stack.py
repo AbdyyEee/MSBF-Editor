@@ -21,6 +21,19 @@ from msbf_editor.ui.node_stack_ui import Ui_NodeStack
 MAX_HEIGHT = 16777215
 
 
+MSBF_INDEX_LABEL = (
+    "Note: specify an MSBF index for external jumps or explicit declared local jumps. Some games"
+    "omit this value for local jumps while others reference the current files index. This is game specific,"
+    " understand how your game utilizes jump nodes before modifying jumps."
+)
+
+MSBF_DEFINE_LABEL = (
+    "Note: specify a target MSBF file for external jumps or explicit declared local jumps. Some games"
+    "reference the current file explicit while others leave local jumps without a target."
+    "This is game specific, understand how your game utilizes jump nodes before modifying jumps."
+)
+
+
 class NodeStack(QtWidgets.QStackedWidget):
     nodeDataChanged = QtCore.Signal(int)
     jumpToCaseRequested = QtCore.Signal(int)
@@ -39,7 +52,7 @@ class NodeStack(QtWidgets.QStackedWidget):
 
     def initWidgets(self) -> None:
         self.ui.caseInfoLabel.setRole(TextRole.Caption)
-        self.ui.msbfIndexLabel.setRole(TextRole.Caption)
+        self.ui.msbfLabel.setRole(TextRole.Caption)
 
         self.ui.emptyStatePage.setTitle("No node selected")
         self.ui.emptyStatePage.setDescription(
@@ -89,7 +102,7 @@ class NodeStack(QtWidgets.QStackedWidget):
         self.ui.msbfIndexEdit.textEdited.connect(
             lambda: self.nodeDataChanged.emit(self.node.id)
         )
-        self.ui.msbfIndexSwitch.clicked.connect(self.onExternalCheckBoxClicked)
+        self.ui.msbfSwitch.clicked.connect(self.onMSBFSwitchTriggered)
         self.ui.targetCombo.activated.connect(
             lambda: self.nodeDataChanged.emit(self.node.id)
         )
@@ -220,12 +233,16 @@ class NodeStack(QtWidgets.QStackedWidget):
         self.ui.targetCombo.clear()
         self.ui.nextNodeIDEdit.clear()
 
-        if node.msbf is not None:
-            self.ui.msbfIndexLabel.setVisible(False)
+        define_target = node.msbf_index is not None
+        self.ui.msbfSwitch.setChecked(define_target)
+
+        if flow_data.msbf.source_resolver is not None:
+            self.ui.msbfLabel.setText(MSBF_DEFINE_LABEL)
             self.ui.jumpFileContainer.setVisible(True)
             self.ui.jumpIndexContainer.setVisible(False)
+            self.ui.msbfCombo.setEnabled(define_target)
             self.ui.targetCombo.setEnabled(True)
-            self.ui.msbfIndexSwitch.setVisible(False)
+            self.ui.msbfSwitch.setText("Define target")
 
             msbf_sources = flow_data.msbf.source_resolver.map_sources(
                 FileExtension.MSBF
@@ -234,22 +251,27 @@ class NodeStack(QtWidgets.QStackedWidget):
                 self.ui.msbfCombo.addItem(file)
                 self.ui.msbfCombo.model().item(i).setEnabled(found)
 
-            self.ui.msbfCombo.setCurrentText(node.msbf_name)
-            self.ui.targetCombo.addItems(node.msbf.flowcharts.keys())
-            self.ui.targetCombo.setCurrentText(
-                node.msbf.flowchart_names[node.next_node]
-            )
+            if define_target and node.msbf is not None:
+                self.ui.msbfCombo.setCurrentText(node.msbf_name)
+                self.ui.targetCombo.addItems(node.msbf.flowcharts.keys())
+                self.ui.targetCombo.setCurrentText(
+                    node.msbf.flowchart_names[node.next_node]
+                )
+            else:
+                self.ui.msbfCombo.setCurrentIndex(-1)
+                self.ui.targetCombo.addItems(flow_data.msbf.flowcharts.keys())
+                self.ui.targetCombo.setCurrentText(
+                    flow_data.msbf.flowchart_names[node.next_node]
+                )
         else:
-            self.ui.msbfIndexLabel.setVisible(True)
-            self.ui.msbfIndexSwitch.setVisible(True)
-            is_external = node.msbf_index is not None
-            self.ui.msbfIndexEdit.setEnabled(is_external)
-            self.ui.nextNodeIDEdit.setEnabled(is_external)
-            self.ui.targetCombo.setEnabled(not is_external)
-            self.ui.msbfIndexSwitch.setChecked(is_external)
+            self.ui.msbfLabel.setText(MSBF_INDEX_LABEL)
+            self.ui.msbfIndexEdit.setEnabled(define_target)
+            self.ui.nextNodeIDEdit.setEnabled(define_target)
+            self.ui.targetCombo.setEnabled(not define_target)
+            self.ui.msbfSwitch.setText("Specify MSBF index ")
 
             # Local jump so we can safely add all flowcharts
-            if not is_external:
+            if not define_target:
                 self.ui.targetCombo.addItems(flow_data.msbf.flowcharts.keys())
                 self.ui.targetCombo.setCurrentText(
                     flow_data.msbf.flowchart_names[node.next_node]
@@ -259,9 +281,7 @@ class NodeStack(QtWidgets.QStackedWidget):
 
             self.ui.jumpFileContainer.setVisible(False)
             self.ui.jumpIndexContainer.setVisible(True)
-            self.ui.msbfIndexEdit.setText(
-                "" if node.msbf_index is None else str(node.msbf_index)
-            )
+            self.ui.msbfIndexEdit.setText(str(node.msbf_index) if define_target else "")
 
     def onBranchDefinitionChanged(self) -> None:
         definition: NodeDefinition | None = self.ui.branchDefinitionCombo.currentData()
@@ -343,14 +363,27 @@ class NodeStack(QtWidgets.QStackedWidget):
         )
         self.nodeDataChanged.emit(self.node.id)
 
-    def onExternalCheckBoxClicked(self, external_jump: bool) -> None:
-        self.ui.msbfIndexEdit.setEnabled(external_jump)
-        self.ui.nextNodeIDEdit.setEnabled(external_jump)
-        self.ui.targetCombo.setEnabled(not external_jump)
+    def onMSBFSwitchTriggered(self, define_target: bool) -> None:
         self.ui.targetCombo.clear()
+        if self.flow_data.msbf.source_resolver is not None:
+            self.ui.msbfCombo.setEnabled(define_target)
+            self.ui.targetCombo.setEnabled(True)
 
-        if not external_jump:
-            self.ui.targetCombo.addItems(self.flow_data.msbf.flowcharts.keys())
+            if not define_target:
+                self.ui.targetCombo.addItems(self.flow_data.msbf.flowcharts.keys())
+            elif self.node.msbf is not None:
+                self.ui.msbfCombo.setCurrentText(self.node.msbf_name)
+                self.ui.targetCombo.addItems(self.node.msbf.flowcharts.keys())
+            else:
+                self.ui.msbfCombo.setCurrentIndex(-1)
+        else:
+            self.ui.msbfIndexEdit.setEnabled(define_target)
+            self.ui.nextNodeIDEdit.setEnabled(define_target)
+            self.ui.targetCombo.setEnabled(not define_target)
+            target_msbf = self.flow_data.msbf
+
+            if not define_target:
+                self.ui.targetCombo.addItems(target_msbf.flowcharts.keys())
 
         self.nodeDataChanged.emit(self.node.id)
 
@@ -425,17 +458,27 @@ class NodeStack(QtWidgets.QStackedWidget):
                         definition, **self.ui.eventParameterTable.decoded_model.values
                     )
             case LMS_JumpNode():
-                if self.node.msbf is not None:
-                    if target := self.ui.targetCombo.currentText():
-                        self.node.set_next_node(self.node.msbf.flowcharts[target])
+                define_target = self.ui.msbfSwitch.isChecked()
+                target = self.ui.targetCombo.currentText()
+
+                if self.flow_data.msbf.source_resolver is not None:
+                    if define_target:
+                        if target:
+                            self.node.set_next_node(self.node.msbf.flowcharts[target])
+                    else:
+                        self.node.msbf_index = None
+                        if target:
+                            self.node.set_next_node(
+                                self.flow_data.msbf.flowcharts[target]
+                            )
                 else:
-                    if self.ui.msbfIndexSwitch.isChecked():
+                    if define_target:
                         self.node.msbf_index = int(self.ui.msbfIndexEdit.text() or 0)
                         self.node.next_node_id = int(self.ui.nextNodeIDEdit.text() or 0)
                     else:
                         self.node.msbf_index = None
-                        self.node.set_next_node(
-                            self.flow_data.msbf.flowcharts[
-                                self.ui.targetCombo.currentText()
-                            ]
-                        )
+
+                        if target:
+                            self.node.set_next_node(
+                                self.flow_data.msbf.flowcharts[target]
+                            )

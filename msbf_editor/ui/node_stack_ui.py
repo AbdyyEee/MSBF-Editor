@@ -8,27 +8,21 @@
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
 
-from PySide6.QtCore import QCoreApplication, QMetaObject, QSize, Qt
-from PySide6.QtGui import QFont
-from PySide6.QtWidgets import (
-    QAbstractItemView,
-    QComboBox,
-    QFormLayout,
-    QGridLayout,
-    QHBoxLayout,
-    QLabel,
-    QLineEdit,
-    QSizePolicy,
-    QSpacerItem,
-    QTextEdit,
-    QVBoxLayout,
-    QWidget,
-)
-from PySide6Qlementine import EmptyState, Label, Switch
+from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QLocale,
+    QMetaObject, QObject, QPoint, QRect,
+    QSize, QTime, QUrl, Qt)
+from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
+    QFont, QFontDatabase, QGradient, QIcon,
+    QImage, QKeySequence, QLinearGradient, QPainter,
+    QPalette, QPixmap, QRadialGradient, QTransform)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFormLayout,
+    QGridLayout, QHBoxLayout, QHeaderView, QLabel,
+    QLineEdit, QSizePolicy, QSpacerItem, QStackedWidget,
+    QTextEdit, QVBoxLayout, QWidget)
 
+from PySide6Qlementine import (EmptyState, Label, Switch)
 from msbf_editor.case_table import CaseTable
 from msbf_editor.parameter_table import ParameterTable
-
 
 class Ui_NodeStack(object):
     def setupUi(self, NodeStack):
@@ -433,24 +427,24 @@ class Ui_NodeStack(object):
 
         self.verticalLayout_6.addWidget(self.widget_4)
 
-        self.msbfIndexSwitch = Switch(self.widget_3)
-        self.msbfIndexSwitch.setObjectName(u"msbfIndexSwitch")
+        self.msbfSwitch = Switch(self.widget_3)
+        self.msbfSwitch.setObjectName(u"msbfSwitch")
 
-        self.verticalLayout_6.addWidget(self.msbfIndexSwitch)
+        self.verticalLayout_6.addWidget(self.msbfSwitch)
 
 
         self.verticalLayout_5.addWidget(self.widget_3)
 
-        self.msbfIndexLabel = Label(self.jumpPage)
-        self.msbfIndexLabel.setObjectName(u"msbfIndexLabel")
+        self.msbfLabel = Label(self.jumpPage)
+        self.msbfLabel.setObjectName(u"msbfLabel")
         font7 = QFont()
         font7.setFamilies([u"Segoe UI"])
         font7.setPointSize(9)
-        self.msbfIndexLabel.setFont(font7)
-        self.msbfIndexLabel.setStyleSheet(u"")
-        self.msbfIndexLabel.setWordWrap(True)
+        self.msbfLabel.setFont(font7)
+        self.msbfLabel.setStyleSheet(u"color: gray")
+        self.msbfLabel.setWordWrap(True)
 
-        self.verticalLayout_5.addWidget(self.msbfIndexLabel)
+        self.verticalLayout_5.addWidget(self.msbfLabel)
 
         self.verticalSpacer = QSpacerItem(20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding)
 
@@ -465,7 +459,7 @@ class Ui_NodeStack(object):
 
         self.retranslateUi(NodeStack)
 
-        NodeStack.setCurrentIndex(4)
+        NodeStack.setCurrentIndex(3)
 
 
         QMetaObject.connectSlotsByName(NodeStack)
@@ -504,7 +498,7 @@ class Ui_NodeStack(object):
         self.label_16.setText(QCoreApplication.translate("NodeStack", u"MSBF Index", None))
         self.label_19.setText(QCoreApplication.translate("NodeStack", u"Next Node ID", None))
         self.label_17.setText(QCoreApplication.translate("NodeStack", u"Target", None))
-        self.msbfIndexSwitch.setText(QCoreApplication.translate("NodeStack", u"Specify MSBF index ", None))
-        self.msbfIndexLabel.setText(QCoreApplication.translate("NodeStack", u"<html><head/><body><p><span style=\" font-weight:700;\">Note:</span> Specify the MSBF index for external jumps or explicitly declared local jumps. Some games omit this value for local jumps, while others use an explicit value corresponding to the current file. Toggle this checkbox depending on the game.</p></body></html>", None))
+        self.msbfSwitch.setText(QCoreApplication.translate("NodeStack", u"Specify MSBF index ", None))
+        self.msbfLabel.setText(QCoreApplication.translate("NodeStack", u"<html><head/><body><p><br/></p></body></html>", None))
     # retranslateUi
 
