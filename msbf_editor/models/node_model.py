@@ -106,8 +106,12 @@ class NodeModel(QtCore.QAbstractTableModel):
                             return "-"
                         elif node.next_node is None:
                             return "END"
-                        elif isinstance(node, LMS_JumpNode) and node.msbf is not None:
-                            return f"{node.type.name} #{node.id} ({node.msbf.flowchart_names[node.next_node]})"
+                        elif (
+                            isinstance(node, LMS_JumpNode)
+                            and node.msbf is not None
+                            and node.next_node in node.msbf.flowchart_names
+                        ):
+                            return get_node_name(node.next_node, node.msbf)
                         else:
                             return get_node_name(node.next_node, self.msbf)
                     case NodeModelColumn.PROPERTIES:
@@ -137,7 +141,7 @@ def get_node_name(node: LMS_BaseNode, msbf: MSBF) -> str:
         case LMS_JumpNode():
             if node.next_node in msbf.flowchart_names:
                 return f"{name} ({msbf.flowchart_names[node.next_node]}) "
-            elif node.msbf is not None:
+            elif node.msbf is not None and node.next_node in node.msbf.flowchart_names:
                 return f"EXTERNAL {name} ({node.msbf.flowchart_names[node.next_node]}) -> {node.msbf_name}"
             else:
                 return name
