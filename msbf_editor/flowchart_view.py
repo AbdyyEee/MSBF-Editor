@@ -125,7 +125,7 @@ class FlowchartWebObject(QtCore.QObject):
 
 class FlowchartWebView(QWebEngineView):
     fileDropped = QtCore.Signal(str)
-    nodeDropped = QtCore.Signal(LMS_NodeType)
+    nodeDropped = QtCore.Signal(LMS_NodeType, object)
 
     def dragEnterEvent(self, event: QtGui.QDragEnterEvent, /) -> None:
         if event.mimeData().hasFormat(NODE_MIME) or event.mimeData().hasUrls():
@@ -142,7 +142,13 @@ class FlowchartWebView(QWebEngineView):
     def dropEvent(self, event: QtGui.QDragEnterEvent, /) -> None:
         if event.mimeData().hasFormat(NODE_MIME):
             node_type = LMS_NodeType(int.from_bytes(bytes(event.mimeData().data(NODE_MIME))))
-            self.nodeDropped.emit(node_type)
+            position = event.position()
+            self.page().runJavaScript(
+                f"getNodeIDAtPoint({position.x()}, {position.y()});",
+                lambda node_id: self.nodeDropped.emit(
+                    node_type, int(node_id) if isinstance(node_id, (int, float)) else None
+                ),
+            )
             event.acceptProposedAction()
         elif event.mimeData().hasUrls():
             urls = event.mimeData().urls()
@@ -315,11 +321,11 @@ class FlowchartView(QtWidgets.QWidget):
         self.selectNode(new, queue_selection=True)
         self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
 
-    def webAddChild(self, node_id: int) -> None:
+    def webAddChild(self, node_id: int, node_type: LMS_NodeType | None = None) -> None:
         node = self.flow_data.msbf[node_id]
         next_node = node.next_node
 
-        if (new := get_node(self, self.flow_data.msbf, allow_entries=False)) is None:
+        if (new := get_node(self, self.flow_data.msbf, allow_entries=False, node_type=node_type)) is None:
             return
 
         node.set_next_node(new)
@@ -398,14 +404,17 @@ class FlowchartView(QtWidgets.QWidget):
         self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
         self.nodeSelected.emit(-1)
 
-    def webAddCaseToBranch(self, node_id: int) -> None:
+    def webAddCaseToBranch(self, node_id: int, node_type: LMS_NodeType | None = None) -> None:
         node: LMS_BranchNode = self.flow_data.msbf[node_id]
 
-        dialog = NodeDialog(self, self.flow_data)
-        if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
-            return
+        if node_type is not None:
+            case = get_node(self, self.flow_data.msbf, allow_entries=False, node_type=node_type)
+        else:
+            dialog = NodeDialog(self, self.flow_data)
+            if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+                return
 
-        case = dialog.get_node()
+            case = dialog.get_node()
 
         if case is None:
             return

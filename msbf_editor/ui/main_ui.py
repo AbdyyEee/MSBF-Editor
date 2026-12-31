@@ -41,7 +41,7 @@ class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(1416, 895)
+        MainWindow.resize(1909, 895)
         icon = QIcon()
         icon.addFile(u":/icons/icons/logo.svg", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         MainWindow.setWindowIcon(icon)
@@ -108,6 +108,9 @@ class Ui_MainWindow(object):
         self.actionRedo = QAction(MainWindow)
         self.actionRedo.setObjectName(u"actionRedo")
         self.actionRedo.setEnabled(False)
+        self.actionLight_mode = QAction(MainWindow)
+        self.actionLight_mode.setObjectName(u"actionLight_mode")
+        self.actionLight_mode.setCheckable(True)
         self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName(u"centralwidget")
         self.gridLayout = QGridLayout(self.centralwidget)
@@ -165,6 +168,11 @@ class Ui_MainWindow(object):
         self.nodeLabel.setFont(font1)
 
         self.verticalLayout.addWidget(self.nodeLabel)
+
+        self.dropLabel = Label(self.sideBar)
+        self.dropLabel.setObjectName(u"dropLabel")
+
+        self.verticalLayout.addWidget(self.dropLabel)
 
         self.dragContainer = QWidget(self.sideBar)
         self.dragContainer.setObjectName(u"dragContainer")
@@ -631,7 +639,7 @@ class Ui_MainWindow(object):
         MainWindow.setCentralWidget(self.centralwidget)
         self.menubar = QMenuBar(MainWindow)
         self.menubar.setObjectName(u"menubar")
-        self.menubar.setGeometry(QRect(0, 0, 1416, 33))
+        self.menubar.setGeometry(QRect(0, 0, 1909, 33))
         self.menuFile = QMenu(self.menubar)
         self.menuFile.setObjectName(u"menuFile")
         self.menuFlowchart = QMenu(self.menubar)
@@ -676,6 +684,7 @@ class Ui_MainWindow(object):
         self.menuSettings.addAction(self.menuDisplay.menuAction())
         self.menuDisplay.addAction(self.actionHigh_Refresh_Rate_Mode)
         self.menuDisplay.addAction(self.actionDisable_Hardware_Acceleration)
+        self.menuDisplay.addAction(self.actionLight_mode)
         self.menuHelp.addAction(self.menuGuides.menuAction())
         self.menuHelp.addAction(self.actionAbout)
         self.menuGuides.addAction(self.actionOverview_guide)
@@ -686,7 +695,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.tabWidget.setCurrentIndex(3)
+        self.tabWidget.setCurrentIndex(0)
         self.openPathButton.setDefault(True)
         self.openSourceButton.setDefault(True)
         self.openConfigButton.setDefault(True)
@@ -749,8 +758,10 @@ class Ui_MainWindow(object):
 #if QT_CONFIG(shortcut)
         self.actionRedo.setShortcut(QCoreApplication.translate("MainWindow", u"Ctrl+Shift+Z", None))
 #endif // QT_CONFIG(shortcut)
+        self.actionLight_mode.setText(QCoreApplication.translate("MainWindow", u"Light mode", None))
         self.flowchartLabel.setText(QCoreApplication.translate("MainWindow", u"Flowcharts", None))
         self.nodeLabel.setText(QCoreApplication.translate("MainWindow", u"Drag & Drop", None))
+        self.dropLabel.setText(QCoreApplication.translate("MainWindow", u"Drop onto an existing node to add it as a child", None))
         self.messageButton.setText(QCoreApplication.translate("MainWindow", u"MESSAGE", None))
         self.branchButton.setText(QCoreApplication.translate("MainWindow", u"BRANCH", None))
         self.eventButton.setText(QCoreApplication.translate("MainWindow", u"EVENT", None))

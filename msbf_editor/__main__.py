@@ -128,9 +128,10 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.setupUi(self)
         self.ui.tabWidget.setCurrentIndex(MSBF_TAB_PAGE)
 
-        self.updateTitleAndActions()
         self.ui.flowchartLabel.setRole(TextRole.H4)
         self.ui.nodeLabel.setRole(TextRole.H4)
+        self.ui.dropLabel.setRole(TextRole.Caption)
+        self.updateTitleAndActions()
 
         self.node_buttons = {
             self.ui.messageButton: LMS_NodeType.MESSAGE,
@@ -778,7 +779,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.eventEdit.setText(str(count_type[LMS_NodeType.EVENT]))
         self.ui.jumpEdit.setText(str(count_type[LMS_NodeType.JUMP]))
 
-    def onNodeDropped(self, node_type: LMS_NodeType) -> None:
+    def onNodeDropped(self, node_type: LMS_NodeType, target_id: int | None) -> None:
         if not self.has_file:
             answer = QtWidgets.QMessageBox.question(self, "New File", "Create a new MSBF file?")
             if answer != QtWidgets.QMessageBox.StandardButton.Yes:
@@ -788,7 +789,18 @@ class MainWindow(QtWidgets.QMainWindow):
             if not self.has_file:
                 return
 
-        self.flowchart_view.webAddNode(node_type)
+        if target_id is None or node_type is LMS_NodeType.ENTRY:
+            self.flowchart_view.webAddNode(node_type)
+            return
+
+        target = self.flow_data.msbf[target_id]
+        match target.type:
+            case LMS_NodeType.JUMP:
+                self.flowchart_view.webAddNode(node_type)
+            case LMS_NodeType.BRANCH:
+                self.flowchart_view.webAddCaseToBranch(target_id, node_type)
+            case _:
+                self.flowchart_view.webAddChild(target_id, node_type)
 
     def onNodeSelected(self, node_id: int) -> None:
         if node_id == INVALID_NODE_ID:

@@ -17,6 +17,13 @@ const BORDER_CHAR = "-";
 
 const WHITELISTED_PROPERTIES = new Set(['condition_id', 'event_id', 'next']);
 
+function getNodeIDAtPoint(x, y) {
+    const node = document.elementFromPoint(x, y)?.closest('g.node');
+    const node_id = node?.id ? parseInt(node.id.slice(1), 10) : null;
+    return Number.isNaN(node_id) ? null : node_id;
+
+}
+
 function getNodeLabel(node) {
     const node_type = nodeNamesVisible ? node.node_type.toUpperCase() + ' ' : '';
     const reference_message = node.data.references > 1 ? `<${node.data.references} shared flowcharts>` : "";
