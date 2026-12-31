@@ -422,6 +422,8 @@ class MainWindow(QtWidgets.QMainWindow):
         try:
             if path:
                 write_msbf_path(path, self.flow_data.msbf)
+                self.msbf_path = path
+                self.flow_data.msbf_path = path
             else:
                 write_msbf_path(self.msbf_path, self.flow_data.msbf)
         except Exception as e:
