@@ -355,25 +355,32 @@ class NodeStack(QtWidgets.QStackedWidget):
         self.nodeDataChanged.emit(self.node.id)
 
     def onJumpMSBFFileChanged(self) -> None:
-        try:
-            self.node.set_msbf_file(self.ui.msbfCombo.currentText())
-        except KeyError:
+        msbf_index = self.flow_data.msbf.source_resolver.retrieve_source_index(self.ui.msbfCombo.currentText())
+        preview_msbf = self.flow_data.msbf.source_resolver.resolve_source(msbf_index, FileExtension.MSBF)
+
+        if preview_msbf is None or not preview_msbf.flowcharts:
             QtWidgets.QMessageBox.warning(
                 self,
                 "No Flowcharts",
                 "Unable to set the msbf file as there are no flowcharts!",
             )
+
+            if self.node.msbf_name:
+                self.ui.msbfCombo.setCurrentText(self.node.msbf_name)
+            else:
+                self.ui.msbfCombo.setCurrentIndex(-1)
+
             return
 
         self.ui.targetCombo.clear()
-        self.ui.targetCombo.addItems(self.node.msbf.flowcharts.keys())
+        self.ui.targetCombo.addItems(preview_msbf.flowcharts.keys())
         self.nodeDataChanged.emit(self.node.id)
 
     def applyChanges(self) -> None:
         match self.node:
             case LMS_MessageNode():
                 if self.node.uses_msbt_override:
-                    self.node.label_index = self.ui.labelCombo.currentIndex()
+                    self.node.label_index = max(0, self.ui.labelCombo.currentIndex())
                 elif self.node.msbt is not None:
                     if (file := self.ui.msbtCombo.currentText()) != self.node.msbt_name:
                         self.node.set_msbt_file(file)
@@ -419,7 +426,9 @@ class NodeStack(QtWidgets.QStackedWidget):
 
                 if self.flow_data.msbf.source_resolver is not None:
                     if define_target:
-                        if target:
+                        if (file := self.ui.msbfCombo.currentText()) and file != self.node.msbf_name:
+                            self.node.set_msbf_file(file)
+                        if target and self.node.msbf is not None:
                             self.node.set_next_node(self.node.msbf.flowcharts[target])
                     else:
                         self.node.msbf_index = None
