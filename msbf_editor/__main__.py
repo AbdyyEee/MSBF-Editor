@@ -129,6 +129,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.ui.flowchartLabel.setRole(TextRole.H4)
         self.ui.nodeLabel.setRole(TextRole.H4)
+        self.ui.flowchartCountLabel.setRole(TextRole.Caption)
         self.ui.dropLabel.setRole(TextRole.Caption)
         self.updateTitleAndActions()
 
@@ -222,6 +223,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 self.undo_manager.add_data(self.flow_data.msbf) if reason != FlowDataChangeReason.Reset else None
             )
         )
+        self.flow_data.flowDataChanged.connect(self.updateFlowchartCount)
 
         self.ui.actionSet_MSBT_override.triggered.connect(lambda: self.onMBSTOverrideSetTriggered())
         self.ui.actionReset_message_data.triggered.connect(self.onResetMessageDataClicked)
@@ -247,6 +249,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.entryList.entry_node_model.flowchartRenamed.connect(
             lambda: self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
         )
+        self.ui.entryList.entry_node_model.visibilityChanged.connect(self.updateFlowchartCount)
+
         self.flowchart_view.nodeSelected.connect(self.onNodeSelected)
         self.flowchart_view.readySignal.connect(self.onViewReady)
         self.flowchart_view.externalJumpLoadRequested.connect(self.onExternalJumpLoadRequested)
@@ -306,6 +310,13 @@ class MainWindow(QtWidgets.QMainWindow):
     @property
     def has_file(self) -> bool:
         return self.flow_data is not None and self.flow_data.msbf is not None
+
+    def onViewReady(self) -> None:
+        self.statusBar().clearMessage()
+        self.centralWidget().setHidden(False)
+        self.onNodeNameVisibilityChanged()
+        self.onNodePropertiesVisibilityChanged()
+        self.onCompressBranchCasesChanged()
 
     def createNewFile(self) -> None:
         if self.unsaved and not self.promptUnsavedChanges():
@@ -484,13 +495,6 @@ class MainWindow(QtWidgets.QMainWindow):
         # Hide all columns except for filenames (column 0)
         for i in range(1, self.file_model.columnCount()):
             self.file_tree.hideColumn(i)
-
-    def onViewReady(self) -> None:
-        self.statusBar().clearMessage()
-        self.centralWidget().setHidden(False)
-        self.onNodeNameVisibilityChanged()
-        self.onNodePropertiesVisibilityChanged()
-        self.onCompressBranchCasesChanged()
 
     def onConfigUpdated(
         self,
@@ -894,6 +898,15 @@ class MainWindow(QtWidgets.QMainWindow):
                     return
         elif path.is_dir():
             self.setDirectory(file_path)
+
+    def updateFlowchartCount(self) -> None:
+        total_flowcharts = len(self.ui.entryList.entry_node_model.entries)
+        visible_flowcharts = total_flowcharts - len(self.ui.entryList.entry_node_model.hidden_entries)
+
+        if visible_flowcharts < total_flowcharts:
+            self.ui.flowchartCountLabel.setText(f"[{visible_flowcharts}/{total_flowcharts}]")
+        else:
+            self.ui.flowchartCountLabel.setText(f"[{total_flowcharts}]")
 
     def closeEvent(self, event: QtGui.QCloseEvent, /) -> None:
         if self.unsaved and not self.promptUnsavedChanges():
