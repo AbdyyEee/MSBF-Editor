@@ -42,7 +42,7 @@ DEFAULT_WINDOW_WIDTH = 1280
 DEFAULT_WINDOW_HEIGHT = 800
 
 INVALID_NODE_ID = -1
-STATUSBAR_MESSAGE_MS = 2000
+STATUSBAR_MESSAGE_MS = 1500
 DEFAULT_UPDATE_TIMEOUT = 2.5
 MSBF_TAB_PAGE = 0
 INFO_TAB_PAGE = 2
@@ -93,8 +93,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.file_collapser = None
         self.sidebar_collapser = None
 
-        self.infoLabel: QtWidgets.QLabel = None
-
+        self.info_label: QtWidgets.QLabel = None
         self.flowchart_view: FlowchartView = None
         self.file_model: QtWidgets.QFileSystemModel = None
         self.file_tree: QtWidgets.QTreeView = None
@@ -173,8 +172,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.flowchart_view.initWidgets()
         self.flowchart_view.connectWidgets()
 
-        self.infoLabel = QtWidgets.QLabel()
-        self.infoLabel.setText("No config loaded  -  No message data")
+        self.info_label = QtWidgets.QLabel()
+        self.info_label.setText("No config loaded  -  No message data")
 
         self.file_collapser = QtWidgets.QToolButton()
         self.file_collapser.setText("<")
@@ -183,7 +182,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.sidebar_collapser.setText(">")
 
         self.statusBar().addWidget(self.file_collapser)
-        self.statusBar().addWidget(self.infoLabel)
+        self.statusBar().addWidget(self.info_label)
         self.statusBar().addPermanentWidget(QtWidgets.QLabel(f"v{__version__}"))
         self.statusBar().addPermanentWidget(self.sidebar_collapser)
 
@@ -533,8 +532,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         if (data := self.undo_manager.undo(self.flow_data)) is not None:
             self.setSnapshot(*data)
-
-        self.statusBar().showMessage("Undid!", STATUSBAR_MESSAGE_MS)
+            self.statusBar().showMessage("Undid!", STATUSBAR_MESSAGE_MS)
 
     def onRedoTriggered(self) -> None:
         focus = QtWidgets.QApplication.focusWidget()
@@ -544,8 +542,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         if (data := self.undo_manager.redo(self.flow_data)) is not None:
             self.setSnapshot(*data)
-
-        self.statusBar().showMessage("Redid!", STATUSBAR_MESSAGE_MS)
+            self.statusBar().showMessage("Redid!", STATUSBAR_MESSAGE_MS)
 
     def onUndoStateChanged(self, can_undo: bool, can_redo: bool) -> None:
         self.ui.actionUndo.setEnabled(can_undo)
@@ -733,7 +730,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.file_collapser.setVisible(is_msbf)
         self.sidebar_collapser.setVisible(is_msbf)
         margin = (0, 0, 0, 0) if is_msbf else (9, 0, 0, 0)
-        self.infoLabel.setContentsMargins(*margin)
+        self.info_label.setContentsMargins(*margin)
 
         if self.ui.tabWidget.currentIndex() == INFO_TAB_PAGE:
             self.setInfoData()
@@ -754,7 +751,7 @@ class MainWindow(QtWidgets.QMainWindow):
         else:
             label_parts.append("No message data")
 
-        self.infoLabel.setText("  -  ".join(label_parts))
+        self.info_label.setText("  -  ".join(label_parts))
 
         if not self.has_file:
             return
