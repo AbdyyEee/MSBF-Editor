@@ -223,7 +223,7 @@ class MainWindow(QtWidgets.QMainWindow):
             )
         )
 
-        self.ui.actionSet_MSBT_override.triggered.connect(self.onMBSTOverrideSetTriggered)
+        self.ui.actionSet_MSBT_override.triggered.connect(lambda: self.onMBSTOverrideSetTriggered())
         self.ui.actionReset_message_data.triggered.connect(self.onResetMessageDataClicked)
         self.ui.actionShow_Node_Names.triggered.connect(self.onNodeNameVisibilityChanged)
         self.ui.actionShow_Node_Properties.triggered.connect(self.onNodePropertiesVisibilityChanged)
@@ -593,17 +593,25 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.setInfoData()
 
-    def onMBSTOverrideSetTriggered(self):
+    def onMBSTOverrideSetTriggered(self, msbt_path: str | None = None):
         warning = "Warning: all message nodes will utilize the MSBT selected. Only utilize MSBT override when you are sure every message node utilizes a single MSBT, otherwise issues may arise."
-        QtWidgets.QMessageBox.warning(self, "Warning", warning)
 
-        msbt_path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Open MSBT File", filter=MSBT_FILTER)
+        if msbt_path is None:
+            QtWidgets.QMessageBox.warning(self, "Warning", warning)
+            msbt_path, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Open MSBT File", filter=MSBT_FILTER)
 
-        if not msbt_path:
-            return
+            if not msbt_path:
+                return
+        else:
+            answer = QtWidgets.QMessageBox.question(
+                self, "MSBT Override", f"Set {Path(msbt_path).name} as MSBT override?\n\n{warning}"
+            )
+
+            if answer != QtWidgets.QMessageBox.StandardButton.Yes:
+                return
 
         try:
-            if Path(msbt_path).suffix == FileExtension.UMSBT:
+            if Path(msbt_path).suffix.lower() == FileExtension.UMSBT:
                 umsbt_languages = None
                 if self.flow_data.config and self.flow_data.umsbt_language:
                     for languages in self.flow_data.config.umsbt_languages.values():
@@ -877,9 +885,13 @@ class MainWindow(QtWidgets.QMainWindow):
     def onPathDropped(self, file_path: str) -> None:
         path = Path(file_path)
         if path.is_file():
-            if path.suffix != FileExtension.MSBF:
-                return
-            self.setFile(str(path))
+            match path.suffix.lower():
+                case FileExtension.MSBF:
+                    self.setFile(str(path))
+                case FileExtension.MSBT | FileExtension.UMSBT:
+                    self.onMBSTOverrideSetTriggered(file_path)
+                case _:
+                    return
         elif path.is_dir():
             self.setDirectory(file_path)
 
