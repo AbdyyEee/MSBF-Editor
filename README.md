@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 [![PyPI version](https://badge.fury.io/py/msbf-editor.svg?)](https://badge.fury.io/py/msbf-editor)
 
-MSBF Editor (based on [BOTW Event Editor](https://github.com/zeldamods/event-editor)) is visual editor for revision 3
+MSBF Editor (based on [BOTW Event Editor](https://github.com/zeldamods/event-editor)) is a visual editor for revision 3
 (`FLW3`) of the Nintendo MSBF file format.
 
 ![Screenshot One](https://raw.githubusercontent.com/AbdyyEee/MSBF-Editor/main/screenshots/s1.png)
@@ -27,7 +27,7 @@ MSBF Editor (based on [BOTW Event Editor](https://github.com/zeldamods/event-edi
 | **The Legend of Zelda: Skyward Sword**         | Wii      |
 
 > [!NOTE]
-> The above table describes games that utilize the format, not necessarily which games have built-in config.
+> The above table describes games that utilize the format, not necessarily which games have built-in configs.
 
 ## Installation Instructions
 
@@ -53,6 +53,12 @@ Afterward, run the following command to start the app:
 
 ```bash 
 msbf-editor
+```
+
+The editor has a built-in system on boot to prompt if an update is available. If you are having troubles updating run the following command:
+
+```bash
+python -m pip install --upgrade msbf-editor PyLibMS
 ```
 
 ## Documentation
@@ -81,11 +87,11 @@ pip install -e .
 
 This entire project was designed and written by hand. The MSBF format was documented by me over the years.
 
-AI was only utilized for bug fixing, PySide6 API references/prototypes, and explanations on the original codebase.
+AI was only utilized for bug fixing, code references/prototypes, and explanations on the original codebase.
 
 ## Contributing
 
-Contributes are welcome. Any AI use should also be described. For any bugs or suggestions, make an issue or a pull
+Contributions are welcome. Any AI use should also be described. For any bugs or suggestions, make an issue or a pull
 request.
 
 For contributing to presets, make a pull request with changes to the `yaml` file in
