@@ -900,7 +900,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.setDirectory(file_path)
 
     def updateFlowchartCount(self) -> None:
-        total_flowcharts = len(self.ui.entryList.entry_node_model.entries)
+        total_flowcharts = len(self.flow_data.msbf.flowcharts)
         visible_flowcharts = total_flowcharts - len(self.ui.entryList.entry_node_model.hidden_entries)
 
         if visible_flowcharts < total_flowcharts:
