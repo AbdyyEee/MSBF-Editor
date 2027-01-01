@@ -30,7 +30,6 @@ def format_node_name(node: LMS_BaseNode) -> str:
 class FlowDataChangeReason(enum.Flag):
     Reset = enum.auto()
     Nodes = enum.auto()
-    NodeProperties = enum.auto()
 
 
 class FlowchartData(QtCore.QObject):

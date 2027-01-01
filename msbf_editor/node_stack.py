@@ -36,7 +36,7 @@ MSBF_DEFINE_LABEL = (
 
 
 class NodeStack(QtWidgets.QStackedWidget):
-    nodeDataChanged = QtCore.Signal(int)
+    nodeDataChanged = QtCore.Signal()
     jumpToCaseRequested = QtCore.Signal(int)
 
     def __init__(self, parent=None):
@@ -67,26 +67,26 @@ class NodeStack(QtWidgets.QStackedWidget):
             self.ui.eventPTCombo.addItem(param_type.name, param_type)
 
     def connectWidgets(self) -> None:
-        self.ui.labelIndexEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
-        self.ui.msbtIndexEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
+        self.ui.labelIndexEdit.textEdited.connect(lambda: self.nodeDataChanged.emit())
+        self.ui.msbtIndexEdit.textEdited.connect(lambda: self.nodeDataChanged.emit())
         self.ui.msbtCombo.activated.connect(self.onMSBTChanged)
         self.ui.labelCombo.activated.connect(self.onLabelChanged)
 
         self.ui.branchPTCombo.activated.connect(self.onBranchPTChanged)
         self.ui.eventPTCombo.activated.connect(self.onEventPTChanged)
-        self.ui.branchParameterTable.parameterDataChanged.connect(lambda: self.nodeDataChanged.emit(self.node.id))
-        self.ui.conditionIDEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
+        self.ui.branchParameterTable.parameterDataChanged.connect(lambda: self.nodeDataChanged.emit())
+        self.ui.conditionIDEdit.textEdited.connect(lambda: self.nodeDataChanged.emit())
         self.ui.branchDefinitionCombo.activated.connect(self.onBranchDefinitionChanged)
 
-        self.ui.eventParameterTable.parameterDataChanged.connect(lambda: self.nodeDataChanged.emit(self.node.id))
-        self.ui.eventIDEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
+        self.ui.eventParameterTable.parameterDataChanged.connect(lambda: self.nodeDataChanged.emit())
+        self.ui.eventIDEdit.textEdited.connect(lambda: self.nodeDataChanged.emit())
         self.ui.eventDefinitionCombo.activated.connect(self.onEventDefinitionChanged)
 
         self.ui.msbfCombo.activated.connect(self.onJumpMSBFFileChanged)
-        self.ui.msbfIndexEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
+        self.ui.msbfIndexEdit.textEdited.connect(lambda: self.nodeDataChanged.emit())
         self.ui.msbfSwitch.clicked.connect(self.onMSBFSwitchTriggered)
-        self.ui.targetCombo.activated.connect(lambda: self.nodeDataChanged.emit(self.node.id))
-        self.ui.nextNodeIDEdit.textEdited.connect(lambda: self.nodeDataChanged.emit(self.node.id))
+        self.ui.targetCombo.activated.connect(lambda: self.nodeDataChanged.emit())
+        self.ui.nextNodeIDEdit.textEdited.connect(lambda: self.nodeDataChanged.emit())
 
         self.ui.caseTable.jumpToCaseRequested.connect(self.jumpToCaseRequested)
 
@@ -248,7 +248,7 @@ class NodeStack(QtWidgets.QStackedWidget):
         else:
             self.ui.messageViewer.setText("")
 
-        self.nodeDataChanged.emit(self.node.id)
+        self.nodeDataChanged.emit()
 
     def onLabelChanged(self, index: int) -> None:
         if self.preview_msbt is not None and 0 <= index < len(self.preview_msbt):
@@ -256,7 +256,7 @@ class NodeStack(QtWidgets.QStackedWidget):
         else:
             self.ui.messageViewer.setText("")
 
-        self.nodeDataChanged.emit(self.node.id)
+        self.nodeDataChanged.emit()
 
     def onBranchDefinitionChanged(self) -> None:
         definition: NodeDefinition | None = self.ui.branchDefinitionCombo.currentData()
@@ -287,7 +287,7 @@ class NodeStack(QtWidgets.QStackedWidget):
 
             self.ui.branchParameterTable.setEncodedParameters(parameter, parameter_type)
 
-        self.nodeDataChanged.emit(self.node.id)
+        self.nodeDataChanged.emit()
 
     def onEventDefinitionChanged(self) -> None:
         definition: NodeDefinition | None = self.ui.eventDefinitionCombo.currentData()
@@ -318,17 +318,17 @@ class NodeStack(QtWidgets.QStackedWidget):
 
             self.ui.eventParameterTable.setEncodedParameters(parameter, parameter_type)
 
-        self.nodeDataChanged.emit(self.node.id)
+        self.nodeDataChanged.emit()
 
     def onBranchPTChanged(self) -> None:
         parameter_type: LMS_NodeParameterType = self.ui.branchPTCombo.currentData()
         self.ui.branchParameterTable.encoded_model.setParameter(get_default_parameter(parameter_type), parameter_type)
-        self.nodeDataChanged.emit(self.node.id)
+        self.nodeDataChanged.emit()
 
     def onEventPTChanged(self) -> None:
         parameter_type: LMS_NodeParameterType = self.ui.eventPTCombo.currentData()
         self.ui.eventParameterTable.encoded_model.setParameter(get_default_parameter(parameter_type), parameter_type)
-        self.nodeDataChanged.emit(self.node.id)
+        self.nodeDataChanged.emit()
 
     def onMSBFSwitchTriggered(self, define_target: bool) -> None:
         self.ui.targetCombo.clear()
@@ -352,7 +352,7 @@ class NodeStack(QtWidgets.QStackedWidget):
             if not define_target:
                 self.ui.targetCombo.addItems(target_msbf.flowcharts.keys())
 
-        self.nodeDataChanged.emit(self.node.id)
+        self.nodeDataChanged.emit()
 
     def onJumpMSBFFileChanged(self) -> None:
         msbf_index = self.flow_data.msbf.source_resolver.retrieve_source_index(self.ui.msbfCombo.currentText())
@@ -374,7 +374,7 @@ class NodeStack(QtWidgets.QStackedWidget):
 
         self.ui.targetCombo.clear()
         self.ui.targetCombo.addItems(preview_msbf.flowcharts.keys())
-        self.nodeDataChanged.emit(self.node.id)
+        self.nodeDataChanged.emit()
 
     def applyChanges(self) -> None:
         match self.node:

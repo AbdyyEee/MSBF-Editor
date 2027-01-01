@@ -186,14 +186,12 @@ class FlowchartView(QtWidgets.QWidget):
 
         self.reference_dialog: ReferenceDialog = None
 
-        self.names_visible: bool = True
-        self.properties_visible: bool = True
         self.compress_branch_cases: bool = True
 
         self.view = None
         self.channel = None
 
-        self._queued_node: LMS_BaseNode = None
+        self._queued_node: LMS_BaseNode | None = None
 
     def initWidgets(self):
         self.web_object = FlowchartWebObject(self)
@@ -218,18 +216,14 @@ class FlowchartView(QtWidgets.QWidget):
         self.selectRequested.connect(self.web_object.selectRequested)
 
         self.nodeNameVisibilityChanged.connect(self.web_object.nodeNameVisibilityChanged)
-        self.nodePropertiesVisibilityChanged.connect(self.onNodePropertiesVisibilityChanged)
+        self.nodePropertiesVisibilityChanged.connect(self.web_object.nodePropertiesVisibilityChanged)
 
         self.entry_list.selectionModel().currentChanged.connect(self.onEntryPointSelected)
         self.entry_list.entry_node_model.visibilityChanged.connect(self.web_object.flowDataChanged.emit)
 
-        self.flow_data.flowDataChanged.connect(self.onFlowDataChanged)
+        self.flow_data.flowDataChanged.connect(lambda reason: self.web_object.flowDataChanged.emit())
         self.flow_data.fileLoaded.connect(self.web_object.fileLoaded)
         self.reloadedSignal.connect(self.onWebViewReloaded)
-
-    def onNodePropertiesVisibilityChanged(self, visible: bool) -> None:
-        self.properties_visible = visible
-        self.web_object.nodePropertiesVisibilityChanged.emit(visible)
 
     def selectNode(self, node: LMS_BaseNode, queue_selection: bool = False) -> None:
         # Just in case the node is hidden reveal its parent entry
@@ -263,10 +257,6 @@ class FlowchartView(QtWidgets.QWidget):
         self.selectRequested.emit(node_id)
         self._queued_node = None
 
-    def onFlowDataChanged(self, reason: FlowDataChangeReason) -> None:
-        if reason != FlowDataChangeReason.NodeProperties or self.properties_visible:
-            self.web_object.flowDataChanged.emit()
-
     def onEntryPointSelected(self, selected: QtCore.QModelIndex, _) -> None:
         if not selected.isValid():
             return
@@ -276,7 +266,7 @@ class FlowchartView(QtWidgets.QWidget):
 
     def onNodeDataChanged(self, node_id: int) -> None:
         self.selectNode(self.flow_data.msbf[node_id], queue_selection=True)
-        self.flow_data.flowDataChanged.emit(FlowDataChangeReason.NodeProperties)
+        self.flow_data.flowDataChanged.emit(FlowDataChangeReason.Nodes)
 
     def webAddNode(self, node_type: LMS_NodeType | None = None) -> None:
         if self.flow_data.msbf is None:
