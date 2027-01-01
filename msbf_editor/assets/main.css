@@ -32,6 +32,11 @@ text, .edgeLabel {
     stroke-width: 3px;
 }
 
+.node.drop-target > :first-child {
+    stroke: #00f7ef;
+    stroke-width: 3px;
+}
+
 .node > :first-child {
     stroke: #333;
     fill: #999;

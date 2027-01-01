@@ -17,11 +17,30 @@ const BORDER_CHAR = "-";
 
 const WHITELISTED_PROPERTIES = new Set(['condition_id', 'event_id', 'next']);
 
+function highlightDropTarget(x, y) {
+    d3.selectAll('.drop-target').classed('drop-target', false);
+
+    if (x == null || y == null) {
+        return;
+    }
+
+    const node_id = getNodeIDAtPoint(x, y);
+    const node = graph.g?.node(node_id);
+
+    if (!node) {
+        return;
+    }
+
+    const classes = node.class.split(' ');
+    if (!classes.includes("jump")) {
+        d3.select(`#n${node_id}`).classed('drop-target', true);
+    }
+}
+
 function getNodeIDAtPoint(x, y) {
     const node = document.elementFromPoint(x, y)?.closest('g.node');
     const node_id = node?.id ? parseInt(node.id.slice(1), 10) : null;
     return Number.isNaN(node_id) ? null : node_id;
-
 }
 
 function getNodeLabel(node) {

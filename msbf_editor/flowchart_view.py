@@ -134,14 +134,25 @@ class FlowchartWebView(QWebEngineView):
             super().dragEnterEvent(event)
 
     def dragMoveEvent(self, event: QtGui.QDragEnterEvent, /) -> None:
-        if event.mimeData().hasFormat(NODE_MIME) or event.mimeData().hasUrls():
+        if event.mimeData().hasFormat(NODE_MIME):
+            node_type = LMS_NodeType(int.from_bytes(bytes(event.mimeData().data(NODE_MIME))))
+            if node_type is not LMS_NodeType.ENTRY:
+                self.page().runJavaScript(f"highlightDropTarget({event.position().x()}, {event.position().y()});")
+            event.acceptProposedAction()
+        elif event.mimeData().hasUrls():
             event.acceptProposedAction()
         else:
             super().dragMoveEvent(event)
 
+    def dragLeaveEvent(self, event: QtGui.QDragLeaveEvent, /) -> None:
+        self.page().runJavaScript("highlightDropTarget(null, null);")
+        super().dragLeaveEvent(event)
+
     def dropEvent(self, event: QtGui.QDragEnterEvent, /) -> None:
         if event.mimeData().hasFormat(NODE_MIME):
+            self.page().runJavaScript("highlightDropTarget(null, null);")
             node_type = LMS_NodeType(int.from_bytes(bytes(event.mimeData().data(NODE_MIME))))
+
             position = event.position()
             self.page().runJavaScript(
                 f"getNodeIDAtPoint({position.x()}, {position.y()});",
