@@ -47,8 +47,8 @@ DEFAULT_UPDATE_TIMEOUT = 2.5
 MSBF_TAB_PAGE = 0
 INFO_TAB_PAGE = 2
 
-MSBF_FILTER = f"Message Studio Flowchart (*{FileExtension.MSBF})"
-MSBT_FILTER = f"Message Studio Message (*{FileExtension.MSBT} *{FileExtension.UMSBT})"
+MSBF_FILTER = f"Message Flowchart (*{FileExtension.MSBF})"
+MSBT_FILTER = f"Message Text (*{FileExtension.MSBT} *{FileExtension.UMSBT})"
 
 APP_NAME = "MSBF Editor"
 INTERNAL_NAME = "msbf-editor"
