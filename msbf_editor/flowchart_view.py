@@ -194,8 +194,6 @@ class FlowchartView(QtWidgets.QWidget):
         self.channel = None
 
         self._queued_node: LMS_BaseNode = None
-        self._refresh_screen = None
-        self._refresh_window_handle = None
 
     def initWidgets(self):
         self.web_object = FlowchartWebObject(self)

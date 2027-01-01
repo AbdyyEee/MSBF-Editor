@@ -7,7 +7,7 @@ from lms.flowchart.definitions.node import (
     LMS_JumpNode,
     LMS_MessageNode,
 )
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 from PySide6Qlementine import TextRole
 
 from msbf_editor.flowchart_data import NODE_COLORS, FlowchartData, format_node_name
@@ -45,6 +45,17 @@ class NodeEditor(QtWidgets.QWidget):
 
         self.ui.nodeStack.jumpToCaseRequested.connect(self.jumpToNodeRequested)
         self.ui.nodeStack.nodeDataChanged.connect(self.onNodeDataChanged)
+
+    def keyPressEvent(self, event: QtGui.QKeyEvent, /) -> None:
+        pending_changes = self.ui.applyContainer.isVisible()
+        if event.key() in (QtCore.Qt.Key.Key_Return, QtCore.Qt.Key.Key_Enter) and pending_changes:
+            self.onApplyButtonClicked()
+            return
+        elif event.key() == QtCore.Qt.Key.Key_Escape and pending_changes:
+            self.onCancelButtonClicked()
+            return
+
+        super().keyPressEvent(event)
 
     def setDefaultPage(self) -> None:
         self.ui.labelContainer.setVisible(False)

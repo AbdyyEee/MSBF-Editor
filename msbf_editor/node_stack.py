@@ -362,7 +362,7 @@ class NodeStack(QtWidgets.QStackedWidget):
             QtWidgets.QMessageBox.warning(
                 self,
                 "No Flowcharts",
-                "Unable to set the msbf file as there are no flowcharts!",
+                "Unable to set the MSBF file as there are no flowcharts!",
             )
 
             if self.node.msbf_name:
